@@ -30,3 +30,6 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - Home screen: the five game buttons are one size and bigger (CSS 10.1 in additions/styles.css).
 - The Crowd Says: a host strip that talks (browser voice, Host voice switch in setup), "Round N" + 3-2-1 countdown, question flies in word by word, "Survey says..." drumroll before each answer.
 - Top Ten Clash: Skip passes the turn with no strike; if every team still in skips in a row, the list ends.
+
+## v10.2 (2026-12-06)
+- Jeopardy Night is now Trivia Night everywhere on screen, and Final Jeopardy is Final Question. Change NAME_A, NAME_B and FINAL at the top of additions/apply.py to pick another name.

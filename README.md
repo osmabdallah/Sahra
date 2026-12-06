@@ -1,6 +1,6 @@
 # Sahra
 
-Party games for the group, on one TV: Jeopardy Night, Bidding Wars, Hot Seat, The Crowd Says and Top Ten Clash.
+Party games for the group, on one TV: Trivia Night, Bidding Wars, Hot Seat, The Crowd Says and Top Ten Clash.
 
 ## Run it
 Open `index.html` from any static host (GitHub Pages works). The board games run with no server. Phone play (join codes, phone bidding, phone boards) talks to `/api/*`, which needs the Sahra Cloudflare Worker, so on a static host those switches won't connect.

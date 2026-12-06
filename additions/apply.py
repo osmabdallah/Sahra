@@ -10,7 +10,9 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.0"
+VERSION = "v10.2"
+# 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
+NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
 
 h = SRC.read_text(encoding="utf-8")
@@ -91,6 +93,14 @@ once("  modeRd: () => `${RID.length} riddles`,",
 
 # 7. Version
 h = h.replace(">v9.47<", f">{VERSION}<").replace("· v9.47`", f"· {VERSION}`").replace('textContent = "v9.47"', f'textContent = "{VERSION}"')
+
+# 8. Rename Jeopardy Night everywhere it shows (titles, buttons, setup, tips, version history). Ids and storage keys don't use the name, so saved games still load.
+NAME = f"{NAME_A} {NAME_B}"
+for old, new in [("Final Jeopardy", FINAL), ("Jeopardy<br><span>Night</span>", f"{NAME_A}<br><span>{NAME_B}</span>"),
+                 ("Jeopardy <span>Night</span>", f"{NAME_A} <span>{NAME_B}</span>"), ("Jeopardy Night", NAME),
+                 ('"Joga" : "Jeopardy"', f'"Joga" : "{NAME_A}"'), ("Classic Jeopardy look", "Classic quiz-show look"), ("Jeopardy", NAME)]:
+    h = h.replace(old, new)
+assert "Jeopardy" not in h and "Night Night" not in h
 
 OUT.write_text(h, encoding="utf-8")
 print("wrote", OUT, len(h), "bytes")

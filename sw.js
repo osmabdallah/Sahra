@@ -4,7 +4,7 @@
    - The game page: from the internet when there is a connection (so updates arrive), from the saved copy when there isn't
      or when the internet takes more than 6 seconds.
    - photos/, sounds/ and icons/: from the saved copy first. Every file the game loads is saved as it goes, and "Save for
-     offline" (Status, in Jeopardy Night setup) saves all of them at once into the same "sahra-media" store.
+     offline" (Status, in Trivia Night setup) saves all of them at once into the same "sahra-media" store.
    - The world map, QR code and zip scripts and Google Fonts: saved too, so Country Outlines, Map Pin and the fonts work offline.
    - /api/* (the phone relay) and the phone pages are never served from a saved copy: phones need the internet anyway.
    To undo: delete src/sw.js and sw.js, the sw.js lines in build.js and wrangler.jsonc, and the 8.85 block in src/app.js. */
