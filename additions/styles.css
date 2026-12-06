@@ -183,3 +183,26 @@ body.tcmode .wrap{max-width:none;padding:0}
 #cro .crcd b.go{animation:crcount .9s ease-out}
 @keyframes crcount{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){#cro .crq .w,#cro .crc.pop,#cro .crcd b.go,#cro .crsays,#cro .crhost.talk .crmic i{animation:none}}
+
+/* 10.3 Tour: first-time guides. The page dims around a rounded spotlight on one part of the screen; a card in Sahra's night colours sits beside it. */
+#tour{position:fixed;inset:0;z-index:300;pointer-events:auto}
+#tour[hidden]{display:none}
+#tour .tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 3px #ffd98a,0 0 0 200vmax rgba(5,7,22,.72);transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease;pointer-events:none}
+#tour.center .tspot{box-shadow:0 0 0 200vmax rgba(5,7,22,.78)}
+#tour .tcard{position:fixed;box-sizing:border-box;background:#121736;color:#f6e7c8;border:2px solid #ffd98a;border-radius:16px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:16px/1.45 "Figtree","Rubik",system-ui,sans-serif;transition:left .3s ease,top .3s ease}
+#tour.center .tcard{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px))!important}
+#tour .tcard small{color:#c9b98f;font-size:13px;letter-spacing:.06em}
+#tour .tcard h3{margin:4px 0 6px;font:700 22px/1.2 "Figtree","Rubik",sans-serif;color:#ffd98a}
+#tour.center .tcard h3{font-size:26px}
+#tour .tcard p{margin:0 0 14px}
+#tour .trow{display:flex;gap:8px;align-items:center}
+#tour .trow span{flex:1}
+#tour .tbtn{font:600 15px "Figtree","Rubik",sans-serif;min-height:42px;padding:8px 16px;border-radius:999px;cursor:pointer;border:2px solid #ffd98a;background:transparent;color:#f6e7c8}
+#tour .tbtn.go{background:#ffd98a;color:#0a0d24}
+#tour .tbtn.ghost{border-color:rgba(246,231,200,.3)}
+#tour .tbtn[hidden]{display:none}
+#tour .tbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tourHelp{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:250;width:46px;height:46px;border-radius:50%;border:2px solid #ffd98a;background:#121736;color:#ffd98a;font:700 22px "Figtree",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#tourHelp[hidden]{display:none}
+#tourHelp:hover{background:#1d2450}
+@media (prefers-reduced-motion:reduce){#tour .tspot,#tour .tcard{transition:none}}

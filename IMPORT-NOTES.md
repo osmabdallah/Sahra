@@ -33,3 +33,8 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 
 ## v10.2 (2026-12-06)
 - Jeopardy Night is now Trivia Night everywhere on screen, and Final Jeopardy is Final Question. Change NAME_A, NAME_B and FINAL at the top of additions/apply.py to pick another name.
+
+## v10.3 (2026-12-06): first-time guides
+- additions/tour.js + Tour CSS in additions/styles.css. Each game's setup screen and first play screen gets a spotlight guide (one section at a time, Next/Back/Skip, arrow keys, Esc).
+- Shown once per device (localStorage key sh_tours). The "?" button at bottom-left replays the guide for the current screen; it lifts above any bottom bar.
+- Edit the tips in the TOURS object at the top of tour.js.
