@@ -10,7 +10,7 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.3"
+VERSION = "v10.4"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -40,7 +40,10 @@ new_btns = (
     '<button class="btn modebtn tcbtn" id="modeTc" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" '
     'data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button>'
 )
-row = "".join(html[i] for i in KEEP) + new_btns
+# 10.4 (Osman): home order is Trivia Night, Hot Seat, Top Ten Clash, The Crowd Says, Bidding Wars
+ORDER = ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]
+html.update({i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, new_btns).group(0) for i in ("modeCr", "modeTc")})
+row = "".join(html[i] for i in ORDER)
 old = "".join(html[i] for i in btns if i not in KEEP)
 h = h[:m.start()] + m.group(1) + row + m.group(3) + "\n" + \
     '      <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->\n' + \
@@ -78,9 +81,9 @@ once("  /* 8.53 (Omar): Riddle Me This. Purple and acid green",
     bg:"linear-gradient(100deg,rgba(215,38,61,.35),transparent 40%,transparent 60%,rgba(31,95,214,.38)),repeating-linear-gradient(-45deg,#10121f 0 14px,#0d0f1a 14px 28px)", base:"#0d0f1a",
     g:{c:6,r:4,f:(r,c)=>[(r*6+c)%10+1,"#fff",c<3?"#a3142a":"#123f99"],font:'Anton,sans-serif',rad:"6px"}},
   /* 8.53 (Omar): Riddle Me This. Purple and acid green""", "TT")
-h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Trivia", ["modeJn", "modeBid", "modeHot"]], ["Team showdowns", ["modeCr", "modeTc"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
+h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
 assert n == 1, "TT_GROUPS"
-h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeBid", "modeHot", "modeCr", "modeTc"]];', h, count=1)
+h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]];', h, count=1)
 assert n == 1, "TT_PAGES"
 once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [3, 2];   /* 10.0: five games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
 once('<button class="btn small" id="grpBtn" aria-pressed="false"', '<button class="btn small" id="grpBtn" hidden aria-pressed="false"', "grpBtn")

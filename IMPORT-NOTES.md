@@ -38,3 +38,6 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - additions/tour.js + Tour CSS in additions/styles.css. Each game's setup screen and first play screen gets a spotlight guide (one section at a time, Next/Back/Skip, arrow keys, Esc).
 - Shown once per device (localStorage key sh_tours). The "?" button at bottom-left replays the guide for the current screen; it lifts above any bottom bar.
 - Edit the tips in the TOURS object at the top of tour.js.
+
+## v10.4 (2026-12-06): home order
+- Home buttons now read Trivia Night, Hot Seat, Top Ten Clash, The Crowd Says, Bidding Wars (ORDER in apply.py).
