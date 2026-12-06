@@ -1,0 +1,185 @@
+/* 10.0 Crowd: The Crowd Says. A late-night studio: deep plum stage, orange marquee light, cream answer cards. Fredoka for the board, Bebas Neue for numbers. */
+#titleScreen #modeRow .modebtn.crbtn{font:600 20px "Fredoka","Rubik",sans-serif;letter-spacing:.04em;background:radial-gradient(ellipse at 50% 0%,#5a1f6e,#2a0f3d 75%);color:#fff3dc;border:2.5px solid #ff8a1f;border-radius:999px;box-shadow:0 0 0 2px #2a0f3d,0 0 14px rgba(255,138,31,.45);padding:9px 26px}
+body.crmode{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#6b2483,transparent 60%),radial-gradient(circle,rgba(255,138,31,.12) 1.4px,transparent 2px) 0 0/30px 30px,#1d0a2b}
+body.crmode .wrap{max-width:none;padding:0}
+#cro{--cr-ink:#fff3dc;--cr-dim:#d9bfe6;--cr-ac:#ff8a1f;--cr-card:#fff3dc;--cr-cardink:#2a0f3d;--cr-slot:#3a1650;--cr-k0:#ff5a7a;--cr-k1:#3fd4c2;color:var(--cr-ink);font-family:"Fredoka","Rubik",sans-serif;padding:0 clamp(10px,3vw,40px) 30px}
+#cro [hidden]{display:none!important}
+#cro .crtools{display:flex;gap:8px;justify-content:flex-end;padding:8px 0}
+#cro .crb{font:600 19px "Fredoka",sans-serif;padding:9px 22px;min-height:46px;border-radius:999px;border:2px solid var(--cr-ac);background:transparent;color:var(--cr-ink);cursor:pointer}
+#cro .crb.go{background:var(--cr-ac);color:#2a0f3d;box-shadow:0 4px 0 #b85a0c}
+#cro .crb.bad{border-color:#ff5a5a;color:#ffd0d0}
+#cro .crb.ghost{border-color:rgba(255,243,220,.35)}
+#cro .crb.small{font-size:15px;padding:6px 16px;min-height:38px}
+#cro .crb:disabled{opacity:.4;cursor:default}
+#cro .crlogo{font:700 clamp(48px,8vw,104px)/1 "Fredoka",sans-serif;margin:2vh 0 10px;text-align:center;color:var(--cr-card);text-shadow:0 .05em 0 #b85a0c,0 0 .4em rgba(255,138,31,.55)}
+#cro .crlogo span{color:var(--cr-ac);text-shadow:0 .05em 0 #5a1f6e}
+#cro .crlead,#cro .crnote{text-align:center;color:var(--cr-dim);max-width:42em;margin:6px auto 16px;font-size:18px}
+#cro .crnote{font-size:15px}
+#cro .crsetup{max-width:860px;margin:0 auto}
+#cro .crpanel{background:rgba(0,0,0,.25);border:2px solid #4b1d63;border-radius:18px;padding:16px 20px;margin:12px 0}
+#cro .crpanel h3{margin:6px 0 10px;font:600 20px "Fredoka",sans-serif;color:var(--cr-ac)}
+#cro .crin{font:500 20px "Fredoka",sans-serif;background:#160720;border:2px solid #4b1d63;color:var(--cr-ink);border-radius:12px;padding:10px 14px;width:100%;min-height:48px;margin:4px 0}
+#cro .crin.crt0{border-color:var(--cr-k0)}#cro .crin.crt1{border-color:var(--cr-k1)}
+#cro .crseg{display:flex;gap:8px;flex-wrap:wrap}
+#cro .crseg button{font:600 18px "Fredoka",sans-serif;padding:8px 20px;min-height:44px;border-radius:999px;border:2px solid #4b1d63;background:#160720;color:var(--cr-ink);cursor:pointer}
+#cro .crseg button[aria-pressed=true]{background:var(--cr-ac);border-color:var(--cr-ac);color:#2a0f3d}
+#cro .crseg button:disabled{opacity:.35}
+#cro .crwho{justify-content:center;margin:6px 0}
+#cro .crbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+#cro .crhead{text-align:center;margin:4px 0 12px}
+#cro .crhead small{font:500 16px "Fredoka",sans-serif;color:var(--cr-dim);letter-spacing:.05em}
+#cro .crhead em{font-style:normal;color:var(--cr-ac);font-weight:700}
+#cro .crhead h2{font:700 clamp(26px,3.6vw,52px)/1.1 "Fredoka",sans-serif;margin:6px auto 0;max-width:24em;text-wrap:balance}
+#cro .crmid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(10px,2vw,24px);align-items:center;max-width:1300px;margin:0 auto}
+#cro .crbank{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(90px,11vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb35c,var(--cr-ac) 55%,#b85a0c);color:#2a0f3d;box-shadow:0 0 30px rgba(255,138,31,.5)}
+#cro .crbank small{font:600 clamp(11px,1vw,15px) "Fredoka",sans-serif}
+#cro .crbank b{font:400 clamp(40px,5.5vw,90px)/1 "Bebas Neue",Impact,sans-serif}
+#cro .crgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows),clamp(52px,8.5vh,92px));grid-auto-flow:column;gap:clamp(6px,.8vw,12px)}
+#cro .crc{display:flex;align-items:center;justify-content:center;border-radius:14px;border:2px solid #5a2577;background:linear-gradient(#45195e,var(--cr-slot));color:var(--cr-ac);font:400 clamp(28px,3.5vw,56px) "Bebas Neue",Impact,sans-serif;cursor:pointer;padding:0 16px;min-width:0}
+#cro button.crc:hover{border-color:var(--cr-ac)}
+#cro .crc i{font-style:normal;width:1.4em;height:1.4em;line-height:1.45em;border-radius:50%;background:#2a0f3d;text-align:center;box-shadow:inset 0 0 0 2px var(--cr-ac)}
+#cro .crc.empty{background:rgba(0,0,0,.15);border-style:dashed;cursor:default}
+#cro .crc.on{justify-content:space-between;background:var(--cr-card);color:var(--cr-cardink);border-color:var(--cr-card);cursor:default;gap:10px}
+#cro .crc.on span{font:600 clamp(17px,2.1vw,34px)/1.05 "Fredoka",sans-serif;text-align:left;min-width:0;overflow-wrap:anywhere}
+#cro .crc.on b{font:400 clamp(28px,3.4vw,54px) "Bebas Neue",Impact,sans-serif;font-weight:400;background:#2a0f3d;color:var(--cr-card);border-radius:10px;padding:0 .3em;min-width:1.6em;text-align:center}
+#cro .crc.on.k0{box-shadow:inset 8px 0 0 var(--cr-k0)}#cro .crc.on.k1{box-shadow:inset 8px 0 0 var(--cr-k1)}
+#cro .crc.on.rv{opacity:.7}
+#cro .crc.new{animation:crflip .5s ease}
+@keyframes crflip{from{transform:rotateX(90deg)}to{transform:none}}
+#cro .crteams{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,24px);max-width:1000px;margin:16px auto 6px}
+#cro .crteam{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;border-radius:16px;background:rgba(0,0,0,.3);border:3px solid transparent;font:600 clamp(18px,2vw,30px) "Fredoka",sans-serif}
+#cro .crteam b{font:400 clamp(34px,4vw,64px)/1 "Bebas Neue",Impact,sans-serif;font-weight:400}
+#cro .crteam.k0 b{color:var(--cr-k0)}#cro .crteam.k1 b{color:var(--cr-k1)}
+#cro .crteam.k0.now{border-color:var(--cr-k0);box-shadow:0 0 18px color-mix(in srgb,var(--cr-k0) 50%,transparent)}
+#cro .crteam.k1.now{border-color:var(--cr-k1);box-shadow:0 0 18px color-mix(in srgb,var(--cr-k1) 50%,transparent)}
+#cro .crteams.big .crteam{padding:22px 28px}
+#cro .crstep{text-align:center;font:600 clamp(18px,2vw,28px) "Fredoka",sans-serif;margin:12px 0 6px}
+#cro .crwon{color:var(--cr-ac);font-size:clamp(24px,3vw,42px)}
+#cro .crstrikes i{font-style:normal;margin:0 3px;color:rgba(255,255,255,.18)}
+#cro .crstrikes i.on{color:#ff4a4a;text-shadow:0 0 10px #ff4a4a}
+#cro .crask{display:flex;gap:10px;max-width:880px;margin:8px auto;flex-wrap:wrap}
+#cro .crask .crin{flex:1 1 260px;width:auto;margin:0}
+#cro .crmsg{text-align:center;min-height:1.6em;font:500 19px "Fredoka",sans-serif;margin:6px 0;color:var(--cr-dim)}
+#cro .crmsg.ok{color:#9dffb0}#cro .crmsg.bad{color:#ffb0b0}
+#cro .crfoot{display:flex;justify-content:center;gap:10px}
+#cro .crx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:2vw;pointer-events:none;z-index:70;background:rgba(20,0,0,.35)}
+#cro .crx b{font:700 min(34vw,46vh)/1 "Fredoka",sans-serif;color:#ff3b3b;text-shadow:0 0 30px #ff0000,0 6px 0 #6b0000;animation:crxin .25s ease-out}
+@keyframes crxin{from{transform:scale(1.6);opacity:0}}
+#cro .crover{text-align:center;padding-top:6vh}
+#cro .crover small{font:600 18px "Fredoka",sans-serif;color:var(--cr-dim)}
+#cro .crover h2{font:700 clamp(44px,7vw,96px)/1 "Fredoka",sans-serif;margin:8px 0 18px;color:var(--cr-ac)}
+@media (max-width:640px){#cro .crmid{grid-template-columns:1fr}#cro .crbank{margin:0 auto;width:96px}#cro .crgrid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:56px}#cro .crhost{margin-top:46px}#cro .crc.empty{display:none}}
+@media (prefers-reduced-motion:reduce){#cro .crc.new,#cro .crx b{animation:none}}
+
+/* 10.0 Clash: Top Ten Clash. A fight-night poster: red corner, blue corner, the list in the middle. Anton for headings, Barlow Condensed for the board. */
+#titleScreen #modeRow .modebtn.tcbtn{font:400 21px Anton,Impact,sans-serif;letter-spacing:.06em;background:linear-gradient(100deg,#d7263d 0 50%,#1f5fd6 50%);color:#fff;border:2.5px solid #fff;border-radius:4px;box-shadow:0 3px 0 #0b0d18;padding:9px 26px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.tcmode{min-height:100vh;background:linear-gradient(100deg,rgba(215,38,61,.28),transparent 35%,transparent 65%,rgba(31,95,214,.3)),repeating-linear-gradient(-45deg,#10121f 0 14px,#0d0f1a 14px 28px)}
+body.tcmode .wrap{max-width:none;padding:0}
+#tco{--tc-k0:#ff3b54;--tc-k1:#3d8bff;--tc-ink:#f4f6ff;--tc-dim:#a9b0cf;--tc-slot:#191c30;--tc-edge:#2c3150;--tc-gold:#ffd23f;color:var(--tc-ink);font-family:"Barlow Condensed","Archivo Narrow",sans-serif;padding:0 clamp(10px,3vw,40px) 30px}
+#tco [hidden]{display:none!important}
+#tco .tctools{display:flex;gap:8px;justify-content:flex-end;padding:8px 0}
+#tco .tcb{font:400 19px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:9px 22px;min-height:46px;border:2px solid var(--tc-ink);background:transparent;color:var(--tc-ink);cursor:pointer;border-radius:4px}
+#tco .tcb.go{background:var(--tc-gold);border-color:var(--tc-gold);color:#10121f}
+#tco .tcb.bad{border-color:#ff8080;color:#ffd0d0}
+#tco .tcb.ghost{border-color:rgba(244,246,255,.3)}
+#tco .tcb.small{font-size:15px;padding:6px 14px;min-height:38px}
+#tco .tcb:disabled{opacity:.4;cursor:default}
+#tco .tclogo{font:400 clamp(52px,9vw,120px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;text-align:center;margin:2vh 0 10px}
+#tco .k0{color:var(--tc-k0)}#tco .k1{color:var(--tc-k1)}
+#tco .tclogo span{text-shadow:0 .05em 0 #000}
+#tco .tclead,#tco .tcnote{text-align:center;color:var(--tc-dim);max-width:44em;margin:6px auto 16px;font-size:20px}
+#tco .tcnote{font-size:16px}
+#tco .tcpanels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;max-width:960px;margin:0 auto}
+#tco .tcpanel{background:rgba(0,0,0,.35);border:2px solid var(--tc-edge);border-radius:8px;padding:14px 18px}
+#tco .tcpanel h3{font:400 20px Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:8px 0}
+#tco .tcin{font:700 22px "Barlow Condensed",sans-serif;background:#0b0d18;border:2px solid var(--tc-edge);color:var(--tc-ink);border-radius:6px;padding:9px 14px;width:100%;min-height:48px;margin:4px 0}
+#tco .tcpanel .tcin.k0{border-color:var(--tc-k0);color:var(--tc-k0)}#tco .tcpanel .tcin.k1{border-color:var(--tc-k1);color:var(--tc-k1)}
+#tco .tcseg{display:flex;gap:6px;flex-wrap:wrap}
+#tco .tcseg button{font:700 19px "Barlow Condensed",sans-serif;padding:8px 18px;min-height:44px;border-radius:4px;border:2px solid var(--tc-edge);background:#0b0d18;color:var(--tc-ink);cursor:pointer}
+#tco .tcseg button[aria-pressed=true]{background:var(--tc-gold);border-color:var(--tc-gold);color:#10121f}
+#tco .tcbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+#tco .tchead{text-align:center;margin:4px 0 14px}
+#tco .tchead small{font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tc-dim)}
+#tco .tchead h2{font:400 clamp(30px,4.2vw,64px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:4px auto;max-width:22em;text-wrap:balance}
+#tco .tchead p{margin:0;color:var(--tc-dim);font-size:clamp(16px,1.5vw,22px)}
+#tco .tcarena{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,4fr) minmax(120px,1fr);gap:clamp(8px,1.6vw,22px);align-items:stretch;max-width:1500px;margin:0 auto}
+#tco .tcarena.end{grid-template-columns:1fr 1fr;max-width:760px}
+#tco .tcside{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border-radius:8px;border:3px solid transparent;background:rgba(0,0,0,.35);text-align:center;transition:transform .2s}
+#tco .tcside span{font:400 clamp(20px,2.2vw,36px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+#tco .tcside b{font:400 clamp(54px,7vw,120px)/1 Anton,Impact,sans-serif}
+#tco .tcside.k0 span,#tco .tcside.k0 b{color:var(--tc-k0)}#tco .tcside.k1 span,#tco .tcside.k1 b{color:var(--tc-k1)}
+#tco .tcside.k0.now{border-color:var(--tc-k0);box-shadow:0 0 26px color-mix(in srgb,var(--tc-k0) 55%,transparent);transform:scale(1.03)}
+#tco .tcside.k1.now{border-color:var(--tc-k1);box-shadow:0 0 26px color-mix(in srgb,var(--tc-k1) 55%,transparent);transform:scale(1.03)}
+#tco .tcside.out{opacity:.45}
+#tco .tcside small{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tc-dim)}
+#tco .tcx i{font-style:normal;font-size:clamp(18px,2vw,30px);margin:0 2px;color:rgba(255,255,255,.15)}
+#tco .tcx i.on{color:#fff;text-shadow:0 0 8px #fff}
+#tco .tcgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows),clamp(48px,8vh,86px));grid-auto-flow:column;gap:clamp(5px,.7vw,10px)}
+#tco .tcs{display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:6px;border:2px solid var(--tc-edge);background:var(--tc-slot);color:var(--tc-dim);font:700 clamp(18px,2vw,32px)/1.05 "Barlow Condensed",sans-serif;text-align:left;cursor:pointer;min-width:0}
+#tco button.tcs:hover:not(:disabled){border-color:var(--tc-gold)}
+#tco .tcs i{font:400 clamp(22px,2.4vw,40px) Anton,Impact,sans-serif;font-style:normal;color:var(--tc-gold);min-width:1.5em}
+#tco .tcs span{flex:1;min-width:0;overflow-wrap:anywhere}
+#tco .tcs small{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+#tco .tcs.on{color:#fff;cursor:default}
+#tco .tcs.on.k0{background:linear-gradient(90deg,#a3142a,#d7263d);border-color:var(--tc-k0)}
+#tco .tcs.on.k1{background:linear-gradient(90deg,#123f99,#1f5fd6);border-color:var(--tc-k1)}
+#tco .tcs.on.rv{background:#2a2e47;color:var(--tc-ink);opacity:.8}
+#tco .tcs.on i{color:#fff}
+#tco .tcs.new{animation:tcin .45s ease}
+@keyframes tcin{from{transform:scale(1.12);filter:brightness(1.8)}}
+#tco .tcask{display:flex;gap:10px;max-width:900px;margin:16px auto 6px;flex-wrap:wrap;padding:8px;border-radius:8px;border:2px solid transparent}
+#tco .tcask.k0{border-color:var(--tc-k0)}#tco .tcask.k1{border-color:var(--tc-k1)}
+#tco .tcask .tcin{flex:1 1 260px;width:auto;margin:0}
+#tco .tcstep{text-align:center;font:400 clamp(20px,2.4vw,34px) Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin:16px 0 4px}
+#tco .tcmsg{text-align:center;min-height:1.6em;font:600 21px "Barlow Condensed",sans-serif;margin:6px 0;color:var(--tc-dim)}
+#tco .tcmsg.ok{color:#9dffb0}#tco .tcmsg.bad{color:#ffb0b0}
+#tco .tcfoot{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;color:var(--tc-dim)}
+#tco .tcover{text-align:center;padding-top:6vh}
+#tco .tcover small{font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--tc-dim)}
+#tco .tcover h2{font:400 clamp(48px,8vw,110px)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 18px;color:var(--tc-gold)}
+@media (max-width:760px){#tco .tcarena{grid-template-columns:1fr 1fr}#tco .tcarena .tcgrid{grid-column:1/-1;grid-row:2;grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:54px}#tco .tchead{margin-top:46px}#tco .tcside b{font-size:48px}}
+@media (prefers-reduced-motion:reduce){#tco .tcs.new{animation:none}#tco .tcside{transition:none}}
+
+/* 10.0: one page of games on an upright phone, so no page arrows or dots */
+#pgNav:has(.pgdots i:only-child){display:none!important}
+
+/* 10.1 (Osman: "make the labels similar sizes and bigger"): the five game buttons on the home screen are one size, larger, and centred.
+   Each keeps its own font and colours. Laptop/TV: five across. Upright phone: a stack of full-width tiles. */
+@media (min-width:701px){
+  #titleScreen #modeRow{zoom:1!important;gap:16px!important;max-width:1500px!important;margin-inline:auto}
+  #titleScreen #modeRow .modebtn{flex:0 0 clamp(190px,17vw,270px)!important;height:clamp(62px,8.5vh,84px)!important;font-size:clamp(18px,1.55vw,26px)!important;padding:0 10px!important;zoom:1!important;
+    display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;margin:0!important}
+  #titleScreen #modeRow .modebtn.bidbtn{font-size:clamp(16px,1.35vw,23px)!important;letter-spacing:.06em!important}
+}
+@media (max-width:700px) and (orientation:portrait){
+  #titleScreen #modeRow .modebtn{width:min(86vw,360px)!important;flex:none!important;height:64px!important;font-size:23px!important;padding:0 10px!important;zoom:1!important;
+    display:flex!important;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;margin-inline:auto!important}
+  #titleScreen #modeRow .modebtn.bidbtn{font-size:20px!important}
+  #titleScreen #modeRow .modebtn::after{display:none!important}
+}
+
+/* 10.1 Crowd: the host. A strip at the top with a microphone whose level bars bounce while the host talks, the 3-2-1 countdown, the question flying in word by word,
+   the board popping up, and the "Survey says..." line while the answer is checked. */
+#cro .crhost{display:flex;align-items:center;gap:14px;max-width:1000px;margin:0 auto 6px;padding:8px 18px 8px 10px;border-radius:999px;background:rgba(0,0,0,.35);border:2px solid #4b1d63;min-height:60px}
+#cro .crhost p{margin:0;font:500 clamp(17px,1.6vw,24px)/1.25 "Fredoka",sans-serif;color:var(--cr-ink)}
+#cro .crmic{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb35c,var(--cr-ac) 60%,#b85a0c);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:12px;box-sizing:border-box}
+#cro .crmic i{width:4px;height:6px;border-radius:2px;background:#2a0f3d}
+#cro .crhost.talk{border-color:var(--cr-ac);box-shadow:0 0 18px rgba(255,138,31,.35)}
+#cro .crhost.talk .crmic i{animation:crlvl .5s ease-in-out infinite alternate}
+#cro .crhost.talk .crmic i:nth-child(2){animation-delay:.12s}#cro .crhost.talk .crmic i:nth-child(3){animation-delay:.24s}#cro .crhost.talk .crmic i:nth-child(4){animation-delay:.06s}
+@keyframes crlvl{from{height:5px}to{height:20px}}
+#cro .crq.wait{opacity:.35}
+#cro .crq .w{display:inline-block;animation:crword .45s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes crword{from{opacity:0;transform:translateY(.6em) scale(.7)}}
+#cro .crgrid.pre .crc{opacity:.15}
+#cro .crc.pop{animation:crpop .45s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes crpop{from{opacity:0;transform:scale(.4)}}
+#cro .crsays{color:var(--cr-ac);font-size:clamp(20px,2vw,28px);animation:crpulse .6s ease-in-out infinite alternate}
+#cro .crsays b{color:var(--cr-ink)}
+@keyframes crpulse{from{opacity:.55}to{opacity:1}}
+#cro .crcd{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:radial-gradient(circle,rgba(42,15,61,.85),rgba(20,6,30,.96))}
+#cro .crcd small{font:700 clamp(28px,4vw,60px) "Fredoka",sans-serif;color:var(--cr-card);letter-spacing:.04em;animation:crword .6s ease backwards}
+#cro .crcd b{font:400 min(42vw,52vh)/1 "Bebas Neue",Impact,sans-serif;font-weight:400;color:var(--cr-ac);text-shadow:0 0 .2em rgba(255,138,31,.6),0 .04em 0 #b85a0c;min-height:1em}
+#cro .crcd b.go{animation:crcount .9s ease-out}
+@keyframes crcount{0%{transform:scale(1.8);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){#cro .crq .w,#cro .crc.pop,#cro .crcd b.go,#cro .crsays,#cro .crhost.talk .crmic i{animation:none}}

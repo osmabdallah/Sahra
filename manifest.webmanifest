@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Sahra",
+  "short_name": "Sahra",
+  "description": "Party games for the group: Jeopardy Night and more.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070a24",
+  "theme_color": "#070a24",
+  "icons": [
+    { "src": "icons/moon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/moon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/moon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

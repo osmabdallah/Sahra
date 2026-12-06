@@ -1,0 +1,96 @@
+"""Builds sahra/index.html from the original v9.47 page plus the 10.0 changes in this folder.
+
+Run:  python3 apply.py  (from this folder)
+Reads ../base/index-v9.47.html, writes ../index.html.
+Changes: keeps only Jeopardy Night, Bidding Wars and Hot Seat on the title screen (the other modes' buttons move into a hidden
+#oldModes holder so their code still loads without errors), and adds The Crowd Says and Top Ten Clash.
+"""
+import pathlib, re, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
+OUT = HERE.parent / "index.html"
+VERSION = "v10.0"
+KEEP = ["modeJn", "modeBid", "modeHot"]
+
+h = SRC.read_text(encoding="utf-8")
+read = lambda n: (HERE / n).read_text(encoding="utf-8")
+
+def once(old, new, label):
+    global h
+    n = h.count(old)
+    if n != 1:
+        sys.exit(f"{label}: expected 1 match, found {n}")
+    h = h.replace(old, new)
+
+# 1. CSS, at the end of the main stylesheet (the last </style> before the page body)
+body_at = h.index('<section id="titleScreen"')
+css_end = h.rindex("</style>", 0, body_at)
+h = h[:css_end] + "\n" + read("styles.css") + "\n" + h[css_end:]
+
+# 2. Title screen buttons
+m = re.search(r'(<div class="row modes" id="modeRow">)(.*?)(</div>)\n', h)
+btns = re.findall(r'<button class="btn modebtn[^"]*" id="(\w+)"[^>]*>.*?</button>', m.group(2))
+html = {i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, m.group(2)).group(0) for i in btns}
+new_btns = (
+    '<button class="btn modebtn crbtn" id="modeCr" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" '
+    'data-tip="We asked the crowd. Face-off, play or pass, three strikes and a steal. The TV is the host.">The Crowd Says</button>'
+    '<button class="btn modebtn tcbtn" id="modeTc" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" '
+    'data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button>'
+)
+row = "".join(html[i] for i in KEEP) + new_btns
+old = "".join(html[i] for i in btns if i not in KEEP)
+h = h[:m.start()] + m.group(1) + row + m.group(3) + "\n" + \
+    '      <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->\n' + \
+    '      <div id="oldModes" hidden>' + old + "</div>\n" + h[m.end():]
+
+# 3. The two screens, before Tenable's
+once("  <!-- 7.82: Tenable (src/tenable.js).",
+     '  <!-- 10.0: The Crowd Says (additions/crowd.js) -->\n'
+     '  <section id="cro" hidden>\n'
+     '    <div class="mtools crtools"><button class="crb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="crb ghost small" id="crHome">Main menu</button></div>\n'
+     '    <div id="crBody"></div>\n'
+     '  </section>\n'
+     '  <!-- 10.0: Top Ten Clash (additions/clash.js) -->\n'
+     '  <section id="tco" hidden>\n'
+     '    <div class="mtools tctools"><button class="tcb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="tcb ghost small" id="tcHome">Main menu</button></div>\n'
+     '    <div id="tcBody"></div>\n'
+     '  </section>\n'
+     "  <!-- 7.82: Tenable (src/tenable.js).", "sections")
+
+# 4. The game code, after Riddle Me This and before the title backgrounds
+once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
+     read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash.js") + "\n"
+     "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
+once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave();", "showHome")
+
+# 5. Title-screen themes, groups and pages
+once("  /* 8.53 (Omar): Riddle Me This. Purple and acid green",
+     """  /* 10.0: The Crowd Says and Top Ten Clash */
+  modeCr:{t:["The Crowd","Says"], ff:'"Fredoka","Rubik",sans-serif', fw:700, c1:"#fff3dc", c2:"#ff8a1f", k:.85, ink:"#fff3dc",
+    sh:"0 .05em 0 #b85a0c,0 0 .3em rgba(255,138,31,.45)", tag:"We asked the crowd. Can your team guess what they said?", s:["#ff8a1f","#2a0f3d","#ff8a1f"],
+    bg:"radial-gradient(ellipse at 50% -10%,#6b2483,transparent 60%),radial-gradient(circle,rgba(255,138,31,.12) 1.4px,transparent 2px) 0 0/30px 30px,#1d0a2b", base:"#1d0a2b",
+    g:{c:6,r:4,t:["38","22","?","15","12","?","8","4"],bg:"#3a1650",ink:"#ff8a1f",bd:"#5a2577",font:'"Bebas Neue",sans-serif',rad:"14px"}},
+  modeTc:{t:["Top Ten","Clash"], ff:'Anton,Impact,sans-serif', fw:400, c1:"#ff3b54", c2:"#3d8bff", k:.95, ink:"#f4f6ff",
+    sh:".04em .04em 0 #000", x:"text-transform:uppercase;letter-spacing:.03em;", tag:"Two teams. One list. Name them before they do.", s:["#ffd23f","#10121f","#ffd23f"],
+    bg:"linear-gradient(100deg,rgba(215,38,61,.35),transparent 40%,transparent 60%,rgba(31,95,214,.38)),repeating-linear-gradient(-45deg,#10121f 0 14px,#0d0f1a 14px 28px)", base:"#0d0f1a",
+    g:{c:6,r:4,f:(r,c)=>[(r*6+c)%10+1,"#fff",c<3?"#a3142a":"#123f99"],font:'Anton,sans-serif',rad:"6px"}},
+  /* 8.53 (Omar): Riddle Me This. Purple and acid green""", "TT")
+h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Trivia", ["modeJn", "modeBid", "modeHot"]], ["Team showdowns", ["modeCr", "modeTc"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
+assert n == 1, "TT_GROUPS"
+h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeBid", "modeHot", "modeCr", "modeTc"]];', h, count=1)
+assert n == 1, "TT_PAGES"
+once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [3, 2];   /* 10.0: five games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
+once('<button class="btn small" id="grpBtn" aria-pressed="false"', '<button class="btn small" id="grpBtn" hidden aria-pressed="false"', "grpBtn")
+
+# 6. Counts in the version panel's Modes list
+once("  modeRd: () => `${RID.length} riddles`,",
+     "  modeRd: () => `${RID.length} riddles`,\n"
+     "  modeCr: () => `${CRQ.length} survey questions`,\n"
+     "  modeTc: () => `${TEN.n.length} general lists · ${TEN.f.length} football lists`,", "MODE_STATS")
+
+# 7. Version
+h = h.replace(">v9.47<", f">{VERSION}<").replace("· v9.47`", f"· {VERSION}`").replace('textContent = "v9.47"', f'textContent = "{VERSION}"')
+
+OUT.write_text(h, encoding="utf-8")
+print("wrote", OUT, len(h), "bytes")
