@@ -206,3 +206,121 @@ body.tcmode .wrap{max-width:none;padding:0}
 #tourHelp[hidden]{display:none}
 #tourHelp:hover{background:#1d2450}
 @media (prefers-reduced-motion:reduce){#tour .tspot,#tour .tcard{transition:none}}
+
+/* 10.5 Store: the Game Store (additions/store.js). An app-store look in dark mode: system font, black page, grey cards, blue Play pills.
+   Wide screens get a sidebar like a desktop store; phones get a tab bar along the bottom. */
+#titleScreen #storeBtn{border-color:rgba(10,132,255,.7)}
+body.stopen{overflow:hidden}
+#storeView{--st-bg:#000;--st-card:#1c1c1e;--st-card2:#2c2c2e;--st-line:rgba(255,255,255,.12);--st-ink:#f5f5f7;--st-dim:#98989f;--st-ac:#0a84ff;
+  position:fixed;inset:0;z-index:2147480000;display:grid;grid-template-columns:230px 1fr;background:var(--st-bg);color:var(--st-ink);
+  font:400 17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Figtree","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-align:left;animation:stIn .25s ease-out}
+#storeView[hidden],#storeView [hidden]{display:none!important}
+@keyframes stIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+#storeView button{font:inherit;color:inherit;cursor:pointer}
+#storeView :focus-visible{outline:3px solid var(--st-ac);outline-offset:2px}
+#storeView .sttabs{display:flex;flex-direction:column;gap:4px;padding:28px 14px;background:#111113;border-right:1px solid var(--st-line)}
+#storeView .stbrand{font:700 22px "Rakkas","Playfair Display",serif;color:#ffd98a;padding:0 12px 18px;letter-spacing:.01em}
+#storeView .stbrand span{font:600 13px -apple-system,"Figtree",sans-serif;color:var(--st-dim);letter-spacing:.08em;text-transform:uppercase;margin-left:4px}
+#storeView .sttab{display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:10px;background:none;font-weight:600;font-size:17px;color:var(--st-ink);text-align:left}
+#storeView .sttab i{font-style:normal;width:22px;text-align:center;color:var(--st-ac);font-size:18px}
+#storeView .sttab[aria-current=page]{background:var(--st-card2)}
+#storeView .sttab:hover{background:rgba(255,255,255,.06)}
+#storeView .stexit{margin-top:auto;color:var(--st-dim)} #storeView .stexit i{color:var(--st-dim)}
+#storeView main{overflow-y:auto;overscroll-behavior:contain;padding:34px clamp(18px,4vw,56px) 80px}
+#storeView main > *{max-width:1040px;margin-left:auto;margin-right:auto}
+#storeView h1,#storeView h2,#storeView h3{color:var(--st-ink);text-transform:none;text-shadow:none;letter-spacing:normal;font-family:-apple-system,"SF Pro Display","Figtree",system-ui,sans-serif;background:none;-webkit-text-fill-color:currentColor}
+#storeView .sthead{margin-bottom:18px}
+#storeView .sthead small{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--st-dim)}
+#storeView .sthead h1{margin:2px 0 0;font:700 34px/1.1 -apple-system,"SF Pro Display","Figtree",sans-serif;letter-spacing:-.01em}
+/* icons: rounded squares in each game's own colours */
+#storeView .sticon{position:relative;flex:none;width:var(--s);height:var(--s);border-radius:calc(var(--s) * .2237);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.4)}
+#storeView .sticon i{position:absolute;width:64%;height:64%;border-radius:50%;box-shadow:0 0 0 calc(var(--s) * .035) rgba(255,255,255,.85),0 calc(var(--s) * .04) 0 rgba(0,0,0,.35)}
+#storeView .sticon b{position:relative;line-height:1;font-weight:400;white-space:nowrap}
+/* Play pills */
+#storeView .stget{flex:none;border:0;border-radius:999px;background:var(--st-card2);color:var(--st-ac);font-weight:700;font-size:15px;letter-spacing:.02em;padding:6px 20px;min-width:74px;text-transform:uppercase}
+#storeView .stget:hover{background:#3a3a3c}
+#storeView .stget.light{background:rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(10px)}
+#storeView .stget.big{background:var(--st-ac);color:#fff;font-size:17px;padding:8px 30px;margin-top:14px;align-self:flex-start}
+#storeView .stget.big:hover{background:#3797ff}
+/* rows */
+#storeView .strow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--st-line);cursor:pointer}
+#storeView .strow:last-child{border-bottom:0}
+#storeView .strank{font-weight:700;font-size:19px;width:18px;text-align:center}
+#storeView .strtxt{flex:1;min-width:0;display:flex;flex-direction:column}
+#storeView .strtxt b{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#storeView .strtxt small{color:var(--st-dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* Today cards */
+#storeView .stcard{border-radius:20px;background:var(--st-card);overflow:hidden;margin-bottom:28px;box-shadow:0 12px 34px rgba(0,0,0,.5);transition:transform .2s}
+#storeView .stcard[data-open]{cursor:pointer} #storeView .stcard[data-open]:hover{transform:scale(.99)}
+#storeView .stcardtop{padding:22px 24px 6px}
+#storeView .stcardtop small{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+#storeView .stcardtop.dark small{color:var(--st-dim)}
+#storeView .stcardtop h2{margin:4px 0 6px;font:800 clamp(28px,4vw,44px)/1.05 -apple-system,"SF Pro Display","Figtree",sans-serif;letter-spacing:-.01em}
+#storeView .stcardtop p{margin:0;color:rgba(255,255,255,.8);font-size:17px;max-width:34em}
+#storeView .stcardtop.dark p{color:var(--st-dim)}
+#storeView .sthero{display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:16/10;max-height:72vh;background-size:cover;background-position:center}
+#storeView .sthero .stcardtop{text-shadow:0 1px 12px rgba(0,0,0,.6);padding-bottom:18px}
+#storeView .sthero .stcardtop h2{text-shadow:0 2px 16px rgba(0,0,0,.7)}
+#storeView .stcardbar{display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(20,20,22,.7);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08)}
+#storeView .stcardbar .strtxt small{color:rgba(255,255,255,.7)}
+#storeView .stlist{padding-bottom:10px} #storeView .stlist .strow{margin:0 24px}
+#storeView .stduo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:14px 24px 24px}
+#storeView .stduoi,#storeView .sttile{border-radius:14px;overflow:hidden;background:var(--st-card2);cursor:pointer}
+#storeView .stduoi img,#storeView .sttile img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+#storeView .stduob{display:flex;align-items:center;gap:10px;padding:10px 12px}
+/* Games shelves */
+#storeView .stshelf{margin-bottom:30px}
+#storeView .stsh{display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--st-line);padding-top:14px;margin-bottom:6px}
+#storeView .stsh h3{margin:0;font-size:22px;font-weight:700}
+#storeView .stsh small{color:var(--st-dim);font-size:15px}
+#storeView .stranked{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));column-gap:28px}
+#storeView .stranked .strow{border-bottom:1px solid var(--st-line)}
+#storeView .sthscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,44%);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 12px}
+#storeView .sthscroll > *{scroll-snap-align:start}
+/* Search */
+#storeView .stsearch input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:var(--st-card2);color:var(--st-ink);font:inherit;padding:11px 16px;margin-bottom:20px}
+#storeView .stsearch input::placeholder{color:var(--st-dim)}
+#storeView .stsugg h3{font-size:22px;margin:0 0 6px}
+#storeView .stsugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--st-line);background:none;color:var(--st-ac);font-size:20px;padding:12px 0}
+#storeView .stnone{color:var(--st-dim)}
+/* Game page */
+#storeView .stdnav{margin-bottom:10px}
+#storeView .stback{border:0;background:none;color:var(--st-ac);font-size:17px;padding:4px 0}
+#storeView .stdhead{display:flex;gap:22px;align-items:center;margin-bottom:20px}
+#storeView .stdhead h1{margin:0;font:700 clamp(26px,3.6vw,36px)/1.1 -apple-system,"SF Pro Display","Figtree",sans-serif}
+#storeView .stdhead .strtxt small{font-size:17px;-webkit-line-clamp:3}
+#storeView .stinfo{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--st-line);border-bottom:1px solid var(--st-line);padding:12px 0;margin-bottom:22px;overflow-x:auto}
+#storeView .stinfo > div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 8px;border-left:1px solid var(--st-line);min-width:96px}
+#storeView .stinfo > div:first-child{border-left:0}
+#storeView .stinfo small{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--st-dim)}
+#storeView .stinfo b{font-size:22px;font-weight:700;color:#d1d1d6;margin:2px 0}
+#storeView .stinfo span{font-size:13px;color:var(--st-dim)}
+#storeView .stshots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,46%);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-bottom:22px}
+#storeView .stshots img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;border:1px solid var(--st-line);scroll-snap-align:start}
+#storeView .stsec{border-top:1px solid var(--st-line);padding-top:14px;margin-bottom:22px}
+#storeView .stsec h3{margin:0 0 8px;font-size:22px;font-weight:700}
+#storeView .stdesc{margin:0 0 10px;max-width:46em}
+#storeView .stdesc.dim{color:var(--st-dim)}
+#storeView .sthow{margin:0;padding:0;list-style:none;counter-reset:h;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#storeView .sthow li{counter-increment:h;background:var(--st-card);border-radius:14px;padding:14px 16px 14px 52px;position:relative}
+#storeView .sthow li::before{content:counter(h);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--st-ac);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+#storeView .sthow b{display:block;margin-bottom:2px} #storeView .sthow span{color:var(--st-dim);font-size:15px}
+#storeView .stver{color:var(--st-dim);font-size:14px}
+#storeView .stnews{margin:8px 0;max-width:46em} #storeView .stnews b{display:inline-block;min-width:44px;color:var(--st-dim);font-weight:600}
+#storeView .stdl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:28px}
+#storeView .stdl div{border-bottom:1px solid var(--st-line);padding:10px 0}
+#storeView .stdl dt{color:var(--st-dim);font-size:14px} #storeView .stdl dd{margin:2px 0 0}
+@media (max-width:760px){
+  #storeView{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  #storeView .sttabs{grid-row:2;flex-direction:row;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--st-line);background:rgba(18,18,20,.94)}
+  #storeView .stbrand{display:none}
+  #storeView .sttab{flex-direction:column;gap:2px;font-size:11px;padding:4px 10px;background:none!important;color:var(--st-dim)}
+  #storeView .sttab[aria-current=page]{color:var(--st-ac)} #storeView .sttab i{font-size:20px;color:inherit}
+  #storeView .stexit{margin-top:0}
+  #storeView main{grid-row:1;padding:20px 16px 30px}
+  #storeView .sthero{aspect-ratio:4/5}
+  #storeView .stranked{grid-template-columns:1fr}
+  #storeView .sthscroll,#storeView .stshots{grid-auto-columns:86%}
+  #storeView .stdhead{gap:16px} #storeView .stdhead .sticon{--s:96px!important;font-size:.75em}
+  #storeView .stinfo{grid-template-columns:repeat(6,minmax(96px,1fr))}
+}
