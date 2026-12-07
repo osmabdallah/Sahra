@@ -10,7 +10,7 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.4"
+VERSION = "v10.5"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -65,7 +65,7 @@ once("  <!-- 7.82: Tenable (src/tenable.js).",
 
 # 4. The game code, after Riddle Me This and before the title backgrounds
 once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
-     read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash.js") + "\n" + read("tour.js") + "\n"
+     read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n"
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
 once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave();", "showHome")
 
@@ -87,6 +87,9 @@ h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "mo
 assert n == 1, "TT_PAGES"
 once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [3, 2];   /* 10.0: five games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
 once('<button class="btn small" id="grpBtn" aria-pressed="false"', '<button class="btn small" id="grpBtn" hidden aria-pressed="false"', "grpBtn")
+# 10.5 (Osman: "an additional App Store interface"): Game Store button on the home screen, next to Sound (additions/store.js)
+once('<button class="btn small sndbtn" aria-pressed="true">Sound on</button><button class="btn small" id="grpBtn"',
+     '<button class="btn small" id="storeBtn" title="Browse the games like an app store">Game Store</button><button class="btn small sndbtn" aria-pressed="true">Sound on</button><button class="btn small" id="grpBtn"', "storeBtn")
 
 # 6. Counts in the version panel's Modes list
 once("  modeRd: () => `${RID.length} riddles`,",

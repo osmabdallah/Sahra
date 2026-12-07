@@ -41,3 +41,10 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 
 ## v10.4 (2026-12-06): home order
 - Home buttons now read Trivia Night, Hot Seat, Top Ten Clash, The Crowd Says, Bidding Wars (ORDER in apply.py).
+
+## v10.5 (2026-12-07): Game Store
+- New "Game Store" button on the home screen opens an app-store style screen (additions/store.js, 10.5 Store CSS in additions/styles.css).
+- Today: game of the day (changes daily), a no-phones collection, and the two new games. Games: ranked list, a screenshot shelf and one shelf per category. Search: by name, category, players, phones or content.
+- Each game has its own page: icon, Play, facts (content count, players, teams, phones, category, your plays on this device), three real screenshots (store/), description, how to play (from the TOURS tips), what's new and information.
+- Play anywhere in the store opens that game's setup, the same as the home screen. Plays are counted in localStorage sh_plays from either route.
+- Edit games, icons, categories and what's-new notes in the SG list at the top of store.js. sw.js is at 10.5 and keeps store/ images for offline.

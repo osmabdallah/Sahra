@@ -8,7 +8,7 @@
    - The world map, QR code and zip scripts and Google Fonts: saved too, so Country Outlines, Map Pin and the fonts work offline.
    - /api/* (the phone relay) and the phone pages are never served from a saved copy: phones need the internet anyway.
    To undo: delete src/sw.js and sw.js, the sw.js lines in build.js and wrangler.jsonc, and the 8.85 block in src/app.js. */
-const VERSION = "10.2a", CORE = "sahra-core-" + VERSION, MEDIA = "sahra-media", CDN = "sahra-cdn";
+const VERSION = "10.5", CORE = "sahra-core-" + VERSION, MEDIA = "sahra-media", CDN = "sahra-cdn";
 const CORE_FILES = ["index.html","manifest.webmanifest","icons/moon-192.png","icons/moon-512.png","icons/moon-180.png","icons/moon-32.png","icons/moon-maskable-512.png"], CDN_FILES = ["https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js","https://fonts.googleapis.com/css2?family=Anton&family=Big+Shoulders+Display:wght@700;800;900&family=Special+Elite&family=Courier+Prime:wght@400;700&family=Figtree:wght@400;500;600;700&family=Bebas+Neue&family=Alfa+Slab+One&family=Lobster&family=Rye&family=Abril+Fatface&family=Playfair+Display:wght@500;700;900&family=Rakkas&family=Bungee+Shade&family=Barlow+Condensed:wght@600;700;800&family=Share+Tech+Mono&family=Lalezar&family=Bowlby+One&family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=Archivo+Narrow:wght@400;700&family=Oswald:wght@500;600;700&family=Chakra+Petch:wght@500;700&family=Reem+Kufi:wght@500;700&family=Cairo:wght@600;800&family=Fredoka:wght@500;600&family=Karla:wght@400;700;800&family=Limelight&family=Bungee&family=Rubik:wght@400;600;800&family=Permanent+Marker&family=Black+Ops+One&display=swap"];
 
 self.addEventListener("install", e => {
@@ -60,7 +60,7 @@ self.addEventListener("fetch", e => {
     const rel = url.pathname.slice(new URL(self.registration.scope).pathname.length);
     if (rel.startsWith("api/")) return;
     if (req.mode === "navigate" ? rel === "" || rel === "index.html" : rel === "index.html") { e.respondWith(pageFirst(req)); return; }
-    if (/^(photos|sounds|icons)\//.test(rel)) { e.respondWith(mediaFirst(req).catch(() => Response.error())); return; }
+    if (/^(photos|sounds|icons|store)\//.test(rel)) { e.respondWith(mediaFirst(req).catch(() => Response.error())); return; }
     if (rel === "manifest.webmanifest") { e.respondWith(caches.open(CORE).then(c => c.match(rel)).then(hit => hit || fetch(req))); return; }
     return;
   }
