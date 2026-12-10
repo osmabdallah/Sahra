@@ -10,7 +10,7 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.5"
+VERSION = "v10.6"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -65,7 +65,7 @@ once("  <!-- 7.82: Tenable (src/tenable.js).",
 
 # 4. The game code, after Riddle Me This and before the title backgrounds
 once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
-     read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n"
+     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n"
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
 once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave();", "showHome")
 
@@ -95,7 +95,7 @@ once('<button class="btn small sndbtn" aria-pressed="true">Sound on</button><but
 once("  modeRd: () => `${RID.length} riddles`,",
      "  modeRd: () => `${RID.length} riddles`,\n"
      "  modeCr: () => `${CRQ.length} survey questions`,\n"
-     "  modeTc: () => `${TEN.n.length} general lists · ${TEN.f.length} football lists`,", "MODE_STATS")
+     "  modeTc: () => `${TEN.n.length + TEN.f.length} lists in ${TC_TOPICS.length} topics`,", "MODE_STATS")
 
 # 7. Version
 h = h.replace(">v9.47<", f">{VERSION}<").replace("· v9.47`", f"· {VERSION}`").replace('textContent = "v9.47"', f'textContent = "{VERSION}"')

@@ -8,18 +8,27 @@
    Setup is saved in sh_tcCfg, lists played in sh_tcSeen.
    To remove: delete this file, the #tco section and the 10.0 Clash CSS, the Clash button and tcLeave() in showHome. */
 const TC = {cfg:null, phase:"setup", st:null, hist:[], msg:null, rev:null};
-const TC_DEF = {teams:["Red", "Blue"], lists:5, strikes:3, ed:"n"};
+const TC_DEF = {teams:["Red", "Blue"], lists:5, strikes:3, ed:"n", topics:TC_TOPICS.map(t => t[0])};
 TC.cfg = Object.assign({}, TC_DEF, store.get("sh_tcCfg", {}));
 if(!Array.isArray(TC.cfg.teams) || TC.cfg.teams.length !== 2) TC.cfg.teams = TC_DEF.teams.slice();
+/* 10.6: topics replace the General / Football / Mix choice. A saved Football-only setup becomes the Football topic. */
+if(!Array.isArray(TC.cfg.topics)){ TC.cfg.topics = TC.cfg.ed === "f" ? ["fb"] : TC_DEF.topics.slice(); }
+TC.cfg.topics = TC.cfg.topics.filter(k => TC_TOPICS.some(t => t[0] === k)); if(!TC.cfg.topics.length) TC.cfg.topics = TC_DEF.topics.slice();
 const tcSave = () => store.set("sh_tcCfg", TC.cfg);
 const tcSnd = k => { try{ Snd[k](); }catch(e){} };
 const tcTeam = k => esc(TC.cfg.teams[k]);
 
-function tcDeal(n){ const seen = store.get("sh_tcSeen", {}), out = [], keys = new Set();
-  for(let i = 0; i < n; i++){ const ed = TC.cfg.ed === "m" ? (Math.random() < .5 ? "n" : "f") : TC.cfg.ed, pool = teLists(ed), s = new Set(seen[ed] || []);
-    let fresh = pool.filter(L => !s.has(L.key) && !keys.has(L.key)); if(!fresh.length){ s.clear(); fresh = pool.filter(L => !keys.has(L.key)); }
-    const L = fresh[Math.floor(Math.random() * fresh.length)]; keys.add(L.key); s.add(L.key); seen[ed] = [...s]; out.push(L); }
-  store.set("sh_tcSeen", seen); return out; }
+/* 10.6: lists come from every edition, filtered by the topics picked in setup. Lists played on this device (sh_tcSeen.all) come last, until all are played. */
+const tcPool = () => { const on = new Set(TC.cfg.topics); return ["n", "f"].flatMap(ed => teLists(ed).map((L, i) => Object.assign(L, {tp:tcTopicOf(TEN[ed][i], ed)}))).filter(L => on.has(L.tp)); };
+function tcPick(avoid){ const seen = store.get("sh_tcSeen", {}), s = new Set(seen.all || []), pool = tcPool();
+  let fresh = pool.filter(L => !s.has(L.key) && !avoid.has(L.key)); if(!fresh.length){ s.clear(); fresh = pool.filter(L => !avoid.has(L.key)); } if(!fresh.length) fresh = pool;
+  const L = fresh[Math.floor(Math.random() * fresh.length)]; s.add(L.key); seen.all = [...s]; store.set("sh_tcSeen", seen); return L; }
+function tcDeal(n){ const out = [], keys = new Set(); for(let i = 0; i < n; i++){ const L = tcPick(keys); keys.add(L.key); out.push(L); } return out; }
+/* 10.6 (Osman: "a button to skip the whole question ... swap the whole category and put another question that would be more relatable"):
+   Swap list puts a new list in place of this one. Points already scored on it are taken back, and the same team starts the new list. */
+function tcSwap(){ const s = TC.st; if(!s || s.done) return; clearInterval(TC.rev); TC.rev = null; const keys = new Set(s.lists.map(L => L.key));
+  s.scores = s.scores.map((v, k) => v - s.got[k]); const old = s.lists[s.li].t; s.lists[s.li] = tcPick(keys); TC.hist = []; tcSnd("flip");
+  tcList(); TC.msg = {k:"info", t:`Swapped out "${old}". Here's a new list.`}; tcRender(); }
 const tcTurn = (L, found) => { const t = TER.Turn({items:L.items, lives:0, norm:ansNorm, lev}); if(found) t.found = found.slice(); return t; };
 
 /* ---------- the flow ---------- */
@@ -62,15 +71,17 @@ function tcLeave(){ if(S.mode !== "clash") return; clearInterval(TC.rev); stopSi
 function tcShow(){ tcEnter(); ["#titleScreen", "#setup", "#game", "#scores"].forEach(s => { const e = $(s); if(e) e.hidden = true; });
   TC.phase = "setup"; $("#tco").hidden = false; tcRender(); window.scrollTo(0, 0); }
 const tcSeg = (key, opts, cur) => `<div class="tcseg">${opts.map(([v, t]) => `<button data-tcs="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
-function tcSetup(){ const c = TC.cfg;
+function tcSetup(){ const c = TC.cfg, tcCount = {}; ["n", "f"].forEach(ed => TEN[ed].forEach(L => { const k = tcTopicOf(L, ed); tcCount[k] = (tcCount[k] || 0) + 1; }));
   return `<div class="tcsetup"><h1 class="tclogo"><span class="k0">Top Ten</span> <span class="k1">Clash</span></h1>
     <p class="tclead">Two teams, one top-ten list. Take turns naming an answer: each right one is a point, each miss is a strike. Most points after the last list wins.</p>
     <div class="tcpanels"><div class="tcpanel"><h3>Teams</h3>${c.teams.map((t, i) => `<input class="tcin k${i}" data-tct="${i}" value="${esc(t)}" maxlength="24" aria-label="Team ${i + 1} name">`).join("")}</div>
-    <div class="tcpanel"><h3>Lists</h3>${tcSeg("ed", [["n", "General"], ["f", "Football"], ["m", "Mix"]], c.ed)}
-      <h3>Lists per game</h3>${tcSeg("lists", [[3, "3"], [5, "5"], [7, "7"], [10, "10"]], c.lists)}
-      <h3>Strikes per team, per list</h3>${tcSeg("strikes", [[1, "1"], [2, "2"], [3, "3"]], c.strikes)}</div></div>
+    <div class="tcpanel"><h3>Lists per game</h3>${tcSeg("lists", [[3, "3"], [5, "5"], [7, "7"], [10, "10"]], c.lists)}
+      <h3>Strikes per team, per list</h3>${tcSeg("strikes", [[1, "1"], [2, "2"], [3, "3"]], c.strikes)}</div>
+    <div class="tcpanel tctopics"><h3>Topics</h3><p class="tchint">Pick what your group knows. Lists only come from these.</p>
+      <div class="tcseg">${TC_TOPICS.map(([k, t]) => `<button data-tctp="${k}" aria-pressed="${c.topics.includes(k)}">${t} <small>${tcCount[k] || 0}</small></button>`).join("")}</div>
+      <div class="tcseg tcall"><button data-tctp="*">All topics</button><button data-tctp="-">No football</button></div></div></div>
     <div class="tcbar"><button class="tcb ghost" data-tca="home">Main menu</button><button class="tcb go" data-tca="start">Start</button></div>
-    <p class="tcnote">${TEN.n.length} general and ${TEN.f.length} football lists, shared with the old Tenable.</p></div>`; }
+    <p class="tcnote">${tcPool().length} lists in your topics, ${TEN.n.length + TEN.f.length} in all. Don't know a list? Press Swap list during the game.</p></div>`; }
 function tcSlot(i){ const s = TC.st, it = s.t.items[i], f = s.t.found[i], o = s.own[i], nw = TC.flash && TC.flash.includes(i);
   return f ? `<div class="tcs on ${o === 0 ? "k0" : o === 1 ? "k1" : "rv"}${nw ? " new" : ""}"><i>${i + 1}</i><span>${esc(it.a)}</span>${o === 0 || o === 1 ? `<small>${tcTeam(o)}</small>` : ""}</div>`
     : `<button class="tcs" data-tcg="${i}" ${s.done ? "disabled" : ""} title="Count this one for the team whose turn it is"><i>${i + 1}</i></button>`; }
@@ -81,7 +92,7 @@ function tcPlay(){ const s = TC.st, L = s.lists[s.li], n = L.items.length, half 
   let grid = ""; for(let i = 0; i < n; i++) grid += tcSlot(i);
   const ask = s.done ? `<p class="tcstep">${s.t.found.every(Boolean) ? "All ten found!" : "List over."} ${tcTeam(0)} +${s.got[0]}, ${tcTeam(1)} +${s.got[1]}</p>
       <div class="tcbar">${s.t.found.every(Boolean) ? "" : `<button class="tcb" data-tca="rest" ${TC.rev ? "disabled" : ""}>Show the rest</button>`}<button class="tcb go" data-tca="next">${s.li + 1 >= s.lists.length ? "Final scores" : "Next list"}</button></div>`
-    : `<div class="tcask k${s.turn}"><input id="tcIn" class="tcin" autocomplete="off" placeholder="${esc(TC.cfg.teams[s.turn])}'s answer"><button class="tcb go" data-tca="guess">Check</button><button class="tcb bad" data-tca="miss">Wrong</button><button class="tcb" data-tca="skip" title="Pass the turn with no strike. If both teams skip in a row, the list ends.">Skip</button></div>`;
+    : `<div class="tcask k${s.turn}"><input id="tcIn" class="tcin" autocomplete="off" placeholder="${esc(TC.cfg.teams[s.turn])}'s answer"><button class="tcb go" data-tca="guess">Check</button><button class="tcb bad" data-tca="miss">Wrong</button><button class="tcb" data-tca="skip" title="Pass the turn with no strike. If both teams skip in a row, the list ends.">Skip</button><button class="tcb swap" data-tca="swap" title="Nobody knows this one? Put a new list in its place. Points on this list are taken back.">Swap list</button></div>`;
   return `<div class="tchead"><small>List ${s.li + 1} of ${s.lists.length} · ${esc(L.id)}</small><h2>${esc(L.t)}</h2>${L.d ? `<p>${esc(L.d)}</p>` : ""}</div>
     <div class="tcarena">${tcSide(0)}<div class="tcgrid" style="--rows:${half}">${grid}</div>${tcSide(1)}</div>
     ${ask}${TC.msg ? `<p class="tcmsg ${TC.msg.k}">${esc(TC.msg.t)}</p>` : `<p class="tcmsg"></p>`}
@@ -93,6 +104,10 @@ function tcOver(){ const s = TC.st, w = s.scores[0] === s.scores[1] ? -1 : s.sco
 function tcRender(){ const b = $("#tcBody"); if(!b) return; b.innerHTML = TC.phase === "setup" ? tcSetup() : TC.phase === "over" ? tcOver() : tcPlay(); TC.flash = null;
   const i = $("#tcIn"); if(i && matchMedia("(hover:hover) and (pointer:fine)").matches) i.focus({preventScroll:true}); }
 $("#tco").addEventListener("click", e => {
+  const tp = e.target.closest("[data-tctp]"); if(tp){ const k = tp.dataset.tctp, all = TC_TOPICS.map(t => t[0]);
+    if(k === "*") TC.cfg.topics = all; else if(k === "-") TC.cfg.topics = all.filter(x => x !== "fb");
+    else { const on = new Set(TC.cfg.topics); on.has(k) ? on.delete(k) : on.add(k); if(on.size) TC.cfg.topics = all.filter(x => on.has(x)); }
+    tcSave(); tcRender(); return; }
   const set = e.target.closest("[data-tcs]"); if(set){ const k = set.dataset.tcs, v = set.dataset.v; TC.cfg[k] = k === "ed" ? v : +v; tcSave(); tcRender(); return; }
   const g = e.target.closest("[data-tcg]"); if(g && !g.disabled && TC.st && !TC.st.done){ tcHit([+g.dataset.tcg], ""); return; }
   if(e.target.closest("#tcHome")){ leaveAsk(TC.phase === "play", "Top Ten Clash"); return; }
@@ -103,6 +118,7 @@ $("#tco").addEventListener("click", e => {
   else if(k === "guess"){ const i = $("#tcIn"); if(i){ const v = i.value; i.value = ""; tcGuess(v); } }
   else if(k === "miss"){ if(!TC.st.done) tcMiss(""); }
   else if(k === "skip") tcSkip();
+  else if(k === "swap") tcSwap();
   else if(k === "rest") tcRevealRest();
   else if(k === "next") tcNext();
   else if(k === "undo") tcUndo(); });

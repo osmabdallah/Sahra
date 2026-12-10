@@ -324,3 +324,11 @@ body.stopen{overflow:hidden}
   #storeView .stdhead{gap:16px} #storeView .stdhead .sticon{--s:96px!important;font-size:.75em}
   #storeView .stinfo{grid-template-columns:repeat(6,minmax(96px,1fr))}
 }
+
+/* 10.6 Clash topics and Swap list */
+#tco .tctopics{grid-column:1/-1}
+#tco .tctopics .tchint{margin:0 0 10px;opacity:.8;font:500 16px Figtree,sans-serif}
+#tco .tctopics .tcseg button small{opacity:.6;font-size:.8em;margin-left:4px}
+#tco .tctopics .tcall{margin-top:10px}
+#tco .tctopics .tcall button{font-size:16px;min-height:38px;padding:6px 14px;background:transparent}
+#tco .tcask .swap{border-style:dashed}

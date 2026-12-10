@@ -39,13 +39,15 @@ const TOURS = {
   "tc-setup": [
     {t:"Welcome to Top Ten Clash", d:"Two teams, one top-ten list. Take turns naming one answer each: a right answer is a point, a wrong one is a strike. Most points after the last list wins."},
     {el:"#tco .tcpanel", t:"Your two teams", d:"Red and Blue by default. Give them better names."},
-    {el:() => document.querySelectorAll("#tco .tcpanel")[1], t:"Lists and strikes", d:"General, football or a mix; how many lists; and how many strikes a team gets before it sits out a list."},
+    {el:() => document.querySelectorAll("#tco .tcpanel")[1], t:"Lists and strikes", d:"How many lists, and how many strikes a team gets before it sits out a list."},
+    {el:"#tco .tctopics", t:"Topics", d:"Pick only what your group knows: classic films and music, geography, football and more. Lists only come from the topics you leave on."},
     {el:"#tco .tcbar .go", t:"Start", d:"The team that starts swaps every list."}],
   "tc-play": [
     {el:"#tco .tchead", t:"The list", d:"Ten answers, ranked. Any order counts."},
     {el:"#tco .tcgrid", t:"The slots", d:"Right answers fill in with the team's colour. Tap a hidden slot to count an answer said out loud that the game didn't catch."},
     {el:"#tco .tcside.now", t:"Whose turn", d:"The glowing side is up. The X marks are strikes. Run out and your team sits out the rest of the list."},
-    {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."}]
+    {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."},
+    {el:"#tco .tcask .swap", t:"Swap list", d:"Nobody knows this list? Swap list puts a new one in its place. Any points on this list are taken back."}]
 };
 const TR = {key:null, steps:[], i:0, seen:store.get("sh_tours", {})};
 const trVis = s => { const e = typeof s === "string" ? $(s) : s; if(!e || e.hidden || !e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
