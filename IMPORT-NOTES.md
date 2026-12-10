@@ -48,3 +48,9 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - Each game has its own page: icon, Play, facts (content count, players, teams, phones, category, your plays on this device), three real screenshots (store/), description, how to play (from the TOURS tips), what's new and information.
 - Play anywhere in the store opens that game's setup, the same as the home screen. Plays are counted in localStorage sh_plays from either route.
 - Edit games, icons, categories and what's-new notes in the SG list at the top of store.js. sw.js is at 10.5 and keeps store/ images for offline.
+
+## v10.6 (2026-12-10): pictures and Top Ten Clash
+- Pictures: photos/flags/ now holds the 201 flag drawings (flag-icons 7.8.0, MIT, the same set the original used). icons/ has the moon app icons (redrawn from the splash-screen crescent).
+- The ~380 Trivia Night photo clues are still not in the repo. additions/photofix.js catches any photos/ picture that fails and tries the same file on the original Sahra site, then the Wikipedia picture for the answer (not for x18), then shows a "Picture not available" card instead of a broken image. Copy the real photos/ folder in from the original repo to make them load from here.
+- Removed 32 stray tour screenshots (tr-*.png) from the repo root; nothing used them.
+- Top Ten Clash: topics in setup (Geography, Egypt & Arab world, Film & TV, Music, Football, Other sport, History & people, Science & nature, Business & tech, Food & drink) with All topics / No football shortcuts; a Swap list button that puts a new list in place of the current one (points on it are taken back); 29 new lists in additions/clash-lists.js, many for older players (Best Picture by decade, the first Bond films, 80s/90s/00s hits, UK prime ministers, popes, Roman emperors, ten plagues, Mohs scale...). 273 lists in all.

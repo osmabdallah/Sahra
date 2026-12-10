@@ -3949,6 +3949,14 @@ body.stopen{overflow:hidden}
   #storeView .stinfo{grid-template-columns:repeat(6,minmax(96px,1fr))}
 }
 
+/* 10.6 Clash topics and Swap list */
+#tco .tctopics{grid-column:1/-1}
+#tco .tctopics .tchint{margin:0 0 10px;opacity:.8;font:500 16px Figtree,sans-serif}
+#tco .tctopics .tcseg button small{opacity:.6;font-size:.8em;margin-left:4px}
+#tco .tctopics .tcall{margin-top:10px}
+#tco .tctopics .tcall button{font-size:16px;min-height:38px;padding:6px 14px;background:transparent}
+#tco .tcask .swap{border-style:dashed}
+
 </style>
 
 <div id="ttWall" aria-hidden="true"></div><div id="offOk" role="status" hidden>Offline ✓</div>
@@ -4005,7 +4013,7 @@ body.stopen{overflow:hidden}
       <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->
       <div id="oldModes" hidden><button class="btn modebtn bingobtn" id="modeBingo" data-phones="No phones needed" data-who="Teams or solo · 2 to 4 teams · best with 4 to 10 players" data-tip="Teams claim squares on a 7x7 board of categories. Answer right to claim one, and the first to five in a row wins.">Category Bingo</button><button class="btn modebtn survbtn" id="modeSurv" data-phones="No phones needed" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Every team starts with lives and loses one for each wrong clue. Eight rounds that get harder; the last team standing wins.">Survival</button><button class="btn modebtn tenbtn" id="modeTen" data-phones="No phones needed" data-who="Solo · 1 to 8 players taking turns · best with 1 to 6" data-tip="Name all ten on a top-ten list, in any order, before your lives run out. TenaBall is the football edition, with famous lineups too.">Tenable</button><button class="btn modebtn tabbtn" id="modeTb" data-phones="Phones required, one per player" data-who="Teams only · 2 to 4 teams · 4 or more players, best with 6 to 12" data-tip="Describe the word without the banned ones. Your team guesses, the other team buzzes.">Taboo</button><button class="btn modebtn impbtn" id="modeImp" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="Everyone gets a card on their phone, but one or two players get a different one. Talk it out and find the imposter.">Imposter</button><button class="btn modebtn psybtn" id="modePsy" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="A true, obscure fact with a blank. Everyone types a believable fake on their phone, then votes for the one they think is real.">Psych</button><button class="btn modebtn cnbtn" id="modeCn" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 10" data-tip="Two teams, 25 words. Your spymaster gives one word and a number; find your agents, dodge the assassin.">Codenames</button><button class="btn modebtn decbtn" id="modeDec" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 8" data-tip="Two teams, four secret words: give clues your team gets and the other team can't crack.">Decrypto</button><button class="btn modebtn salebtn" id="modeSale" data-phones="Phones required, one per player" data-who="Solo · 3 to 6 players · best with 4 to 6" data-tip="Bid for Cairo properties, then flip them for cash. Richest tycoon wins.">For Sale?</button><button class="btn modebtn fabbtn" id="modeFa" data-phones="Phones required, one per player" data-who="Solo · 4 to 10 players · best with 5 to 8" data-tip="Everyone draws the secret word one line at a time on their phone, except the fake artist, who has no idea what it is.">Fake Artist</button><button class="btn modebtn hcbbtn" id="modeHc" data-phones="Phones required, one per player" data-who="Solo · 3 to 10 players · best with 5 to 8" data-tip="Find the secret shade: one player gives a word, everyone taps their guess on a 660-colour board.">Hues and Cues</button><button class="btn modebtn estbtn" id="modeEst" data-phones="Phones required, one per player" data-who="Solo · exactly 4 players" data-tip="Four players, 13 cards each: call your tricks exactly or pay for it.">Estimation</button><button class="btn modebtn tnbtn" id="modeTn" data-phones="Phones required, one per player" data-who="Teams only · exactly 4 players, 2 teams of 2" data-tip="Two teams, 13 tricks, your hand on your phone. Call it with a suit, first to 31 wins.">Tarneeb</button><button class="btn modebtn holdbtn" id="modeHold" data-phones="Phones required, one per player" data-who="Solo · 2 to 9 players · best with 4 to 8" data-tip="No-limit poker for 2 to 9 players with play chips. Your two cards are on your phone, the table, the pot and whose turn it is are on the TV. Last player with chips wins.">Texas Hold'em</button><button class="btn modebtn liarbtn" id="modeLb" data-phones="Phones required, one per player" data-who="Solo · 3 to 8 players · best with 4 to 6" data-tip="Bluff your cards onto the table, call out the liars, and survive the roulette. Last one standing wins.">Liar's Bar</button><button class="btn modebtn tfmbtn" id="modeTf" data-phones="Phones required, one per player" data-who="Solo · exactly 3 players" data-tip="Three players, 16 tricks: the dealer needs 8, the next player 5, the last 3. Cards on your phone, table on the TV.">3-5-8</button><button class="btn modebtn stbtn" id="modeSp" data-phones="Phones required, one per player" data-who="Solo · 2 to 4 players · best with 3 or 4" data-tip="Phones are buzzers. Buzz first, answer fast, don't get it wrong.">Speed Trivia</button><button class="btn modebtn rdmbtn" id="modeRd" data-phones="No phones needed" data-who="Anyone · the whole room reads together" data-tip="Pick a riddle from the list and read it on the TV. No scoring and no answers on screen: just work it out together.">Riddle Me This</button></div>
       <!-- 6.84: the categories and version line moved from the top of the title screen to under the modes -->
-      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.5</button>
+      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.6</button>
     </div>
   </section>
   <!-- 6.49: Bidding Wars (src/bidding.js). To remove: delete these two sections, the 6.49 CSS block, the two mode buttons above and the S.mode === "bidding" lines in src/app.js -->
@@ -4122,7 +4130,7 @@ body.stopen{overflow:hidden}
        (#setupBar: Main menu, Forget played clues, the summary chips, Football mode, Start game). See NOTES 9.28 to undo. -->
   <section id="setup" hidden>
     <div class="suhead">
-      <div class="eyebrow verlabel">v10.5</div>
+      <div class="eyebrow verlabel">v10.6</div>
       <h1>Trivia <span>Night</span></h1>
       <p class="sub">Pick your categories and teams. Every tile pulls a random clue from its pool, so you can replay without repeats.</p>
       <p class="sub howto">📺 The game is best played by screen mirroring a laptop to the TV, so everyone watches the board while one person runs it from the laptop.</p>  <!-- 4.97 (Omar). To remove: delete this line and the .howto rule -->
@@ -4613,7 +4621,7 @@ const MODE_STATS = {
     return `${nc} categories · ${msN(n)} buzzer clues`; },
   modeRd: () => `${RID.length} riddles`,
   modeCr: () => `${CRQ.length} survey questions`,
-  modeTc: () => `${TEN.n.length} general lists · ${TEN.f.length} football lists`,
+  modeTc: () => `${TEN.n.length + TEN.f.length} lists in ${TC_TOPICS.length} topics`,
 };
 function modeStatsHTML(){
   const cards = [...document.querySelectorAll("#modeRow .modebtn")].map(b => {
@@ -4634,8 +4642,8 @@ function verCounts(){ const n = PICK.filter(c => c.id !== "tvmix").reduce((a,c) 
   const nc = PICK.filter(c => c.type !== "mix" && c.id !== "tvmix").length;   // 6.36 (Omar): mixes (and TV Show Mix) reuse other categories' clues, so they aren't counted (6.20-6.35: PICK.length)
   return {n, nc}; }
 function verLabel(){ const {n, nc} = verCounts();
-  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.5`);
-  $("#verBtn").textContent = "v10.5"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
+  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.6`);
+  $("#verBtn").textContent = "v10.6"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
 
 /* ---------- setup ---------- */
 const CAT_GROUPS = [
@@ -12300,6 +12308,40 @@ RD.cols = rdCols();
 window.addEventListener("resize", () => { if(S.mode !== "riddles") return; if(RD.open >= 0) rdFit(); else if(rdCols() !== RD.cols){ RD.cols = rdCols(); rdRender(); } });
 $("#modeRd").onclick = rdShow;
 
+/* 10.6 (Osman: "the pictures don't show properly"): the photo clues, flags and icons were never copied into this repo
+   (photos/ had about 380 Trivia Night pictures in the original Sahra). Flags are back in photos/flags/ (flag-icons, MIT).
+   For any picture under photos/ that still fails to load, this tries, in order:
+     1. the same file on the original Sahra site (PHOTO_ORIGIN), so the clue shows the picture it was written for;
+     2. the lead picture of the matching Wikipedia article (the answer, or the landmark in brackets), not for the x18 category;
+     3. a plain "Picture not available" card, so the board never shows a broken-image icon.
+   Drop a file into photos/ with the same name and that one is used first. */
+const PHOTO_ORIGIN = "https://sahra.omarelabd318.workers.dev";
+const PF = {ans:null, wiki:{}, tries:new WeakMap()};
+const pfName = src => { const m = String(src || "").match(/(?:^|\/)photos\/([A-Za-z0-9_.\-]+\.(?:jpe?g|png|webp|gif))(?:[?#]|$)/i); return m ? m[1] : null; };
+function pfAnswers(){ if(PF.ans) return PF.ans; PF.ans = {};
+  try{ for(const [cat, v] of Object.entries(DATA)){ const rows = Array.isArray(v) ? v : Object.values(v).flat();
+    for(const q of rows) if(Array.isArray(q)) for(const x of q) if(typeof x === "string"){ const n = pfName(x); if(n && !PF.ans[n]) PF.ans[n] = {cat, a:String(q[1] || "")}; } } }catch(e){}
+  return PF.ans; }
+function pfTitles(name){ const r = pfAnswers()[name]; if(!r || r.cat === "x18") return [];
+  const a = r.a.replace(/\s+/g, " ").trim(), main = a.replace(/\s*\(.*?\)\s*/g, " ").trim(), par = [...a.matchAll(/\((.*?)\)/g)].map(m => m[1]);
+  const parFirst = /^(country|egp|cairo)-/.test(name), out = [];
+  for(let c of (parFirst ? [...par, main] : [main, ...par])){ c = c.replace(/^(the|thought to be)\s+/i, "").replace(/[ .]+$/, "");
+    for(const x of [c, c.split(/,| \/ | or /)[0].trim()]) if(x && !out.includes(x)) out.push(x); }
+  return out; }
+async function pfWiki(name){ if(name in PF.wiki) return PF.wiki[name];
+  return PF.wiki[name] = (async () => { for(const t of pfTitles(name)){ try{
+      const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g, "_"))}?redirect=true`);
+      if(!r.ok) continue; const j = await r.json(); if(j.type === "disambiguation") continue;
+      let u = (j.thumbnail || {}).source || (j.originalimage || {}).source; if(!u || /\.svg(\.png)?$/i.test(u) && !/px-/.test(u)) continue;
+      return u.replace(/\/\d+px-/, "/800px-"); }catch(e){} } return null; })(); }
+const PF_NONE = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><rect width="400" height="260" rx="18" fill="#1b1f3a"/><g fill="none" stroke="#8a90c0" stroke-width="8" stroke-linejoin="round"><rect x="150" y="70" width="100" height="76" rx="8"/><path d="M158 138l26-30 20 20 14-14 24 24"/></g><circle cx="226" cy="92" r="8" fill="#8a90c0"/><text x="200" y="196" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#c9cdf0">Picture not available</text><text x="200" y="224" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#8a90c0">Read the clue out, or swap it</text></svg>`);
+window.addEventListener("error", async e => { const img = e.target; if(!(img instanceof HTMLImageElement)) return;
+  const cur = img.getAttribute("src") || "", name = pfName(cur) || (img.dataset.pf || null); if(!name || /\/flags\//.test(cur)) return;
+  const step = PF.tries.get(img) || 0; PF.tries.set(img, step + 1); img.dataset.pf = name;
+  if(step === 0 && !cur.startsWith(PHOTO_ORIGIN)){ img.src = `${PHOTO_ORIGIN}/photos/${name}`; return; }
+  if(step <= 1){ const u = await pfWiki(name); if(u){ PF.tries.set(img, 2); img.src = u; return; } }
+  PF.tries.set(img, 3); img.src = PF_NONE; }, true);
+
 /* 10.0: The Crowd Says, the survey questions. Each one is [question, [[answer, points, [other ways to say it]], ...]], highest answer first.
    The points are written by hand as believable estimates, not from a real survey. Add a question by copying a line. */
 const CRQ = [
@@ -12535,6 +12577,125 @@ $("#cro").addEventListener("input", e => { const t = e.target.closest("[data-crt
 $("#cro").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "crIn"){ e.preventDefault(); const v = e.target.value; e.target.value = ""; crGuess(v); } });
 $("#modeCr").onclick = crShow;
 
+/* 10.6 (Osman: "the top 10 is a bit limited" and "sometimes you have no idea about the category ... 50-year-olds who have zero knowledge of recent
+   popular music"): Top Ten Clash gets topics to choose from in setup, a Swap list button, and the extra general lists below.
+   Every list has a topic. The old lists get theirs from TC_TOPIC_RULES (first match wins); football lists are all "fb". A new list sets its own (tp).
+   New lists are added to TEN.n, so they get the next NM# numbers. Values are as of Dec 2026; "as" says when each was checked. */
+const TC_TOPICS = [["geo", "Geography"], ["egy", "Egypt & Arab world"], ["film", "Film & TV"], ["music", "Music"], ["fb", "Football"],
+  ["sport", "Other sport"], ["hist", "History & people"], ["sci", "Science & nature"], ["biz", "Business & tech"], ["food", "Food & drink"]];
+const TC_TOPIC_RULES = [["fb", /football/i], ["food", /\b(tea|coffee|pizza|McDonald|fast-food|fruits|Michelin)\b/i], ["egy", /Egypt|Arab/], ["film", /film|Oscar|Pixar|Marvel|Disney|Netflix|Friends|actors|Harry Potter|franchise|Best Director/i],
+  ["music", /song|album|Spotify|Billboard|music artists|artists/i], ["sport", /NBA|Olympic|Formula One|athletes|sports teams/i],
+  ["biz", /compan|brands|economies|apps|websites|YouTube|Instagram|consoles|video games|PS4|\bcar\b|airlines|billionaires|oil|military|book series/i],
+  ["sci", /elements|moons|animals|carnivores|birds|life expectancy|temperatures|dog/i], ["hist", /presidents|leaders|empires|Nobel/i]];
+const tcTopicOf = (L, ed) => ed === "f" ? "fb" : L.tp || (TC_TOPIC_RULES.find(([, r]) => r.test(L.t)) || ["geo"])[0];
+(() => { const A = (t, d, tp, src, a) => ({t, d, tp, src, as:"2026-12", a});
+  const L = [
+  A("UK prime ministers from 1979", "The ten who took office from 1979 to 2024, in order", "hist", "Wikipedia: List of prime ministers of the United Kingdom", [
+    ["Margaret Thatcher", "1979–90", ["thatcher"]], ["John Major", "1990–97", ["major"]], ["Tony Blair", "1997–2007", ["blair"]], ["Gordon Brown", "2007–10", ["brown"]],
+    ["David Cameron", "2010–16", ["cameron"]], ["Theresa May", "2016–19", ["may"]], ["Boris Johnson", "2019–22", ["boris", "johnson"]], ["Liz Truss", "2022", ["truss"]],
+    ["Rishi Sunak", "2022–24", ["sunak"]], ["Keir Starmer", "2024–", ["starmer"]]]),
+  A("The first ten US presidents", "From George Washington on, in order", "hist", "Wikipedia: List of presidents of the United States", [
+    ["George Washington", "1789–97", ["washington"]], ["John Adams", "1797–1801", []], ["Thomas Jefferson", "1801–09", ["jefferson"]], ["James Madison", "1809–17", ["madison"]],
+    ["James Monroe", "1817–25", ["monroe"]], ["John Quincy Adams", "1825–29", ["quincy adams"]], ["Andrew Jackson", "1829–37", ["jackson"]], ["Martin Van Buren", "1837–41", ["van buren"]],
+    ["William Henry Harrison", "1841", ["harrison"]], ["John Tyler", "1841–45", ["tyler"]]]),
+  A("The last ten popes", "From 1914 to today, in order", "hist", "Wikipedia: List of popes", [
+    ["Benedict XV", "1914–22", ["benedict 15"]], ["Pius XI", "1922–39", ["pius 11"]], ["Pius XII", "1939–58", ["pius 12"]], ["John XXIII", "1958–63", ["john 23"]],
+    ["Paul VI", "1963–78", ["paul 6"]], ["John Paul I", "1978", ["john paul 1"]], ["John Paul II", "1978–2005", ["john paul 2"]], ["Benedict XVI", "2005–13", ["benedict 16"]],
+    ["Francis", "2013–25", ["pope francis"]], ["Leo XIV", "2025–", ["leo 14", "pope leo"]]]),
+  A("The first ten Roman emperors", "From Augustus, in order", "hist", "Wikipedia: List of Roman emperors", [
+    ["Augustus", "27 BC–AD 14", ["octavian"]], ["Tiberius", "14–37", []], ["Caligula", "37–41", []], ["Claudius", "41–54", []], ["Nero", "54–68", []],
+    ["Galba", "68–69", []], ["Otho", "69", []], ["Vitellius", "69", []], ["Vespasian", "69–79", []], ["Titus", "79–81", []]]),
+  A("The ten plagues of Egypt", "In the order they come in the Book of Exodus", "egy", "Exodus 7–12", [
+    ["Blood", "The Nile turns to blood", ["water to blood", "river of blood"]], ["Frogs", "", ["frog"]], ["Lice", "Or gnats", ["gnats", "lice or gnats"]], ["Flies", "", ["wild animals", "swarms"]],
+    ["Livestock disease", "The cattle die", ["pestilence", "dead livestock", "cattle", "plague on livestock"]], ["Boils", "", ["sores"]], ["Hail", "", ["hailstorm", "thunder and hail"]],
+    ["Locusts", "", ["locust", "grasshoppers"]], ["Darkness", "Three days of it", ["dark"]], ["Death of the firstborn", "", ["firstborn", "death of the first born", "killing of the firstborn"]]]),
+  A("Arab countries in Africa", "The ten Arab League members in Africa, biggest by area first", "egy", "Wikipedia: Arab League", [
+    ["Algeria", "2.38M km²", []], ["Sudan", "1.86M km²", []], ["Libya", "1.76M km²", []], ["Mauritania", "1.03M km²", []], ["Egypt", "1.01M km²", ["misr"]],
+    ["Somalia", "638,000 km²", []], ["Morocco", "447,000 km²", []], ["Tunisia", "164,000 km²", []], ["Djibouti", "23,200 km²", []], ["Comoros", "1,860 km²", ["comoro islands"]]]),
+  A("Capitals of the biggest Arab countries", "The capitals of the ten most populous Arab League countries, most people first", "egy", "Wikipedia: List of Arab League countries by population", [
+    ["Cairo", "Egypt", ["al qahira"]], ["Khartoum", "Sudan", ["port sudan"]], ["Algiers", "Algeria", []], ["Baghdad", "Iraq", []], ["Sanaa", "Yemen", ["sana'a", "sana"]],
+    ["Rabat", "Morocco", []], ["Riyadh", "Saudi Arabia", []], ["Damascus", "Syria", []], ["Mogadishu", "Somalia", []], ["Tunis", "Tunisia", []]]),
+  A("Smallest countries in the world", "The ten smallest countries by area, smallest first", "geo", "Wikipedia: List of countries and dependencies by area", [
+    ["Vatican City", "0.44 km²", ["vatican", "holy see"]], ["Monaco", "2 km²", []], ["Nauru", "21 km²", []], ["Tuvalu", "26 km²", []], ["San Marino", "61 km²", []],
+    ["Liechtenstein", "160 km²", []], ["Marshall Islands", "181 km²", []], ["Saint Kitts and Nevis", "261 km²", ["st kitts", "st kitts and nevis", "saint kitts"]],
+    ["Maldives", "298 km²", []], ["Malta", "316 km²", []]]),
+  A("Most populous countries in South America", "The ten South American countries with the most people", "geo", "Wikipedia: List of South American countries by population", [
+    ["Brazil", "213 million", ["brasil"]], ["Colombia", "53 million", []], ["Argentina", "46 million", []], ["Peru", "34 million", []], ["Venezuela", "28 million", []],
+    ["Chile", "20 million", []], ["Ecuador", "18 million", []], ["Bolivia", "12 million", []], ["Paraguay", "7 million", []], ["Uruguay", "3.4 million", []]]),
+  A("Biggest countries in North America", "The ten largest countries in North and Central America and the Caribbean, by area", "geo", "Wikipedia: List of North American countries by area", [
+    ["Canada", "9.98M km²", []], ["United States", "9.83M km²", ["usa", "america", "us"]], ["Mexico", "1.96M km²", []], ["Nicaragua", "130,000 km²", []], ["Honduras", "112,000 km²", []],
+    ["Cuba", "110,000 km²", []], ["Guatemala", "109,000 km²", []], ["Panama", "75,000 km²", []], ["Costa Rica", "51,000 km²", []], ["Dominican Republic", "48,700 km²", ["dominican rep"]]]),
+  A("Biggest islands in the Mediterranean", "The ten largest Mediterranean islands, by area", "geo", "Wikipedia: List of islands in the Mediterranean", [
+    ["Sicily", "25,700 km²", ["sicilia"]], ["Sardinia", "24,100 km²", ["sardegna"]], ["Cyprus", "9,250 km²", []], ["Corsica", "8,680 km²", ["corse"]], ["Crete", "8,340 km²", ["kriti"]],
+    ["Euboea", "3,670 km²", ["evia", "evvia"]], ["Mallorca", "3,640 km²", ["majorca"]], ["Lesbos", "1,630 km²", ["lesvos"]], ["Rhodes", "1,400 km²", ["rodos"]], ["Chios", "840 km²", []]]),
+  A("Summer Olympics hosts, 1948 to 1984", "The ten host cities in order", "sport", "Wikipedia: Summer Olympic Games", [
+    ["London", "1948", []], ["Helsinki", "1952", []], ["Melbourne", "1956", []], ["Rome", "1960", ["roma"]], ["Tokyo", "1964", []],
+    ["Mexico City", "1968", ["mexico"]], ["Munich", "1972", ["munchen", "münchen"]], ["Montreal", "1976", ["montréal"]], ["Moscow", "1980", []], ["Los Angeles", "1984", ["la"]]]),
+  A("Biggest things in the Solar System", "The Sun, planets and moons, by diameter", "sci", "NASA planetary fact sheets", [
+    ["The Sun", "1.39M km", ["sun"]], ["Jupiter", "139,800 km", []], ["Saturn", "116,500 km", []], ["Uranus", "50,700 km", []], ["Neptune", "49,200 km", []],
+    ["Earth", "12,742 km", ["the earth"]], ["Venus", "12,104 km", []], ["Mars", "6,779 km", []], ["Ganymede", "5,268 km", []], ["Titan", "5,150 km", []]]),
+  A("The Mohs hardness scale", "The ten minerals of the scale, softest first", "sci", "Wikipedia: Mohs scale", [
+    ["Talc", "1", []], ["Gypsum", "2", []], ["Calcite", "3", []], ["Fluorite", "4", ["fluorspar"]], ["Apatite", "5", []],
+    ["Orthoclase", "6", ["feldspar", "orthoclase feldspar"]], ["Quartz", "7", []], ["Topaz", "8", []], ["Corundum", "9", ["sapphire", "ruby"]], ["Diamond", "10", []]]),
+  A("Elements 11 to 20", "The periodic table's next ten, by atomic number", "sci", "Periodic table", [
+    ["Sodium", "Na · 11", []], ["Magnesium", "Mg · 12", []], ["Aluminium", "Al · 13", ["aluminum"]], ["Silicon", "Si · 14", []], ["Phosphorus", "P · 15", ["phosphorous"]],
+    ["Sulfur", "S · 16", ["sulphur"]], ["Chlorine", "Cl · 17", []], ["Argon", "Ar · 18", []], ["Potassium", "K · 19", []], ["Calcium", "Ca · 20", []]]),
+  A("Most common elements in the Earth's crust", "By share of the crust's mass", "sci", "CRC Handbook of Chemistry and Physics", [
+    ["Oxygen", "46%", []], ["Silicon", "28%", []], ["Aluminium", "8.2%", ["aluminum"]], ["Iron", "5.6%", []], ["Calcium", "4.2%", []],
+    ["Sodium", "2.4%", []], ["Magnesium", "2.3%", []], ["Potassium", "2.1%", []], ["Titanium", "0.57%", []], ["Hydrogen", "0.14%", []]]),
+  A("Most common elements in the universe", "By mass, the most common first", "sci", "Wikipedia: Abundance of the chemical elements", [
+    ["Hydrogen", "about 74%", []], ["Helium", "about 24%", []], ["Oxygen", "", []], ["Carbon", "", []], ["Neon", "", []],
+    ["Iron", "", []], ["Nitrogen", "", []], ["Silicon", "", []], ["Magnesium", "", []], ["Sulfur", "", ["sulphur"]]]),
+  A("Best Picture winners: films of the 1970s", "The Oscar for Best Picture, for films from 1970 to 1979 (in order)", "film", "Wikipedia: Academy Award for Best Picture", [
+    ["Patton", "1970", []], ["The French Connection", "1971", ["french connection"]], ["The Godfather", "1972", ["godfather"]], ["The Sting", "1973", ["sting"]],
+    ["The Godfather Part II", "1974", ["godfather 2", "godfather part 2", "godfather ii"]], ["One Flew Over the Cuckoo's Nest", "1975", ["cuckoos nest", "one flew over the cuckoos nest"]],
+    ["Rocky", "1976", []], ["Annie Hall", "1977", []], ["The Deer Hunter", "1978", ["deer hunter"]], ["Kramer vs. Kramer", "1979", ["kramer vs kramer", "kramer versus kramer"]]]),
+  A("Best Picture winners: films of the 1980s", "The Oscar for Best Picture, for films from 1980 to 1989 (in order)", "film", "Wikipedia: Academy Award for Best Picture", [
+    ["Ordinary People", "1980", []], ["Chariots of Fire", "1981", []], ["Gandhi", "1982", []], ["Terms of Endearment", "1983", []], ["Amadeus", "1984", []],
+    ["Out of Africa", "1985", []], ["Platoon", "1986", []], ["The Last Emperor", "1987", ["last emperor"]], ["Rain Man", "1988", []], ["Driving Miss Daisy", "1989", []]]),
+  A("Best Picture winners: films of the 1990s", "The Oscar for Best Picture, for films from 1990 to 1999 (in order)", "film", "Wikipedia: Academy Award for Best Picture", [
+    ["Dances with Wolves", "1990", []], ["The Silence of the Lambs", "1991", ["silence of the lambs"]], ["Unforgiven", "1992", []], ["Schindler's List", "1993", ["schindlers list"]],
+    ["Forrest Gump", "1994", []], ["Braveheart", "1995", []], ["The English Patient", "1996", ["english patient"]], ["Titanic", "1997", []],
+    ["Shakespeare in Love", "1998", []], ["American Beauty", "1999", []]]),
+  A("Best Picture winners: films of the 2000s", "The Oscar for Best Picture, for films from 2000 to 2009 (in order)", "film", "Wikipedia: Academy Award for Best Picture", [
+    ["Gladiator", "2000", []], ["A Beautiful Mind", "2001", ["beautiful mind"]], ["Chicago", "2002", []], ["The Lord of the Rings: The Return of the King", "2003", ["return of the king", "lord of the rings", "lotr"]],
+    ["Million Dollar Baby", "2004", []], ["Crash", "2005", []], ["The Departed", "2006", ["departed"]], ["No Country for Old Men", "2007", []],
+    ["Slumdog Millionaire", "2008", []], ["The Hurt Locker", "2009", ["hurt locker"]]]),
+  A("Highest-grossing films of the 1990s", "Films released from 1990 to 1999, by worldwide box office (re-releases included)", "film", "Wikipedia: List of highest-grossing films", [
+    ["Titanic", "1997", []], ["Jurassic Park", "1993", []], ["Star Wars: Episode I – The Phantom Menace", "1999", ["phantom menace", "star wars episode 1", "episode 1"]],
+    ["The Lion King", "1994", ["lion king"]], ["Independence Day", "1996", []], ["Forrest Gump", "1994", []], ["The Sixth Sense", "1999", ["sixth sense"]],
+    ["The Lost World: Jurassic Park", "1997", ["the lost world", "lost world", "jurassic park 2"]], ["Men in Black", "1997", ["mib"]], ["Armageddon", "1998", []]]),
+  A("The first ten James Bond films", "In release order", "film", "Wikipedia: List of James Bond films", [
+    ["Dr. No", "1962", ["dr no", "doctor no"]], ["From Russia with Love", "1963", []], ["Goldfinger", "1964", []], ["Thunderball", "1965", []], ["You Only Live Twice", "1967", []],
+    ["On Her Majesty's Secret Service", "1969", ["on her majestys secret service", "ohmss"]], ["Diamonds Are Forever", "1971", []], ["Live and Let Die", "1973", []],
+    ["The Man with the Golden Gun", "1974", ["man with the golden gun", "golden gun"]], ["The Spy Who Loved Me", "1977", ["spy who loved me"]]]),
+  A("The first ten live-action Star Wars films", "In release order", "film", "Wikipedia: List of Star Wars films", [
+    ["Star Wars (A New Hope)", "1977", ["a new hope", "new hope", "star wars", "episode 4"]], ["The Empire Strikes Back", "1980", ["empire strikes back", "episode 5"]],
+    ["Return of the Jedi", "1983", ["episode 6"]], ["The Phantom Menace", "1999", ["phantom menace", "episode 1"]], ["Attack of the Clones", "2002", ["episode 2"]],
+    ["Revenge of the Sith", "2005", ["episode 3"]], ["The Force Awakens", "2015", ["force awakens", "episode 7"]], ["Rogue One", "2016", []],
+    ["The Last Jedi", "2017", ["last jedi", "episode 8"]], ["Solo: A Star Wars Story", "2018", ["solo"]]]),
+  A("Year's biggest US hits of the 1980s", "Billboard's number-one song of each year, 1980 to 1989", "music", "Billboard Year-End Hot 100", [
+    ["Call Me", "Blondie · 1980", []], ["Bette Davis Eyes", "Kim Carnes · 1981", []], ["Physical", "Olivia Newton-John · 1982", ["lets get physical"]],
+    ["Every Breath You Take", "The Police · 1983", []], ["When Doves Cry", "Prince · 1984", []], ["Careless Whisper", "Wham! with George Michael · 1985", []],
+    ["That's What Friends Are For", "Dionne Warwick and Friends · 1986", ["thats what friends are for"]], ["Walk Like an Egyptian", "The Bangles · 1987", []],
+    ["Faith", "George Michael · 1988", []], ["Look Away", "Chicago · 1989", []]]),
+  A("Year's biggest US hits of the 1990s", "Billboard's number-one song of each year, 1990 to 1999", "music", "Billboard Year-End Hot 100", [
+    ["Hold On", "Wilson Phillips · 1990", []], ["(Everything I Do) I Do It for You", "Bryan Adams · 1991", ["everything i do", "i do it for you", "everything i do i do it for you"]],
+    ["End of the Road", "Boyz II Men · 1992", []], ["I Will Always Love You", "Whitney Houston · 1993", []], ["The Sign", "Ace of Base · 1994", []],
+    ["Gangsta's Paradise", "Coolio · 1995", ["gangstas paradise"]], ["Macarena", "Los del Río · 1996", []], ["Candle in the Wind 1997", "Elton John · 1997", ["candle in the wind"]],
+    ["Too Close", "Next · 1998", []], ["Believe", "Cher · 1999", []]]),
+  A("Year's biggest US hits of the 2000s", "Billboard's number-one song of each year, 2000 to 2009", "music", "Billboard Year-End Hot 100", [
+    ["Breathe", "Faith Hill · 2000", []], ["Hanging by a Moment", "Lifehouse · 2001", []], ["How You Remind Me", "Nickelback · 2002", []], ["In da Club", "50 Cent · 2003", ["in the club"]],
+    ["Yeah!", "Usher · 2004", ["yeah"]], ["We Belong Together", "Mariah Carey · 2005", []], ["Bad Day", "Daniel Powter · 2006", []], ["Irreplaceable", "Beyoncé · 2007", []],
+    ["Low", "Flo Rida · 2008", []], ["Boom Boom Pow", "The Black Eyed Peas · 2009", []]]),
+  A("Eurovision winners, 2000 to 2009", "The winning countries, in order", "music", "Wikipedia: List of Eurovision Song Contest winners", [
+    ["Denmark", "2000", []], ["Estonia", "2001", []], ["Latvia", "2002", []], ["Turkey", "2003", ["turkiye", "türkiye"]], ["Ukraine", "2004", []],
+    ["Greece", "2005", []], ["Finland", "2006", []], ["Serbia", "2007", []], ["Russia", "2008", []], ["Norway", "2009", []]]),
+  A("Eurovision winners, 2010 to 2019", "The winning countries, in order", "music", "Wikipedia: List of Eurovision Song Contest winners", [
+    ["Germany", "2010", []], ["Azerbaijan", "2011", []], ["Sweden", "2012", []], ["Denmark", "2013", []], ["Austria", "2014", []],
+    ["Sweden", "2015", []], ["Ukraine", "2016", []], ["Portugal", "2017", []], ["Israel", "2018", []], ["Netherlands", "2019", ["holland"]]])];
+  L.forEach(x => TEN.n.push(x)); })();
+
 /* 10.0: Top Ten Clash, Tenable for two teams. The TV shows a top-ten list (the same 100 Tenable and 100 TenaBall lists, TEN in build.js) with ten
    hidden slots. The teams take turns naming one answer each; a right answer is 1 point and shows in that team's colour, a wrong one is a strike.
    A team with no strikes left sits out the rest of the list; the list ends when all ten are found or both teams are out, then the rest are shown.
@@ -12545,18 +12706,27 @@ $("#modeCr").onclick = crShow;
    Setup is saved in sh_tcCfg, lists played in sh_tcSeen.
    To remove: delete this file, the #tco section and the 10.0 Clash CSS, the Clash button and tcLeave() in showHome. */
 const TC = {cfg:null, phase:"setup", st:null, hist:[], msg:null, rev:null};
-const TC_DEF = {teams:["Red", "Blue"], lists:5, strikes:3, ed:"n"};
+const TC_DEF = {teams:["Red", "Blue"], lists:5, strikes:3, ed:"n", topics:TC_TOPICS.map(t => t[0])};
 TC.cfg = Object.assign({}, TC_DEF, store.get("sh_tcCfg", {}));
 if(!Array.isArray(TC.cfg.teams) || TC.cfg.teams.length !== 2) TC.cfg.teams = TC_DEF.teams.slice();
+/* 10.6: topics replace the General / Football / Mix choice. A saved Football-only setup becomes the Football topic. */
+if(!Array.isArray(TC.cfg.topics)){ TC.cfg.topics = TC.cfg.ed === "f" ? ["fb"] : TC_DEF.topics.slice(); }
+TC.cfg.topics = TC.cfg.topics.filter(k => TC_TOPICS.some(t => t[0] === k)); if(!TC.cfg.topics.length) TC.cfg.topics = TC_DEF.topics.slice();
 const tcSave = () => store.set("sh_tcCfg", TC.cfg);
 const tcSnd = k => { try{ Snd[k](); }catch(e){} };
 const tcTeam = k => esc(TC.cfg.teams[k]);
 
-function tcDeal(n){ const seen = store.get("sh_tcSeen", {}), out = [], keys = new Set();
-  for(let i = 0; i < n; i++){ const ed = TC.cfg.ed === "m" ? (Math.random() < .5 ? "n" : "f") : TC.cfg.ed, pool = teLists(ed), s = new Set(seen[ed] || []);
-    let fresh = pool.filter(L => !s.has(L.key) && !keys.has(L.key)); if(!fresh.length){ s.clear(); fresh = pool.filter(L => !keys.has(L.key)); }
-    const L = fresh[Math.floor(Math.random() * fresh.length)]; keys.add(L.key); s.add(L.key); seen[ed] = [...s]; out.push(L); }
-  store.set("sh_tcSeen", seen); return out; }
+/* 10.6: lists come from every edition, filtered by the topics picked in setup. Lists played on this device (sh_tcSeen.all) come last, until all are played. */
+const tcPool = () => { const on = new Set(TC.cfg.topics); return ["n", "f"].flatMap(ed => teLists(ed).map((L, i) => Object.assign(L, {tp:tcTopicOf(TEN[ed][i], ed)}))).filter(L => on.has(L.tp)); };
+function tcPick(avoid){ const seen = store.get("sh_tcSeen", {}), s = new Set(seen.all || []), pool = tcPool();
+  let fresh = pool.filter(L => !s.has(L.key) && !avoid.has(L.key)); if(!fresh.length){ s.clear(); fresh = pool.filter(L => !avoid.has(L.key)); } if(!fresh.length) fresh = pool;
+  const L = fresh[Math.floor(Math.random() * fresh.length)]; s.add(L.key); seen.all = [...s]; store.set("sh_tcSeen", seen); return L; }
+function tcDeal(n){ const out = [], keys = new Set(); for(let i = 0; i < n; i++){ const L = tcPick(keys); keys.add(L.key); out.push(L); } return out; }
+/* 10.6 (Osman: "a button to skip the whole question ... swap the whole category and put another question that would be more relatable"):
+   Swap list puts a new list in place of this one. Points already scored on it are taken back, and the same team starts the new list. */
+function tcSwap(){ const s = TC.st; if(!s || s.done) return; clearInterval(TC.rev); TC.rev = null; const keys = new Set(s.lists.map(L => L.key));
+  s.scores = s.scores.map((v, k) => v - s.got[k]); const old = s.lists[s.li].t; s.lists[s.li] = tcPick(keys); TC.hist = []; tcSnd("flip");
+  tcList(); TC.msg = {k:"info", t:`Swapped out "${old}". Here's a new list.`}; tcRender(); }
 const tcTurn = (L, found) => { const t = TER.Turn({items:L.items, lives:0, norm:ansNorm, lev}); if(found) t.found = found.slice(); return t; };
 
 /* ---------- the flow ---------- */
@@ -12599,15 +12769,17 @@ function tcLeave(){ if(S.mode !== "clash") return; clearInterval(TC.rev); stopSi
 function tcShow(){ tcEnter(); ["#titleScreen", "#setup", "#game", "#scores"].forEach(s => { const e = $(s); if(e) e.hidden = true; });
   TC.phase = "setup"; $("#tco").hidden = false; tcRender(); window.scrollTo(0, 0); }
 const tcSeg = (key, opts, cur) => `<div class="tcseg">${opts.map(([v, t]) => `<button data-tcs="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
-function tcSetup(){ const c = TC.cfg;
+function tcSetup(){ const c = TC.cfg, tcCount = {}; ["n", "f"].forEach(ed => TEN[ed].forEach(L => { const k = tcTopicOf(L, ed); tcCount[k] = (tcCount[k] || 0) + 1; }));
   return `<div class="tcsetup"><h1 class="tclogo"><span class="k0">Top Ten</span> <span class="k1">Clash</span></h1>
     <p class="tclead">Two teams, one top-ten list. Take turns naming an answer: each right one is a point, each miss is a strike. Most points after the last list wins.</p>
     <div class="tcpanels"><div class="tcpanel"><h3>Teams</h3>${c.teams.map((t, i) => `<input class="tcin k${i}" data-tct="${i}" value="${esc(t)}" maxlength="24" aria-label="Team ${i + 1} name">`).join("")}</div>
-    <div class="tcpanel"><h3>Lists</h3>${tcSeg("ed", [["n", "General"], ["f", "Football"], ["m", "Mix"]], c.ed)}
-      <h3>Lists per game</h3>${tcSeg("lists", [[3, "3"], [5, "5"], [7, "7"], [10, "10"]], c.lists)}
-      <h3>Strikes per team, per list</h3>${tcSeg("strikes", [[1, "1"], [2, "2"], [3, "3"]], c.strikes)}</div></div>
+    <div class="tcpanel"><h3>Lists per game</h3>${tcSeg("lists", [[3, "3"], [5, "5"], [7, "7"], [10, "10"]], c.lists)}
+      <h3>Strikes per team, per list</h3>${tcSeg("strikes", [[1, "1"], [2, "2"], [3, "3"]], c.strikes)}</div>
+    <div class="tcpanel tctopics"><h3>Topics</h3><p class="tchint">Pick what your group knows. Lists only come from these.</p>
+      <div class="tcseg">${TC_TOPICS.map(([k, t]) => `<button data-tctp="${k}" aria-pressed="${c.topics.includes(k)}">${t} <small>${tcCount[k] || 0}</small></button>`).join("")}</div>
+      <div class="tcseg tcall"><button data-tctp="*">All topics</button><button data-tctp="-">No football</button></div></div></div>
     <div class="tcbar"><button class="tcb ghost" data-tca="home">Main menu</button><button class="tcb go" data-tca="start">Start</button></div>
-    <p class="tcnote">${TEN.n.length} general and ${TEN.f.length} football lists, shared with the old Tenable.</p></div>`; }
+    <p class="tcnote">${tcPool().length} lists in your topics, ${TEN.n.length + TEN.f.length} in all. Don't know a list? Press Swap list during the game.</p></div>`; }
 function tcSlot(i){ const s = TC.st, it = s.t.items[i], f = s.t.found[i], o = s.own[i], nw = TC.flash && TC.flash.includes(i);
   return f ? `<div class="tcs on ${o === 0 ? "k0" : o === 1 ? "k1" : "rv"}${nw ? " new" : ""}"><i>${i + 1}</i><span>${esc(it.a)}</span>${o === 0 || o === 1 ? `<small>${tcTeam(o)}</small>` : ""}</div>`
     : `<button class="tcs" data-tcg="${i}" ${s.done ? "disabled" : ""} title="Count this one for the team whose turn it is"><i>${i + 1}</i></button>`; }
@@ -12618,7 +12790,7 @@ function tcPlay(){ const s = TC.st, L = s.lists[s.li], n = L.items.length, half 
   let grid = ""; for(let i = 0; i < n; i++) grid += tcSlot(i);
   const ask = s.done ? `<p class="tcstep">${s.t.found.every(Boolean) ? "All ten found!" : "List over."} ${tcTeam(0)} +${s.got[0]}, ${tcTeam(1)} +${s.got[1]}</p>
       <div class="tcbar">${s.t.found.every(Boolean) ? "" : `<button class="tcb" data-tca="rest" ${TC.rev ? "disabled" : ""}>Show the rest</button>`}<button class="tcb go" data-tca="next">${s.li + 1 >= s.lists.length ? "Final scores" : "Next list"}</button></div>`
-    : `<div class="tcask k${s.turn}"><input id="tcIn" class="tcin" autocomplete="off" placeholder="${esc(TC.cfg.teams[s.turn])}'s answer"><button class="tcb go" data-tca="guess">Check</button><button class="tcb bad" data-tca="miss">Wrong</button><button class="tcb" data-tca="skip" title="Pass the turn with no strike. If both teams skip in a row, the list ends.">Skip</button></div>`;
+    : `<div class="tcask k${s.turn}"><input id="tcIn" class="tcin" autocomplete="off" placeholder="${esc(TC.cfg.teams[s.turn])}'s answer"><button class="tcb go" data-tca="guess">Check</button><button class="tcb bad" data-tca="miss">Wrong</button><button class="tcb" data-tca="skip" title="Pass the turn with no strike. If both teams skip in a row, the list ends.">Skip</button><button class="tcb swap" data-tca="swap" title="Nobody knows this one? Put a new list in its place. Points on this list are taken back.">Swap list</button></div>`;
   return `<div class="tchead"><small>List ${s.li + 1} of ${s.lists.length} · ${esc(L.id)}</small><h2>${esc(L.t)}</h2>${L.d ? `<p>${esc(L.d)}</p>` : ""}</div>
     <div class="tcarena">${tcSide(0)}<div class="tcgrid" style="--rows:${half}">${grid}</div>${tcSide(1)}</div>
     ${ask}${TC.msg ? `<p class="tcmsg ${TC.msg.k}">${esc(TC.msg.t)}</p>` : `<p class="tcmsg"></p>`}
@@ -12630,6 +12802,10 @@ function tcOver(){ const s = TC.st, w = s.scores[0] === s.scores[1] ? -1 : s.sco
 function tcRender(){ const b = $("#tcBody"); if(!b) return; b.innerHTML = TC.phase === "setup" ? tcSetup() : TC.phase === "over" ? tcOver() : tcPlay(); TC.flash = null;
   const i = $("#tcIn"); if(i && matchMedia("(hover:hover) and (pointer:fine)").matches) i.focus({preventScroll:true}); }
 $("#tco").addEventListener("click", e => {
+  const tp = e.target.closest("[data-tctp]"); if(tp){ const k = tp.dataset.tctp, all = TC_TOPICS.map(t => t[0]);
+    if(k === "*") TC.cfg.topics = all; else if(k === "-") TC.cfg.topics = all.filter(x => x !== "fb");
+    else { const on = new Set(TC.cfg.topics); on.has(k) ? on.delete(k) : on.add(k); if(on.size) TC.cfg.topics = all.filter(x => on.has(x)); }
+    tcSave(); tcRender(); return; }
   const set = e.target.closest("[data-tcs]"); if(set){ const k = set.dataset.tcs, v = set.dataset.v; TC.cfg[k] = k === "ed" ? v : +v; tcSave(); tcRender(); return; }
   const g = e.target.closest("[data-tcg]"); if(g && !g.disabled && TC.st && !TC.st.done){ tcHit([+g.dataset.tcg], ""); return; }
   if(e.target.closest("#tcHome")){ leaveAsk(TC.phase === "play", "Top Ten Clash"); return; }
@@ -12640,6 +12816,7 @@ $("#tco").addEventListener("click", e => {
   else if(k === "guess"){ const i = $("#tcIn"); if(i){ const v = i.value; i.value = ""; tcGuess(v); } }
   else if(k === "miss"){ if(!TC.st.done) tcMiss(""); }
   else if(k === "skip") tcSkip();
+  else if(k === "swap") tcSwap();
   else if(k === "rest") tcRevealRest();
   else if(k === "next") tcNext();
   else if(k === "undo") tcUndo(); });
@@ -12688,13 +12865,15 @@ const TOURS = {
   "tc-setup": [
     {t:"Welcome to Top Ten Clash", d:"Two teams, one top-ten list. Take turns naming one answer each: a right answer is a point, a wrong one is a strike. Most points after the last list wins."},
     {el:"#tco .tcpanel", t:"Your two teams", d:"Red and Blue by default. Give them better names."},
-    {el:() => document.querySelectorAll("#tco .tcpanel")[1], t:"Lists and strikes", d:"General, football or a mix; how many lists; and how many strikes a team gets before it sits out a list."},
+    {el:() => document.querySelectorAll("#tco .tcpanel")[1], t:"Lists and strikes", d:"How many lists, and how many strikes a team gets before it sits out a list."},
+    {el:"#tco .tctopics", t:"Topics", d:"Pick only what your group knows: classic films and music, geography, football and more. Lists only come from the topics you leave on."},
     {el:"#tco .tcbar .go", t:"Start", d:"The team that starts swaps every list."}],
   "tc-play": [
     {el:"#tco .tchead", t:"The list", d:"Ten answers, ranked. Any order counts."},
     {el:"#tco .tcgrid", t:"The slots", d:"Right answers fill in with the team's colour. Tap a hidden slot to count an answer said out loud that the game didn't catch."},
     {el:"#tco .tcside.now", t:"Whose turn", d:"The glowing side is up. The X marks are strikes. Run out and your team sits out the rest of the list."},
-    {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."}]
+    {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."},
+    {el:"#tco .tcask .swap", t:"Swap list", d:"Nobody knows this list? Swap list puts a new one in its place. Any points on this list are taken back."}]
 };
 const TR = {key:null, steps:[], i:0, seen:store.get("sh_tours", {})};
 const trVis = s => { const e = typeof s === "string" ? $(s) : s; if(!e || e.hidden || !e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
