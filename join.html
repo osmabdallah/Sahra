@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a24">
+<title>Join the party · Sahra</title>
+<link rel="icon" href="icons/moon-32.png">
+<!-- 10.7: the phone side of Phone party (additions/party.js has the TV side and the whole story). The TV sends this page what to show as a list
+     of blocks; this page draws them and sends taps and answers back. It talks straight to the TV over WebRTC (party/peerjs.min.js). -->
+<style>
+:root{--bg:#070a24;--card:#121842;--line:#26306a;--ink:#eef1ff;--dim:#a3add9;--tc:#ffd84d;--ok:#2ecc71;--bad:#ff5a6a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:radial-gradient(ellipse at 50% -20%,#1d2a7a,transparent 60%),var(--bg);padding:max(14px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+main{max-width:520px;margin:0 auto}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--dim)}
+.top .moon{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7d6,#ffd84d 60%,#c9a227);box-shadow:0 0 14px rgba(255,216,77,.5)}
+.top b{color:var(--ink);letter-spacing:.1em}
+.top .me{margin-left:auto;display:flex;align-items:center;gap:6px}
+.top .me i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
+.dot{width:9px;height:9px;border-radius:50%;background:#ffb020;display:inline-block}
+.dot.on{background:var(--ok)}
+h1{font-size:28px;line-height:1.15;margin:4px 0 6px}
+.sub{color:var(--dim);margin:0 0 14px;font-size:15px}
+label{display:block;color:var(--dim);font-size:14px;margin:12px 0 6px}
+input{width:100%;font:600 20px system-ui,sans-serif;color:var(--ink);background:#0b1030;border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:56px;outline:none}
+input:focus{border-color:var(--tc)}
+#code{text-transform:uppercase;letter-spacing:.3em;font-size:28px;text-align:center}
+button{font:700 19px system-ui,sans-serif;border:0;border-radius:14px;min-height:56px;padding:12px 18px;cursor:pointer;color:#0b1030;background:var(--tc);width:100%;margin-top:12px;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.go{background:var(--tc);color:#0b1030}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.teams{display:grid;gap:10px}
+.teams button{display:flex;justify-content:space-between;align-items:center;background:#0b1030;color:var(--ink);border:2px solid var(--c);text-align:left;margin:0}
+.teams button small{color:var(--dim);font-weight:500;font-size:14px}
+.teams button[aria-pressed=true]{background:var(--c);color:#0b1030}
+.teams button[aria-pressed=true] small{color:#0b1030}
+.big{font-size:21px;font-weight:700;text-align:center;margin:18px 0;color:var(--ink)}
+.big.hot{color:var(--tc)}
+.q{font-size:18px;background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
+.msg{border-radius:12px;padding:10px 14px;margin:10px 0;background:rgba(255,255,255,.06);font-size:16px}
+.msg.ok{background:rgba(46,204,113,.15);color:#bff5d4}.msg.bad{background:rgba(255,90,106,.15);color:#ffd0d5}
+.in{display:flex;gap:8px;margin:10px 0}.in input{flex:1}.in button{width:auto;margin:0;min-width:92px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1;min-width:40%}
+.buzz{display:block;width:min(260px,70vw);aspect-ratio:1;margin:16px auto;border-radius:50%;font:900 40px system-ui,sans-serif;letter-spacing:.06em;background:radial-gradient(circle at 40% 35%,#ff8a8a,#e01b2f 60%,#9c0f1e);color:#fff;box-shadow:0 10px 0 #6d0914,0 18px 40px rgba(224,27,47,.45)}
+.buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #6d0914}
+.grid{display:grid;gap:6px;margin:10px 0}
+.grid .h{font-size:clamp(9px,2.7vw,12px);font-weight:700;text-align:center;color:var(--dim);line-height:1.15;align-self:end;hyphens:auto;padding-bottom:2px;min-width:0}
+.grid button{margin:0;min-height:52px;padding:6px 0;font-size:18px;background:#1226d8;color:#ffcc33;border-radius:8px}
+.grid button:disabled{background:#0b1030;color:transparent;opacity:1}
+.list{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.list li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-left:5px solid var(--c,#555);border-radius:8px;padding:7px 10px;font-size:16px}
+.list li i{font-style:normal;color:var(--dim);min-width:1.6em}
+.strikes{text-align:center;margin:8px 0;font-size:24px;letter-spacing:.2em;color:#4a527f}
+.strikes .on{color:var(--bad)}
+.score{display:flex;gap:8px;margin:14px 0 4px}
+.score div{flex:1;background:var(--card);border-radius:12px;padding:8px 10px;border-top:4px solid var(--c);text-align:center}
+.score div.me{outline:2px solid var(--c)}
+.score span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score b{font-size:22px}
+.foot{display:flex;gap:10px;margin-top:22px}
+.foot button{font-size:15px;min-height:44px}
+.note{color:var(--dim);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="moon" aria-hidden="true"></span><span>Sahra party <b id="tCode"></b></span><span class="me" id="tMe" hidden><i></i><span id="tName"></span></span></div>
+
+  <section id="vJoin">
+    <h1>Join the party</h1>
+    <p class="sub">One phone per team. You'll pick clues and send your team's answers.</p>
+    <label for="code">Code on the TV</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="ABCD">
+    <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="nickname" placeholder="Your name">
+    <button id="go">Join</button>
+    <p class="note" id="jErr"></p>
+  </section>
+
+  <section id="vWait" hidden><p class="big" id="wTxt">Connecting to the TV...</p><p class="note" id="wHint"></p><button class="ghost" id="wBack">Change code or name</button></section>
+
+  <section id="vGame" hidden>
+    <h1 id="gH"></h1><p class="sub" id="gSub"></p>
+    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div></div>
+    <div id="blocks"></div>
+    <div class="foot"><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
+  </section>
+</main>
+<script src="party/peerjs.min.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const qs = new URLSearchParams(location.search), PEER = qs.get("peer");
+const ls = {get:(k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }, set:(k, v) => { try{ localStorage.setItem(k, v); }catch(e){} }};
+const ME = ls.get("sh_ptId", null) || (() => { const id = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set("sh_ptId", id); return id; })();
+const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4), name:ls.get("sh_ptName", ""), peer:null, conn:null, st:null, tries:0, want:false, picking:false, blocks:[], tm:null};
+function opts(){ const o = {debug:0, config:{iceServers:[{urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun.cloudflare.com:3478"}]}};
+  if(PEER){ const [host, port] = PEER.split(":"); Object.assign(o, {host, port:+port || 9000, path:"/", secure:false}); } return o; }
+function show(v){ ["#vJoin", "#vWait", "#vGame"].forEach(s => $(s).hidden = s !== v); }
+
+/* ---------- joining ---------- */
+$("#code").value = P.code; $("#name").value = P.name;
+if(P.code && P.name){ join(); } else { show("#vJoin"); (P.code ? $("#name") : $("#code")).focus(); }
+$("#go").onclick = () => { const c = $("#code").value.toUpperCase().replace(/[^A-Z]/g, ""), n = $("#name").value.trim();
+  if(c.length !== 4){ $("#jErr").textContent = "The code is the 4 letters on the TV."; return; }
+  if(!n){ $("#jErr").textContent = "Type your name so the TV knows who you are."; $("#name").focus(); return; }
+  P.code = c; P.name = n; ls.set("sh_ptName", n); const u = new URL(location.href); u.searchParams.set("r", c); history.replaceState(null, "", u); join(); };
+["#code", "#name"].forEach(s => $(s).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("#go").click(); } }));
+$("#wBack").onclick = () => { stop(); show("#vJoin"); };
+$("#fLeave").onclick = () => { try{ P.conn && P.conn.send({t:"leave"}); }catch(e){} setTimeout(stop, 200); P.st = null; show("#vJoin"); };
+$("#fTeam").onclick = () => { P.picking = true; paint(); };
+
+function join(){ P.want = true; P.tries = 0; $("#tCode").textContent = P.code; show("#vWait"); $("#wTxt").textContent = "Connecting to the TV..."; $("#wHint").textContent = ""; connect(); }
+function stop(){ P.want = false; clearTimeout(P.tm); try{ P.peer && P.peer.destroy(); }catch(e){} P.peer = P.conn = null; }
+function retry(why){ if(!P.want) return; P.tries++; clearTimeout(P.tm);
+  if(!P.st || P.tries > 1){ show("#vWait"); $("#wTxt").textContent = why || "Connecting to the TV..."; }
+  if(P.tries >= 3) $("#wHint").textContent = "Still trying. Check the code on the TV, and join the same Wi-Fi as the TV if you can.";
+  P.tm = setTimeout(connect, Math.min(1000 * P.tries, 5000)); }
+function connect(){ if(!P.want) return; clearTimeout(P.tm);
+  const go = () => { const c = P.conn = P.peer.connect("sahra-party-" + P.code.toLowerCase(), {reliable:true});
+    const dead = setTimeout(() => { if(c === P.conn && !c.open){ try{ c.close(); }catch(e){} retry("Can't reach the TV yet..."); } }, 12000);
+    c.on("open", () => { clearTimeout(dead); P.tries = 0; $("#wHint").textContent = ""; c.send({t:"hello", id:ME, name:P.name}); });
+    c.on("data", m => { if(c !== P.conn || !m) return; if(m.t === "end"){ stop(); P.st = null; show("#vWait"); $("#wTxt").textContent = "The TV ended the party."; return; } if(m.t === "state"){ P.st = m; paint(); } });
+    c.on("close", () => { clearTimeout(dead); if(c === P.conn) retry("Lost the TV. Reconnecting..."); });
+    c.on("error", () => { clearTimeout(dead); if(c === P.conn) retry("Lost the TV. Reconnecting..."); }); };
+  if(P.peer && !P.peer.destroyed && P.peer.open){ go(); return; }
+  try{ P.peer && P.peer.destroy(); }catch(e){}
+  const peer = P.peer = new Peer(undefined, opts());
+  peer.on("open", () => { if(peer === P.peer) go(); });
+  peer.on("error", e => { if(peer !== P.peer) return;
+    if(e.type === "peer-unavailable") retry(P.tries >= 2 ? "No party with code " + P.code + " yet. Is it the code on the TV?" : "Looking for the TV...");
+    else { try{ peer.destroy(); }catch(x){} retry("Connecting to the TV..."); } });
+  peer.on("disconnected", () => { if(peer === P.peer && P.want && !peer.destroyed) try{ peer.reconnect(); }catch(e){} }); }
+function send(m){ try{ if(P.conn && P.conn.open){ P.conn.send(m); return true; } }catch(e){} return false; }
+function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){} send({t:"act", a, v}); }
+
+/* ---------- drawing what the TV sends ---------- */
+function paint(){ const s = P.st; if(!s) return; show("#vGame");
+  const me = s.k != null ? s.teams[s.k] : null; document.documentElement.style.setProperty("--tc", me ? me.c : "#ffd84d");
+  $("#tMe").hidden = false; $("#tName").textContent = P.name + (me ? " · " + me.n : "");
+  const pick = s.game && (s.k == null || P.picking);
+  $("#pick").hidden = !pick; $("#fTeam").hidden = !s.game || pick;
+  if(pick){ $("#teams").innerHTML = s.teams.map((t, i) => `<button data-k="${i}" style="--c:${esc(t.c)}" aria-pressed="${t.me}" ${t.by && !t.me ? "disabled" : ""}>${esc(t.n)}<small>${t.me ? "You" : t.by ? esc(t.by) + " has it" : "Free"}</small></button>`).join(""); }
+  const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
+  blocks(pick ? [] : (v.blocks || [])); }
+$("#teams").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(!b || b.disabled) return; send({t:"team", k:+b.dataset.k}); P.picking = false; });
+/* each block is redrawn only when it changes, so a half-typed answer and the keyboard stay put while the TV updates the rest */
+function blocks(list){ const box = $("#blocks"), old = P.blocks, out = [];
+  list.forEach((b, i) => { const key = JSON.stringify(b), o = old[i];
+    if(o && o.key === key && o.el.parentNode === box){ out.push(o); return; }
+    const el = document.createElement("div"); el.innerHTML = draw(b); el.dataset.i = i;
+    if(o && o.el.parentNode === box){ const inp = o.el.querySelector("input"), keep = inp && b.b === "in" && JSON.parse(o.key).a === b.a ? inp.value : null;
+      box.replaceChild(el, o.el); if(keep){ const ni = el.querySelector("input"); if(ni) ni.value = keep; } }
+    else box.appendChild(el);
+    out.push({key, el}); });
+  old.slice(list.length).forEach(o => o.el.remove()); P.blocks = out; }
+function draw(b){ switch(b.b){
+  case "big": return `<p class="big${b.hot ? " hot" : ""}">${esc(b.t)}</p>`;
+  case "q": return `<p class="q">${esc(b.t)}</p>`;
+  case "msg": return `<p class="msg ${esc(b.k || "")}">${esc(b.t)}</p>`;
+  case "in": return `<form class="in" data-a="${esc(b.a)}"><input ${b.num ? 'inputmode="decimal"' : ""} autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="${esc(b.ph || "")}" ${b.off ? "disabled" : ""}><button class="go" ${b.off ? "disabled" : ""}>${esc(b.go || "Send")}</button></form>`;
+  case "btns": return `<div class="btns">${b.items.map(([a, t, k]) => `<button class="${esc(k || "")}" data-a="${esc(a)}">${esc(t)}</button>`).join("")}</div>`;
+  case "buzz": return `<button class="buzz" data-a="${esc(b.a)}" ${b.off ? "disabled" : ""}>${esc(b.t)}</button>`;
+  case "grid": { const n = b.heads.length; return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${b.heads.map(h => `<div class="h">${esc(h)}</div>`).join("")}${b.items.map(it => `<button data-a="${esc(it.a)}" data-v="${esc(it.v)}" ${it.off ? "disabled" : ""}>${esc(it.t)}</button>`).join("")}</div>`; }
+  case "list": return b.items.length ? `<ul class="list">${b.items.map(([n, t, c]) => `<li style="--c:${esc(c || "#555")}"><i>${esc(n)}</i>${esc(t)}</li>`).join("")}</ul>` : "";
+  case "strikes": return `<p class="strikes">${Array.from({length:b.of}, (_, i) => `<span class="${i < b.n ? "on" : ""}">✕</span>`).join("")}</p>`;
+  case "score": return `<div class="score">${b.items.map(([n, v, me, c]) => `<div class="${me ? "me" : ""}" style="--c:${esc(c)}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
+  default: return ""; } }
+$("#blocks").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; act(b.dataset.a, b.dataset.v); });
+$("#blocks").addEventListener("submit", e => { e.preventDefault(); const f = e.target, i = f.querySelector("input"), v = i.value.trim(); if(!v) return; act(f.dataset.a, v); i.value = ""; });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want && !(P.conn && P.conn.open)) retry(); });
+</script>
+</body>
+</html>
