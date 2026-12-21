@@ -69,6 +69,12 @@ once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
 once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave();", "showHome")
 
+# 4b. 10.6: logo and food clues ("pack:" refs) showed a blank picture when photos/<key>.jpg and photos/<pack>.js were both missing.
+#     Now they fall back through pfResolve() in additions/photofix.js, like every other photo clue.
+once("loadPack(pack).then(() => showPack(key, (window.__fp || {})[key])); }; im.src = `photos/${key}.jpg`; };",
+     "loadPack(pack).then(() => { const got = (window.__fp || {})[key]; if(got){ showPack(key, got); return; }\n"
+     "      pfResolve(key + \".jpg\").then(u => { DIRECT[key] = {complete:true, naturalWidth:1, src:u}; showPack(key, u); }); }); }; im.src = `photos/${key}.jpg`; };", "warmRef")
+
 # 5. Title-screen themes, groups and pages
 once("  /* 8.53 (Omar): Riddle Me This. Purple and acid green",
      """  /* 10.0: The Crowd Says and Top Ten Clash */

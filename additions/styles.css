@@ -332,3 +332,5 @@ body.stopen{overflow:hidden}
 #tco .tctopics .tcall{margin-top:10px}
 #tco .tctopics .tcall button{font-size:16px;min-height:38px;padding:6px 14px;background:transparent}
 #tco .tcask .swap{border-style:dashed}
+/* 10.6: the "Picture not available" card is never blurred or greyed like a logo clue */
+.zoom img[src^="data:image/svg+xml"]{filter:none!important;transform:none!important;object-fit:contain!important}
