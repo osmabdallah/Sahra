@@ -4067,7 +4067,7 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
       <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->
       <div id="oldModes" hidden><button class="btn modebtn bingobtn" id="modeBingo" data-phones="No phones needed" data-who="Teams or solo · 2 to 4 teams · best with 4 to 10 players" data-tip="Teams claim squares on a 7x7 board of categories. Answer right to claim one, and the first to five in a row wins.">Category Bingo</button><button class="btn modebtn survbtn" id="modeSurv" data-phones="No phones needed" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Every team starts with lives and loses one for each wrong clue. Eight rounds that get harder; the last team standing wins.">Survival</button><button class="btn modebtn tenbtn" id="modeTen" data-phones="No phones needed" data-who="Solo · 1 to 8 players taking turns · best with 1 to 6" data-tip="Name all ten on a top-ten list, in any order, before your lives run out. TenaBall is the football edition, with famous lineups too.">Tenable</button><button class="btn modebtn tabbtn" id="modeTb" data-phones="Phones required, one per player" data-who="Teams only · 2 to 4 teams · 4 or more players, best with 6 to 12" data-tip="Describe the word without the banned ones. Your team guesses, the other team buzzes.">Taboo</button><button class="btn modebtn impbtn" id="modeImp" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="Everyone gets a card on their phone, but one or two players get a different one. Talk it out and find the imposter.">Imposter</button><button class="btn modebtn psybtn" id="modePsy" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="A true, obscure fact with a blank. Everyone types a believable fake on their phone, then votes for the one they think is real.">Psych</button><button class="btn modebtn cnbtn" id="modeCn" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 10" data-tip="Two teams, 25 words. Your spymaster gives one word and a number; find your agents, dodge the assassin.">Codenames</button><button class="btn modebtn decbtn" id="modeDec" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 8" data-tip="Two teams, four secret words: give clues your team gets and the other team can't crack.">Decrypto</button><button class="btn modebtn salebtn" id="modeSale" data-phones="Phones required, one per player" data-who="Solo · 3 to 6 players · best with 4 to 6" data-tip="Bid for Cairo properties, then flip them for cash. Richest tycoon wins.">For Sale?</button><button class="btn modebtn fabbtn" id="modeFa" data-phones="Phones required, one per player" data-who="Solo · 4 to 10 players · best with 5 to 8" data-tip="Everyone draws the secret word one line at a time on their phone, except the fake artist, who has no idea what it is.">Fake Artist</button><button class="btn modebtn hcbbtn" id="modeHc" data-phones="Phones required, one per player" data-who="Solo · 3 to 10 players · best with 5 to 8" data-tip="Find the secret shade: one player gives a word, everyone taps their guess on a 660-colour board.">Hues and Cues</button><button class="btn modebtn estbtn" id="modeEst" data-phones="Phones required, one per player" data-who="Solo · exactly 4 players" data-tip="Four players, 13 cards each: call your tricks exactly or pay for it.">Estimation</button><button class="btn modebtn tnbtn" id="modeTn" data-phones="Phones required, one per player" data-who="Teams only · exactly 4 players, 2 teams of 2" data-tip="Two teams, 13 tricks, your hand on your phone. Call it with a suit, first to 31 wins.">Tarneeb</button><button class="btn modebtn holdbtn" id="modeHold" data-phones="Phones required, one per player" data-who="Solo · 2 to 9 players · best with 4 to 8" data-tip="No-limit poker for 2 to 9 players with play chips. Your two cards are on your phone, the table, the pot and whose turn it is are on the TV. Last player with chips wins.">Texas Hold'em</button><button class="btn modebtn liarbtn" id="modeLb" data-phones="Phones required, one per player" data-who="Solo · 3 to 8 players · best with 4 to 6" data-tip="Bluff your cards onto the table, call out the liars, and survive the roulette. Last one standing wins.">Liar's Bar</button><button class="btn modebtn tfmbtn" id="modeTf" data-phones="Phones required, one per player" data-who="Solo · exactly 3 players" data-tip="Three players, 16 tricks: the dealer needs 8, the next player 5, the last 3. Cards on your phone, table on the TV.">3-5-8</button><button class="btn modebtn stbtn" id="modeSp" data-phones="Phones required, one per player" data-who="Solo · 2 to 4 players · best with 3 or 4" data-tip="Phones are buzzers. Buzz first, answer fast, don't get it wrong.">Speed Trivia</button><button class="btn modebtn rdmbtn" id="modeRd" data-phones="No phones needed" data-who="Anyone · the whole room reads together" data-tip="Pick a riddle from the list and read it on the TV. No scoring and no answers on screen: just work it out together.">Riddle Me This</button></div>
       <!-- 6.84: the categories and version line moved from the top of the title screen to under the modes -->
-      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.9</button>
+      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.10</button>
     </div>
   </section>
   <!-- 6.49: Bidding Wars (src/bidding.js). To remove: delete these two sections, the 6.49 CSS block, the two mode buttons above and the S.mode === "bidding" lines in src/app.js -->
@@ -4184,7 +4184,7 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
        (#setupBar: Main menu, Forget played clues, the summary chips, Football mode, Start game). See NOTES 9.28 to undo. -->
   <section id="setup" hidden>
     <div class="suhead">
-      <div class="eyebrow verlabel">v10.9</div>
+      <div class="eyebrow verlabel">v10.10</div>
       <h1>Trivia <span>Night</span></h1>
       <p class="sub">Pick your categories and teams. Every tile pulls a random clue from its pool, so you can replay without repeats.</p>
       <p class="sub howto">📺 The game is best played by screen mirroring a laptop to the TV, so everyone watches the board while one person runs it from the laptop.</p>  <!-- 4.97 (Omar). To remove: delete this line and the .howto rule -->
@@ -4696,8 +4696,8 @@ function verCounts(){ const n = PICK.filter(c => c.id !== "tvmix").reduce((a,c) 
   const nc = PICK.filter(c => c.type !== "mix" && c.id !== "tvmix").length;   // 6.36 (Omar): mixes (and TV Show Mix) reuse other categories' clues, so they aren't counted (6.20-6.35: PICK.length)
   return {n, nc}; }
 function verLabel(){ const {n, nc} = verCounts();
-  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.9`);
-  $("#verBtn").textContent = "v10.9"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
+  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.10`);
+  $("#verBtn").textContent = "v10.10"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
 
 /* ---------- setup ---------- */
 const CAT_GROUPS = [
@@ -13161,8 +13161,8 @@ const Relay = (() => {
      phone takes it. Add or remove teams and rename them there. Pick a game: the game takes the party's teams.
    - Join party (on a phone, or scanning the QR code) opens join.html: type the code and a name, pick a team. That phone is the team's captain.
    The captain's phone shows what the team can do right now, and its taps go to the TV as if the host had pressed the button:
-   - Trivia Night: on your team's turn, pick the clue on your phone. While a clue is open, type your team's answer; the TV shows who has
-     locked in, and after the reveal every team's answer with a tick or a cross (the host still gives the points).
+   - Trivia Night: on your team's turn, pick the clue on your phone and type the answer. Lock in shows it's in; Reveal answer opens the answer
+     on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.10).
    - The Crowd Says: buzz in for the face-off, type answers, choose Play or Pass, and answer the steal.
    - Top Ten Clash: on your turn, type an answer, Skip, or Swap list.
    Hot Seat and Bidding Wars don't use the captains' phones yet: the phones say so and wait.
@@ -13296,9 +13296,10 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
     if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.ptAns && c.ptAns[k], bl = [];
       if(c.wagerStage) bl.push({b:"big", t:"Bets are being placed on the TV."});
       else if(PT_FREE.has(c.type)) bl.push({b:"big", t:"This one is played out loud. Watch the TV."});
-      else if(!c.revealed){ bl.push({b:"q", t:p.q || ""});
-        if(mine != null) bl.push({b:"msg", t:`Locked in: "${mine}". You can change it until the reveal.`, k:"ok"});
-        bl.push({b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:mine != null ? "Change" : "Lock in"}); }
+      else if(!c.revealed && (S.turn || 0) !== k) bl.push({b:"q", t:p.q || ""}, {b:"big", t:names[S.turn || 0] + " are answering."});
+      else if(!c.revealed){ bl.push({b:"q", t:p.q || ""}, mine != null ? {b:"msg", t:`Locked in: "${mine}"`, k:"ok"} : {b:"big", t:"Your turn to answer!", hot:true});
+        bl.push({b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:mine != null ? "Change" : "Lock in"},
+          {b:"btns", items:[["reveal", "Reveal answer", mine != null ? "go" : "ghost"]]}); }
       else { bl.push({b:"big", t:"Answer: " + String(p.a).split("\n")[0]}); if(mine != null) bl.push({b:"msg", t:`You said "${mine}"`, k:ptJnOk(c, p, mine) ? "ok" : "bad"}); }
       bl.push(ptScores(names, sc, k));
       return {h:`${cat ? cat.name : ""} · ${c.lvl}`, sub:S.turn === k ? "Your pick" : names[S.turn || 0] + "'s pick", tone:k, blocks:bl}; }
@@ -13309,7 +13310,11 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   act(k, a, v){ const c = S.cur;
     if(a === "pick"){ if(c || $("#game").hidden || S.ended || (S.turn || 0) !== k) return; const [id, l] = v.split("|");
       if(!S.cats.includes(id) || !LV.includes(+l) || S.done[`${id}-${l}`]) return; openClue(id, +l); return; }
-    if(a === "ans" && c && !c.preview && !c.revealed && !c.wagerStage && !PT_FREE.has(c.type) && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim(); try{ Snd.tap(); }catch(e){} } },
+    /* 10.10 (Osman: "when it's not the team's turn I should not have the option to answer" and "two buttons, one lock it in and one reveal
+       answer"): only the team whose turn it is answers. Lock in shows the answer is in on the TV; Reveal answer opens the answer on the TV. */
+    const mineNow = c && !c.preview && !c.revealed && !c.wagerStage && !PT_FREE.has(c.type) && (S.turn || 0) === k;
+    if(a === "ans" && mineNow && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim(); try{ Snd.tap(); }catch(e){} }
+    else if(a === "reveal" && mineNow){ const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click(); } },
   paint(){ const c = S.cur, box = $("#clue"); if(!box) return; let el = $("#ptAns");
     const on = c && !c.preview && c.ptAns && Object.keys(c.ptAns).length && !$("#card").hidden;
     if(!on){ if(el) el.remove(); return; }

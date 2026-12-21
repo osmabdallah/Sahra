@@ -5,8 +5,8 @@
      phone takes it. Add or remove teams and rename them there. Pick a game: the game takes the party's teams.
    - Join party (on a phone, or scanning the QR code) opens join.html: type the code and a name, pick a team. That phone is the team's captain.
    The captain's phone shows what the team can do right now, and its taps go to the TV as if the host had pressed the button:
-   - Trivia Night: on your team's turn, pick the clue on your phone. While a clue is open, type your team's answer; the TV shows who has
-     locked in, and after the reveal every team's answer with a tick or a cross (the host still gives the points).
+   - Trivia Night: on your team's turn, pick the clue on your phone and type the answer. Lock in shows it's in; Reveal answer opens the answer
+     on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.10).
    - The Crowd Says: buzz in for the face-off, type answers, choose Play or Pass, and answer the steal.
    - Top Ten Clash: on your turn, type an answer, Skip, or Swap list.
    Hot Seat and Bidding Wars don't use the captains' phones yet: the phones say so and wait.
@@ -140,9 +140,10 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
     if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.ptAns && c.ptAns[k], bl = [];
       if(c.wagerStage) bl.push({b:"big", t:"Bets are being placed on the TV."});
       else if(PT_FREE.has(c.type)) bl.push({b:"big", t:"This one is played out loud. Watch the TV."});
-      else if(!c.revealed){ bl.push({b:"q", t:p.q || ""});
-        if(mine != null) bl.push({b:"msg", t:`Locked in: "${mine}". You can change it until the reveal.`, k:"ok"});
-        bl.push({b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:mine != null ? "Change" : "Lock in"}); }
+      else if(!c.revealed && (S.turn || 0) !== k) bl.push({b:"q", t:p.q || ""}, {b:"big", t:names[S.turn || 0] + " are answering."});
+      else if(!c.revealed){ bl.push({b:"q", t:p.q || ""}, mine != null ? {b:"msg", t:`Locked in: "${mine}"`, k:"ok"} : {b:"big", t:"Your turn to answer!", hot:true});
+        bl.push({b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:mine != null ? "Change" : "Lock in"},
+          {b:"btns", items:[["reveal", "Reveal answer", mine != null ? "go" : "ghost"]]}); }
       else { bl.push({b:"big", t:"Answer: " + String(p.a).split("\n")[0]}); if(mine != null) bl.push({b:"msg", t:`You said "${mine}"`, k:ptJnOk(c, p, mine) ? "ok" : "bad"}); }
       bl.push(ptScores(names, sc, k));
       return {h:`${cat ? cat.name : ""} · ${c.lvl}`, sub:S.turn === k ? "Your pick" : names[S.turn || 0] + "'s pick", tone:k, blocks:bl}; }
@@ -153,7 +154,11 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   act(k, a, v){ const c = S.cur;
     if(a === "pick"){ if(c || $("#game").hidden || S.ended || (S.turn || 0) !== k) return; const [id, l] = v.split("|");
       if(!S.cats.includes(id) || !LV.includes(+l) || S.done[`${id}-${l}`]) return; openClue(id, +l); return; }
-    if(a === "ans" && c && !c.preview && !c.revealed && !c.wagerStage && !PT_FREE.has(c.type) && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim(); try{ Snd.tap(); }catch(e){} } },
+    /* 10.10 (Osman: "when it's not the team's turn I should not have the option to answer" and "two buttons, one lock it in and one reveal
+       answer"): only the team whose turn it is answers. Lock in shows the answer is in on the TV; Reveal answer opens the answer on the TV. */
+    const mineNow = c && !c.preview && !c.revealed && !c.wagerStage && !PT_FREE.has(c.type) && (S.turn || 0) === k;
+    if(a === "ans" && mineNow && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim(); try{ Snd.tap(); }catch(e){} }
+    else if(a === "reveal" && mineNow){ const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click(); } },
   paint(){ const c = S.cur, box = $("#clue"); if(!box) return; let el = $("#ptAns");
     const on = c && !c.preview && c.ptAns && Object.keys(c.ptAns).length && !$("#card").hidden;
     if(!on){ if(el) el.remove(); return; }
