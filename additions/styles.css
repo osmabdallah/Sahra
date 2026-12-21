@@ -386,3 +386,10 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
 @media (prefers-reduced-motion:reduce){.homehead .homemark{animation:none}}
 .ptlobby .btn.small{background:transparent;border:1.5px solid rgba(255,255,255,.28);color:#eef1ff;box-shadow:none}
 .ptlobby .btn.small:disabled{opacity:.35}
+/* 10.12: the party code is an input the host can change; End party asks for a second tap instead of a confirm box */
+.ptcodebox{display:flex;flex-direction:column;align-items:flex-start;cursor:text}
+.ptcodebox input.ptcode{background:transparent;border:0;border-bottom:2px dashed transparent;outline:none;padding:0;width:calc(var(--n,5) * .9em);min-width:3.2em;max-width:100%}
+.ptcodebox:hover input.ptcode,.ptcodebox input.ptcode:focus{border-bottom-color:rgba(255,216,77,.5)}
+.ptcodebox small{font-size:13px;color:#8d97c9;margin-top:2px}
+.ptlobby .ptbad{color:#ff9aa5;margin:-6px 0 12px}
+.ptlobby .btn.small.sure{background:#c8283c;border-color:#c8283c;color:#fff}

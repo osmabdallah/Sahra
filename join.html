@@ -77,7 +77,7 @@ button.go{background:var(--tc);color:#0b1030}
   <section id="vJoin">
     <h1>Join party</h1>
     <p class="sub">One phone per team. You pick the clues and send your team's answers.</p>
-    <label for="code">Code on the TV</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="ABCD">
+    <label for="code">Code on the TV</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="CODE">
     <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="nickname" placeholder="Your name">
     <button id="go">Join</button>
     <p class="note" id="jErr"></p>
@@ -100,7 +100,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;
 const qs = new URLSearchParams(location.search);
 const ls = {get:(k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }, set:(k, v) => { try{ localStorage.setItem(k, v); }catch(e){} }};
 const ME = ls.get("sh_ptId", null) || (() => { const id = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set("sh_ptId", id); return id; })();
-const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4), name:ls.get("sh_ptName", ""), rl:null, st:null, found:false, want:false, picking:false, blocks:[], hi:null, miss:null};
+const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8), name:ls.get("sh_ptName", ""), rl:null, st:null, found:false, want:false, picking:false, blocks:[], hi:null, miss:null};
 function show(v){ ["#vJoin", "#vWait", "#vGame"].forEach(s => $(s).hidden = s !== v); }
 function wait(t, hint){ show("#vWait"); $("#wTxt").textContent = t; $("#wHint").textContent = hint || ""; }
 
@@ -108,7 +108,7 @@ function wait(t, hint){ show("#vWait"); $("#wTxt").textContent = t; $("#wHint").
 $("#code").value = P.code; $("#name").value = P.name;
 if(P.code && P.name){ join(); } else { show("#vJoin"); (P.code ? $("#name") : $("#code")).focus(); }
 $("#go").onclick = () => { const c = $("#code").value.toUpperCase().replace(/[^A-Z]/g, ""), n = $("#name").value.trim();
-  if(c.length !== 4){ $("#jErr").textContent = "The code is the 4 letters on the TV."; return; }
+  if(c.length < 3){ $("#jErr").textContent = "Type the code on the TV."; return; }
   if(!n){ $("#jErr").textContent = "Type your name."; $("#name").focus(); return; }
   P.code = c; P.name = n; ls.set("sh_ptName", n); const u = new URL(location.href); u.searchParams.set("r", c); history.replaceState(null, "", u); join(); };
 ["#code", "#name"].forEach(s => $(s).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("#go").click(); } }));
@@ -121,10 +121,11 @@ function topic(s){ return `sahra/v1/${P.code}/${s}`; }
 function join(){ stop(); P.want = true; P.found = false; P.st = null; $("#tCode").textContent = P.code; wait("Joining party " + P.code + "...");
   P.rl = Relay.open({subs:[topic("tv"), topic("to/" + ME)], will:{topic:topic("up"), msg:{t:"bye", id:ME}},
     onUp(){ hello(); clearInterval(P.hi); P.hi = setInterval(hello, 8000);
-      clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("No party with code " + P.code + ".", "Check the 4 letters on the TV. This page keeps looking."); }, 4000); },
+      clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("No party with code " + P.code + ".", "Check the code on the TV. This page keeps looking."); }, 4000); },
     onDown(){ $("#tDot").classList.remove("on"); },
     onMsg(t, m){ if(t === topic("tv")){ if(m && m.on){ P.found = true; hello(); } else if(P.found && !P.st) wait("Waiting for the TV..."); return; }
       if(!m) return;
+      if(m.t === "moved" && /^[A-Z]{3,8}$/.test(m.code || "")){ P.code = m.code; const u = new URL(location.href); u.searchParams.set("r", P.code); history.replaceState(null, "", u); join(); return; }   // the host changed the code
       if(m.t === "end"){ stop(); P.st = null; wait("The party is over. Thanks for playing!"); return; }
       if(m.t === "state"){ P.found = true; P.st = m; $("#tDot").classList.add("on"); paint(); } } }); }
 function hello(){ send({t:"hello", name:P.name}); }
