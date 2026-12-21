@@ -79,3 +79,8 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - End party: the party screen now closes (before, it stayed open on a dead party). It asks for a second tap instead of a confirm box.
 - The home button always says Create party; the code shows on the party screen.
 - The party code can be changed on the party screen (3 to 8 letters, like FALAFEL). Phones already in the party follow it automatically. A code another party is using is refused.
+
+## v10.13 (2026-12-21): "Name ten" lists in Top Ten Clash
+- New list type: "Name ten ..." (additions/clash-any.js, TC_ANY). Each holds a bank of right answers, often 30 to 80, best known first. The board has ten slots that fill in the order answers are named; ten found wins the list. Show the rest fills empty slots from the top of the bank.
+- No bank holds every right answer, so on these lists tapping an empty slot counts the answer typed in the box (or "Counted" for one said out loud). A surname two answers share ("Geller") asks for more instead of picking one.
+- 66 lists, mostly film, TV, music and everyday topics: characters from Friends, The Simpsons, Harry Potter, Game of Thrones, Money Heist, SpongeBob, Star Wars, Toy Story...; Hollywood Walk of Fame stars; Best Actor winners; Tom Hanks / Tom Cruise / DiCaprio / Will Smith / Schwarzenegger films; Beatles, Michael Jackson, Queen, ABBA, Elvis and Taylor Swift songs; Arab singers, Egyptian actors, pharaohs, Egyptian gods, governorates; pasta, cheeses, spices, Egyptian and Arab dishes; car, fashion and sportswear brands; star signs, bones, dinosaurs; only three football lists. They're used by Top Ten Clash only, not the old solo Tenable list browser. 339 lists in all.

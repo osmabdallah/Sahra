@@ -99,7 +99,7 @@ PT_GAMES.tc = {name:"Top Ten Clash", teams:() => TC.cfg.teams.map((n, i) => Stri
     if(TC.phase === "setup" || !s) return {h:"Top Ten Clash", sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. The host starts the game on the TV."}]};
     if(TC.phase === "over"){ const w = s.scores[0] === s.scores[1] ? -1 : s.scores[0] > s.scores[1] ? 0 : 1;
       return {h:w < 0 ? "It's a tie!" : w === k ? "You win!" : names[w] + " win", tone:k, blocks:[ptScores(names, s.scores, k)]}; }
-    const L = s.lists[s.li], found = s.t.items.map((it, i) => s.t.found[i] ? [i + 1, it.a, s.own[i]] : null).filter(Boolean), bl = [];
+    const L = s.lists[s.li], found = L.any ? s.order.map((x, i) => [i + 1, x.a, x.o]) : s.t.items.map((it, i) => s.t.found[i] ? [i + 1, it.a, s.own[i]] : null).filter(Boolean), bl = [];
     if(TC.msg) bl.push({b:"msg", t:TC.msg.t, k:TC.msg.k});
     if(s.done) bl.push({b:"big", t:"List over. Look at the TV."});
     else if(tcOut(k)) bl.push({b:"big", t:"You're out of strikes for this list. Wait for the next one."});
