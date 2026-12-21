@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070a24">
 <title>Join the party · Sahra</title>
-<link rel="icon" href="icons/moon-32.png">
+<link rel="icon" href="icons/sahra-32.png">
+<link rel="apple-touch-icon" href="icons/sahra-180.png">
 <!-- 10.7: the phone side of Phone party (additions/party.js has the TV side and the whole story). The TV sends this page what to show as a list
      of blocks; this page draws them and sends taps and answers back. It talks straight to the TV over WebRTC (party/peerjs.min.js). -->
 <style>
@@ -16,7 +17,7 @@ body{min-height:100dvh;background:radial-gradient(ellipse at 50% -20%,#1d2a7a,tr
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--dim)}
-.top .moon{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7d6,#ffd84d 60%,#c9a227);box-shadow:0 0 14px rgba(255,216,77,.5)}
+.top .moon{width:30px;height:30px;flex:none}   /* 10.8: the moon-and-stars mark (icons/sahra-mark.svg). Was a round gold disc */
 .top b{color:var(--ink);letter-spacing:.1em}
 .top .me{margin-left:auto;display:flex;align-items:center;gap:6px}
 .top .me i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
@@ -70,7 +71,7 @@ button.go{background:var(--tc);color:#0b1030}
 </head>
 <body>
 <main>
-  <div class="top"><span class="moon" aria-hidden="true"></span><span>Sahra party <b id="tCode"></b></span><span class="me" id="tMe" hidden><i></i><span id="tName"></span></span></div>
+  <div class="top"><img class="moon" src="icons/sahra-mark.svg" alt="" aria-hidden="true"><span>Sahra party <b id="tCode"></b></span><span class="me" id="tMe" hidden><i></i><span id="tName"></span></span></div>
 
   <section id="vJoin">
     <h1>Join the party</h1>

@@ -10,7 +10,7 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.7"
+VERSION = "v10.8"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -98,6 +98,16 @@ once('<button class="btn small" id="grpBtn" aria-pressed="false"', '<button clas
 once('<button class="btn small sndbtn" aria-pressed="true">Sound on</button><button class="btn small" id="grpBtn"',
      '<button class="btn small" id="partyBtn" title="One phone per team picks clues and sends the answers">Phone party</button>'
      '<button class="btn small" id="storeBtn" title="Browse the games like an app store">Game Store</button><button class="btn small sndbtn" aria-pressed="true">Sound on</button><button class="btn small" id="grpBtn"', "storeBtn")
+
+# 10.8 (Osman: "the moon logo with the stars ... so we have some branding"): new moon-and-stars icons (icons/sahra-*.png, drawn from
+#      icons/sahra-mark.svg) and the same mark above Sahra on the home screen. Was icons/moon-32.png and moon-180.png with no mark.
+once('<link rel="icon" type="image/png" sizes="32x32" href="icons/moon-32.png"><link rel="apple-touch-icon" href="icons/moon-180.png">',
+     '<link rel="icon" type="image/png" sizes="32x32" href="icons/sahra-32.png">'
+     '<link rel="apple-touch-icon" href="icons/sahra-180.png">', "icons")
+MARK = re.sub(r"\s*\n\s*", "", (HERE.parent / "icons" / "sahra-mark.svg").read_text(encoding="utf-8")).replace('id="cut"', 'id="hmCut"').replace("url(#cut)", "url(#hmCut)") \
+    .replace('id="glow"', 'id="hmGlow"').replace("url(#glow)", "url(#hmGlow)").replace("<svg ", '<svg class="homemark" aria-hidden="true" ', 1)
+once('<div class="homehead" id="homeHead"><h1 class="hometitle">Sahra</h1></div>',
+     '<div class="homehead" id="homeHead">' + MARK + '<h1 class="hometitle">Sahra</h1></div>', "homemark")
 
 # 6. Counts in the version panel's Modes list
 once("  modeRd: () => `${RID.length} riddles`,",

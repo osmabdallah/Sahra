@@ -370,3 +370,7 @@ body.stopen{overflow:hidden}
 .ptans i{font-style:normal;opacity:.75}
 .ptans i.ok{color:#2ecc71;opacity:1}.ptans i.no{color:#ff5a6a;opacity:1}
 body.stopen .ptchip{display:none}
+/* 10.8 (Osman: "the moon logo ... with the stars ... so we have some branding"): the moon-and-stars mark (icons/sahra-mark.svg, inlined by apply.py) above Sahra on the home screen */
+.homehead .homemark{display:block;width:clamp(56px,10vmin,108px);height:auto;margin:0 auto 10px;overflow:visible;animation:ttin .6s cubic-bezier(.2,1.4,.4,1) both}
+@media (max-width:700px),(max-height:500px){.homehead .homemark{width:clamp(40px,min(14vw,7svh),64px);margin-bottom:0}}
+@media (prefers-reduced-motion:reduce){.homehead .homemark{animation:none}}
