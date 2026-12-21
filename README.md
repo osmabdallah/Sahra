@@ -3,7 +3,7 @@
 Party games for the group, on one TV: Trivia Night, Bidding Wars, Hot Seat, The Crowd Says and Top Ten Clash.
 
 ## Run it
-Open `index.html` from any static host (GitHub Pages works). The board games run with no server. Phone play (join codes, phone bidding, phone boards) talks to `/api/*`, which needs the Sahra Cloudflare Worker, so on a static host those switches won't connect. Phone party (v10.7, `join.html` + `additions/party.js`) needs no server: one phone per team joins by QR code and picks clues and sends answers in Trivia Night, The Crowd Says and Top Ten Clash.
+Open `index.html` from any static host (GitHub Pages works). The board games run with no server. Phone play (join codes, phone bidding, phone boards) talks to `/api/*`, which needs the Sahra Cloudflare Worker, so on a static host those switches won't connect. Create party / Join party (v10.9, `join.html`, `additions/party.js`, `party/relay.js`) needs no server of its own: one phone per team joins by code or QR from any network and picks clues and sends answers in Trivia Night, The Crowd Says and Top Ten Clash.
 
 ## Change it
 `index.html` is generated. Don't edit it by hand.

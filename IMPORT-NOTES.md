@@ -64,3 +64,9 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - No server needed: TV and phones talk over WebRTC with PeerJS (`party/peerjs.min.js`, MIT, v1.5.5). The free PeerJS cloud server only introduces them. Phones on the same Wi-Fi as the TV connect best; some mobile networks can block a direct link.
 - Code: `additions/party.js` (TV side, one adapter per game in PT_GAMES), `join.html` (phone page), 10.7 Party CSS in `additions/styles.css`. Testing locally: run a PeerJS server and open `index.html?peer=127.0.0.1:9000`.
 - The old v9.47 phone options in Trivia Night setup (Steals from phones, Board on phones, Free-for-all) still need the original Cloudflare Worker and don't work on GitHub Pages.
+
+## v10.9 (2026-12-21): simpler party
+- Home: **Create party** and **Join party** (plus Game Store). Sound on, Offline and Get the app are hidden on the home screen (sound still has its button inside each game).
+- Create party opens the party screen on the TV: QR code, 4-letter code, the teams (rename, add, remove) and who has joined each one, or "Waiting for a phone...". Pick a game: the game takes the party's team names.
+- Join party (or the QR code) opens `join.html`: code, name, team. No Wi-Fi needed.
+- Relay: a free public MQTT broker (broker.emqx.io, then broker.hivemq.com) through `party/relay.js`, a 3 KB MQTT-over-WebSocket client. PeerJS/WebRTC is gone. Test locally with any MQTT WebSocket broker and `index.html?relay=ws://127.0.0.1:8883`.
