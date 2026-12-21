@@ -54,3 +54,12 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - The ~380 Trivia Night photo clues are still not in the repo. additions/photofix.js catches any photos/ picture that fails and tries the same file on the original Sahra site, then the Wikipedia picture for the answer (not for x18), then shows a "Picture not available" card instead of a broken image. Copy the real photos/ folder in from the original repo to make them load from here.
 - Removed 32 stray tour screenshots (tr-*.png) from the repo root; nothing used them.
 - Top Ten Clash: topics in setup (Geography, Egypt & Arab world, Film & TV, Music, Football, Other sport, History & people, Science & nature, Business & tech, Food & drink) with All topics / No football shortcuts; a Swap list button that puts a new list in place of the current one (points on it are taken back); 29 new lists in additions/clash-lists.js, many for older players (Best Picture by decade, the first Bond films, 80s/90s/00s hits, UK prime ministers, popes, Roman emperors, ten plagues, Mohs scale...). 273 lists in all.
+
+## v10.7 (2026-12-21): Phone party
+- "Phone party" on the home screen (and the phone chip at the bottom right of Trivia Night, The Crowd Says and Top Ten Clash) shows a QR code and a 4-letter code. One phone per team scans it, opens `join.html`, types a name and picks its team: that phone is the team's captain.
+- Trivia Night: the captain whose turn it is picks the clue on the phone; while a clue is open every captain can lock in an answer. The TV shows who has locked in, and after the reveal each team's answer with a tick or a cross. The host still gives the points.
+- The Crowd Says: buzz in for the face-off, type answers, Play or Pass, and the steal. Top Ten Clash: type an answer, Skip or Swap list on your turn.
+- Hot Seat and Bidding Wars don't use the captains' phones yet (the phones say so).
+- No server needed: TV and phones talk over WebRTC with PeerJS (`party/peerjs.min.js`, MIT, v1.5.5). The free PeerJS cloud server only introduces them. Phones on the same Wi-Fi as the TV connect best; some mobile networks can block a direct link.
+- Code: `additions/party.js` (TV side, one adapter per game in PT_GAMES), `join.html` (phone page), 10.7 Party CSS in `additions/styles.css`. Testing locally: run a PeerJS server and open `index.html?peer=127.0.0.1:9000`.
+- The old v9.47 phone options in Trivia Night setup (Steals from phones, Board on phones, Free-for-all) still need the original Cloudflare Worker and don't work on GitHub Pages.
