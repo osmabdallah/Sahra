@@ -74,3 +74,8 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 ## v10.11 (2026-12-21): Trivia Night on the phones
 - Only the team whose turn it is can answer on its phone; other phones show "<team> are answering."
 - The answering phone has two buttons: Lock in (the TV shows the answer is in) and Reveal answer (opens the answer on the TV, with the team's answer and a tick or a cross).
+
+## v10.12 (2026-12-21): party fixes
+- End party: the party screen now closes (before, it stayed open on a dead party). It asks for a second tap instead of a confirm box.
+- The home button always says Create party; the code shows on the party screen.
+- The party code can be changed on the party screen (3 to 8 letters, like FALAFEL). Phones already in the party follow it automatically. A code another party is using is refused.

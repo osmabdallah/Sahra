@@ -15,7 +15,7 @@
    /to/<phone id> (TV to one phone). The TV sends each phone its whole screen (a list of blocks) when it changes and again on each hello.
    10.7 used WebRTC (PeerJS); Osman found it slow and it needed the same Wi-Fi.
    To remove: delete this file, party/, join.html, the Party CSS and the partyBtn lines in apply.py. */
-const PT = {on:false, code:null, sid:null, rl:null, up:false, cl:{}, cap:{}, tick:null, lobby:false, gPrev:null, chk:null,
+const PT = {on:false, code:null, prev:null, msg:"", sid:null, rl:null, up:false, cl:{}, cap:{}, tick:null, lobby:false, gPrev:null, chk:null,
   teams:store.get("sh_ptTeams", null) || ["Team 1", "Team 2"]};
 const PT_COLORS = ["#ff4d5e", "#3d8bff", "#2ecc71", "#ffb020", "#b36bff", "#16c7c7"];
 const PT_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -27,21 +27,29 @@ const ptNewCode = () => Array.from({length:4}, () => PT_ABC[Math.floor(Math.rand
 
 /* ---------- the connection ---------- */
 function ptCreate(){ if(PT.on) return; const saved = store.get("sh_ptCode", null); PT.on = true; PT.cl = {}; PT.cap = {};
-  if(saved && /^[A-Z]{4}$/.test(saved.code)){ PT.code = saved.code; PT.sid = saved.sid; } else { PT.code = ptNewCode(); PT.sid = Math.random().toString(36).slice(2, 10); }
+  if(saved && /^[A-Z]{3,8}$/.test(saved.code)){ PT.code = saved.code; PT.sid = saved.sid; } else { PT.code = ptNewCode(); PT.sid = Math.random().toString(36).slice(2, 10); }
   ptConnect(); clearInterval(PT.tick); PT.tick = setInterval(ptSync, 250); ptPaint(); }
 function ptConnect(){ if(PT.rl) PT.rl.close(); PT.up = false; clearTimeout(PT.chk); let mine = false;
   PT.rl = Relay.open({subs:[ptTopic("up"), ptTopic("tv")], will:{topic:ptTopic("tv"), msg:null, retain:true},
     onUp(){ PT.up = true; ptPaint(); clearTimeout(PT.chk);
-      PT.chk = setTimeout(() => { mine = true; ptAnnounce(); store.set("sh_ptCode", {code:PT.code, sid:PT.sid}); Object.values(PT.cl).forEach(c => c.last = ""); ptPaint(); }, 900); },
+      PT.chk = setTimeout(() => { mine = true; ptAnnounce(); if(PT.prev){ ptMoved(PT.prev); PT.prev = null; } store.set("sh_ptCode", {code:PT.code, sid:PT.sid}); Object.values(PT.cl).forEach(c => c.last = ""); ptPaint(); }, 900); },
     onDown(){ PT.up = false; ptPaint(); },
     onMsg(topic, m){ if(topic === ptTopic("tv")){   // another TV already has this code: pick a new one
-        if(m && m.on && m.sid !== PT.sid && !mine){ clearTimeout(PT.chk); PT.code = ptNewCode(); ptConnect(); ptPaint(); } return; }
+        if(m && m.on && m.sid !== PT.sid && !mine){ clearTimeout(PT.chk);
+          if(PT.prev){ PT.msg = `"${PT.code}" is already used by another party. Try another word.`; PT.code = PT.prev; } else PT.code = ptNewCode();
+          PT.prev = null; ptConnect(); ptPaint(); } return; }
       if(topic === ptTopic("up")) ptUp(m); } }); }
 const ptAnnounce = () => PT.rl && PT.rl.pub(ptTopic("tv"), {on:1, sid:PT.sid}, true);
 const ptSend = (id, m) => PT.rl && PT.rl.pub(ptTopic("to/" + id), m);
+/* 10.12 (Osman: "make the code word changeable"): the host types a new code (3 to 8 letters) on the party screen. Once the TV holds the new
+   code, the phones that joined under the old one are told to move, so nobody has to join again. A code another party uses is refused. */
+function ptRecode(v){ const code = String(v || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8); PT.msg = "";
+  if(code === PT.code) return; if(code.length < 3){ PT.msg = "The code needs 3 to 8 letters."; ptLobby(true); return; }
+  PT.prev = PT.code; if(PT.rl) PT.rl.pub(ptTopic("tv"), null, true); PT.code = code; ptConnect(); ptPaint(); }
+function ptMoved(old){ const rl = PT.rl; if(!rl) return; Object.keys(PT.cl).forEach(id => rl.pub(`sahra/v1/${old}/to/${id}`, {t:"moved", code:PT.code})); }
 function ptStop(){ if(!PT.on) return; PT.on = false; clearInterval(PT.tick); clearTimeout(PT.chk); const rl = PT.rl;
   if(rl){ rl.pub(ptTopic("tv"), null, true); Object.keys(PT.cl).forEach(id => rl.pub(ptTopic("to/" + id), {t:"end"})); setTimeout(() => rl.close(), 400); }
-  PT.rl = null; PT.up = false; PT.cl = {}; PT.cap = {}; PT.lobby = false; try{ localStorage.removeItem("sh_ptCode"); }catch(e){} ptPaint(); }
+  PT.rl = null; PT.up = false; PT.cl = {}; PT.cap = {}; try{ localStorage.removeItem("sh_ptCode"); }catch(e){} ptCloseLobby(); ptPaint(); }
 function ptUp(m){ if(!m || typeof m !== "object") return; const id = String(m.id || "").replace(/[^\w-]/g, "").slice(0, 40); if(!id) return;
   if(m.t === "bye"){ if(PT.cl[id]) PT.cl[id].gone = true; ptPaint(); return; }
   if(m.t === "leave"){ ptFree(id); delete PT.cl[id]; ptPaint(); return; }
@@ -174,7 +182,7 @@ function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).repl
 
 /* ---------- the TV: party screen, chip and home buttons ---------- */
 function ptPaint(){ ptChip(); ptHome(); if(PT.lobby) ptLobby(); }
-function ptHome(){ const b = $("#partyBtn"); if(!b) return; const t = PT.on ? `Party ${PT.code}` : "Create party"; if(b.textContent !== t) b.textContent = t; }
+function ptHome(){ const b = $("#partyBtn"); if(!b) return; const t = "Create party";   /* 10.12 (Osman): always "Create party"; the code shows on the party screen */ if(b.textContent !== t) b.textContent = t; }
 function ptChip(){ let ch = $("#ptChip");
   if(!PT.on){ if(ch) ch.hidden = true; return; }
   if(!ch){ ch = document.createElement("button"); ch.id = "ptChip"; ch.className = "ptchip"; ch.onclick = () => ptOpenLobby(); document.body.appendChild(ch); }
@@ -192,23 +200,27 @@ function ptPlace(ch){ const r = ch.getBoundingClientRect(), xs = [r.left + 4, r.
 function ptOpenLobby(){ if(!PT.on) ptCreate(); PT.lobby = true; ptLobby(); }
 function ptCloseLobby(){ PT.lobby = false; const p = $("#ptLobby"); if(p) p.hidden = true; ptChip(); }
 const ptSaveTeams = () => store.set("sh_ptTeams", PT.teams);
-function ptLobby(){ let p = $("#ptLobby");
+function ptLobby(force){ let p = $("#ptLobby");
   if(!p){ p = document.createElement("section"); p.id = "ptLobby"; p.className = "ptlobby"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Party"); document.body.appendChild(p);
     p.addEventListener("click", e => { const a = e.target.closest("[data-pt]"); if(!a) return; const k = a.dataset.pt;
       if(k === "close") ptCloseLobby();
-      else if(k === "end") askConfirm("End the party?", "Every phone leaves the party. You can start a new one any time.", "End party", () => { ptStop(); }, true);
+      else if(k === "end"){ if(a.dataset.sure){ ptStop(); return; } a.dataset.sure = "1"; a.textContent = "Tap again to end the party"; a.classList.add("sure");   // 10.12: was a confirm box
+        setTimeout(() => { if(a.isConnected){ delete a.dataset.sure; a.textContent = "End party"; a.classList.remove("sure"); } }, 3500); }
       else if(k === "add" && PT.teams.length < 6){ PT.teams.push("Team " + (PT.teams.length + 1)); ptSaveTeams(); ptLobby(); }
       else if(k === "rm" && PT.teams.length > 2){ PT.teams.pop(); ptSaveTeams(); for(const t in PT.cap) if(+t >= PT.teams.length) delete PT.cap[t]; ptLobby(); }
       else if(k === "free"){ delete PT.cap[a.dataset.k]; ptPaint(); } });
-    p.addEventListener("input", e => { const i = e.target.closest("[data-ptn]"); if(i){ PT.teams[+i.dataset.ptn] = i.value.trim() || "Team " + (+i.dataset.ptn + 1); ptSaveTeams(); } }); }
+    p.addEventListener("change", e => { if(e.target.id === "ptCodeIn") ptRecode(e.target.value); });
+    p.addEventListener("keydown", e => { if(e.target.id === "ptCodeIn" && e.key === "Enter"){ e.preventDefault(); e.target.blur(); } });
+    p.addEventListener("input", e => { if(e.target.id === "ptCodeIn"){ const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); if(v !== e.target.value) e.target.value = v; return; } const i = e.target.closest("[data-ptn]"); if(i){ PT.teams[+i.dataset.ptn] = i.value.trim() || "Team " + (+i.dataset.ptn + 1); ptSaveTeams(); } }); }
   p.hidden = false; const g = ptGame(), teams = ptTeams(), url = ptJoinUrl(PT.code), ready = teams.filter((_, k) => ptCapOf(k)).length;
-  const edit = !g, focus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#ptLobby [data-ptn]");
-  const key = [g ? g.name : "", edit ? PT.teams.length : teams.join("|"), PT.up, PT.code].join("/");
-  if(focus || p.dataset.key === key){ ptLobbyLive(p, teams); return; }   // only who joined changed (or the host is typing a name): no redraw
+  const edit = !g, focus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#ptLobby [data-ptn], #ptCodeIn");
+  const key = [g ? g.name : "", edit ? PT.teams.length : teams.join("|"), PT.up, PT.code, PT.msg].join("/");
+  if(!force && (focus || p.dataset.key === key)){ ptLobbyLive(p, teams); return; }   // only who joined changed (or the host is typing a name): no redraw
   p.dataset.key = key;
   const host = location.host.replace(/^www\./, "");
   p.innerHTML = `<div class="ptlwrap">
-    <header><h2>Party</h2><b class="ptcode" aria-label="Party code">${PT.code}</b><span class="ptst${PT.up ? " on" : ""}"><i></i>${PT.up ? "Ready for phones" : "Starting..."}</span></header>
+    <header><h2>Party code</h2><label class="ptcodebox" title="Tap to change the code"><input id="ptCodeIn" class="ptcode" style="--n:${Math.max(4, PT.code.length)}" value="${PT.code}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Party code, tap to change"><small>Tap to change</small></label><span class="ptst${PT.up ? " on" : ""}"><i></i>${PT.up ? "Ready for phones" : "Starting..."}</span></header>
+    ${PT.msg ? `<p class="ptbad">${esc(PT.msg)}</p>` : ""}
     <div class="ptlbody">
       <div class="ptljoin"><div id="ptQr" class="ptqr"></div>
         <p>Scan with a phone camera,<br>or open <b>${esc(host)}</b>, tap <b>Join party</b> and type <b>${PT.code}</b>.</p></div>
