@@ -6,7 +6,7 @@
    - Join party (on a phone, or scanning the QR code) opens join.html: type the code and a name, pick a team. That phone is the team's captain.
    The captain's phone shows what the team can do right now, and its taps go to the TV as if the host had pressed the button:
    - Trivia Night: on your team's turn, pick the clue on your phone and type the answer. Lock in shows it's in; Reveal answer opens the answer
-     on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.10).
+     on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.11).
    - The Crowd Says: buzz in for the face-off, type answers, choose Play or Pass, and answer the steal.
    - Top Ten Clash: on your turn, type an answer, Skip, or Swap list.
    Hot Seat and Bidding Wars don't use the captains' phones yet: the phones say so and wait.
@@ -154,7 +154,7 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   act(k, a, v){ const c = S.cur;
     if(a === "pick"){ if(c || $("#game").hidden || S.ended || (S.turn || 0) !== k) return; const [id, l] = v.split("|");
       if(!S.cats.includes(id) || !LV.includes(+l) || S.done[`${id}-${l}`]) return; openClue(id, +l); return; }
-    /* 10.10 (Osman: "when it's not the team's turn I should not have the option to answer" and "two buttons, one lock it in and one reveal
+    /* 10.11 (Osman: "when it's not the team's turn I should not have the option to answer" and "two buttons, one lock it in and one reveal
        answer"): only the team whose turn it is answers. Lock in shows the answer is in on the TV; Reveal answer opens the answer on the TV. */
     const mineNow = c && !c.preview && !c.revealed && !c.wagerStage && !PT_FREE.has(c.type) && (S.turn || 0) === k;
     if(a === "ans" && mineNow && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim(); try{ Snd.tap(); }catch(e){} }

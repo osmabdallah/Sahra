@@ -71,6 +71,6 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - Join party (or the QR code) opens `join.html`: code, name, team. No Wi-Fi needed.
 - Relay: a free public MQTT broker (broker.emqx.io, then broker.hivemq.com) through `party/relay.js`, a 3 KB MQTT-over-WebSocket client. PeerJS/WebRTC is gone. Test locally with any MQTT WebSocket broker and `index.html?relay=ws://127.0.0.1:8883`.
 
-## v10.10 (2026-12-21): Trivia Night on the phones
+## v10.11 (2026-12-21): Trivia Night on the phones
 - Only the team whose turn it is can answer on its phone; other phones show "<team> are answering."
 - The answering phone has two buttons: Lock in (the TV shows the answer is in) and Reveal answer (opens the answer on the TV, with the team's answer and a tick or a cross).
