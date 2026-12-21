@@ -332,6 +332,8 @@ body.stopen{overflow:hidden}
 #tco .tctopics .tcall{margin-top:10px}
 #tco .tctopics .tcall button{font-size:16px;min-height:38px;padding:6px 14px;background:transparent}
 #tco .tcask .swap{border-style:dashed}
+/* 10.6: the "Picture not available" card is never blurred or greyed like a logo clue */
+.zoom img[src^="data:image/svg+xml"]{filter:none!important;transform:none!important;object-fit:contain!important}
 
 /* 10.7 Party: phone party (additions/party.js). A chip at the bottom right, a panel with the QR code and the team captains, and the phones' answers on a Trivia Night clue. */
 .ptchip{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;font:600 15px Figtree,system-ui,sans-serif;color:#eef1ff;background:rgba(10,13,36,.88);border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
