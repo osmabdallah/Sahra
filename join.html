@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070a24">
-<title>Join the party · Sahra</title>
+<title>Join party · Sahra</title>
 <link rel="icon" href="icons/sahra-32.png">
 <link rel="apple-touch-icon" href="icons/sahra-180.png">
-<!-- 10.7: the phone side of Phone party (additions/party.js has the TV side and the whole story). The TV sends this page what to show as a list
-     of blocks; this page draws them and sends taps and answers back. It talks straight to the TV over WebRTC (party/peerjs.min.js). -->
+<!-- 10.7: the phone side of a party (additions/party.js has the TV side and the whole story). The TV sends this page what to show as a list
+     of blocks; this page draws them and sends taps and answers back through the party relay (party/relay.js). -->
 <style>
 :root{--bg:#070a24;--card:#121842;--line:#26306a;--ink:#eef1ff;--dim:#a3add9;--tc:#ffd84d;--ok:#2ecc71;--bad:#ff5a6a}
 *{box-sizing:border-box}
@@ -20,7 +20,7 @@ main{max-width:520px;margin:0 auto}
 .top .moon{width:30px;height:30px;flex:none}   /* 10.8: the moon-and-stars mark (icons/sahra-mark.svg). Was a round gold disc */
 .top b{color:var(--ink);letter-spacing:.1em}
 .top .me{margin-left:auto;display:flex;align-items:center;gap:6px}
-.top .me i{width:12px;height:12px;border-radius:50%;background:var(--tc)}
+.top .me i{width:12px;height:12px;border-radius:50%;background:#ffb020}.top .me i.on{background:var(--tc)}
 .dot{width:9px;height:9px;border-radius:50%;background:#ffb020;display:inline-block}
 .dot.on{background:var(--ok)}
 h1{font-size:28px;line-height:1.15;margin:4px 0 6px}
@@ -71,18 +71,18 @@ button.go{background:var(--tc);color:#0b1030}
 </head>
 <body>
 <main>
-  <div class="top"><img class="moon" src="icons/sahra-mark.svg" alt="" aria-hidden="true"><span>Sahra party <b id="tCode"></b></span><span class="me" id="tMe" hidden><i></i><span id="tName"></span></span></div>
+  <div class="top"><img class="moon" src="icons/sahra-mark.svg" alt="" aria-hidden="true"><span>Sahra party <b id="tCode"></b></span><span class="me" id="tMe" hidden><i class="dot" id="tDot"></i><span id="tName"></span></span></div>
 
   <section id="vJoin">
-    <h1>Join the party</h1>
-    <p class="sub">One phone per team. You'll pick clues and send your team's answers.</p>
+    <h1>Join party</h1>
+    <p class="sub">One phone per team. You pick the clues and send your team's answers.</p>
     <label for="code">Code on the TV</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="ABCD">
     <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="nickname" placeholder="Your name">
     <button id="go">Join</button>
     <p class="note" id="jErr"></p>
   </section>
 
-  <section id="vWait" hidden><p class="big" id="wTxt">Connecting to the TV...</p><p class="note" id="wHint"></p><button class="ghost" id="wBack">Change code or name</button></section>
+  <section id="vWait" hidden><p class="big" id="wTxt">Joining...</p><p class="note" id="wHint"></p><button class="ghost" id="wBack">Back</button></section>
 
   <section id="vGame" hidden>
     <h1 id="gH"></h1><p class="sub" id="gSub"></p>
@@ -91,63 +91,54 @@ button.go{background:var(--tc);color:#0b1030}
     <div class="foot"><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
   </section>
 </main>
-<script src="party/peerjs.min.js"></script>
+<script src="party/relay.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const qs = new URLSearchParams(location.search), PEER = qs.get("peer");
+const qs = new URLSearchParams(location.search);
 const ls = {get:(k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }, set:(k, v) => { try{ localStorage.setItem(k, v); }catch(e){} }};
 const ME = ls.get("sh_ptId", null) || (() => { const id = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set("sh_ptId", id); return id; })();
-const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4), name:ls.get("sh_ptName", ""), peer:null, conn:null, st:null, tries:0, want:false, picking:false, blocks:[], tm:null};
-function opts(){ const o = {debug:0, config:{iceServers:[{urls:"stun:stun.l.google.com:19302"}, {urls:"stun:stun.cloudflare.com:3478"}]}};
-  if(PEER){ const [host, port] = PEER.split(":"); Object.assign(o, {host, port:+port || 9000, path:"/", secure:false}); } return o; }
+const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4), name:ls.get("sh_ptName", ""), rl:null, st:null, found:false, want:false, picking:false, blocks:[], hi:null, miss:null};
 function show(v){ ["#vJoin", "#vWait", "#vGame"].forEach(s => $(s).hidden = s !== v); }
+function wait(t, hint){ show("#vWait"); $("#wTxt").textContent = t; $("#wHint").textContent = hint || ""; }
 
 /* ---------- joining ---------- */
 $("#code").value = P.code; $("#name").value = P.name;
 if(P.code && P.name){ join(); } else { show("#vJoin"); (P.code ? $("#name") : $("#code")).focus(); }
 $("#go").onclick = () => { const c = $("#code").value.toUpperCase().replace(/[^A-Z]/g, ""), n = $("#name").value.trim();
   if(c.length !== 4){ $("#jErr").textContent = "The code is the 4 letters on the TV."; return; }
-  if(!n){ $("#jErr").textContent = "Type your name so the TV knows who you are."; $("#name").focus(); return; }
+  if(!n){ $("#jErr").textContent = "Type your name."; $("#name").focus(); return; }
   P.code = c; P.name = n; ls.set("sh_ptName", n); const u = new URL(location.href); u.searchParams.set("r", c); history.replaceState(null, "", u); join(); };
 ["#code", "#name"].forEach(s => $(s).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("#go").click(); } }));
 $("#wBack").onclick = () => { stop(); show("#vJoin"); };
-$("#fLeave").onclick = () => { try{ P.conn && P.conn.send({t:"leave"}); }catch(e){} setTimeout(stop, 200); P.st = null; show("#vJoin"); };
+$("#fLeave").onclick = () => { send({t:"leave"}); setTimeout(stop, 300); P.st = null; show("#vJoin"); };
 $("#fTeam").onclick = () => { P.picking = true; paint(); };
 
-function join(){ P.want = true; P.tries = 0; $("#tCode").textContent = P.code; show("#vWait"); $("#wTxt").textContent = "Connecting to the TV..."; $("#wHint").textContent = ""; connect(); }
-function stop(){ P.want = false; clearTimeout(P.tm); try{ P.peer && P.peer.destroy(); }catch(e){} P.peer = P.conn = null; }
-function retry(why){ if(!P.want) return; P.tries++; clearTimeout(P.tm);
-  if(!P.st || P.tries > 1){ show("#vWait"); $("#wTxt").textContent = why || "Connecting to the TV..."; }
-  if(P.tries >= 3) $("#wHint").textContent = "Still trying. Check the code on the TV, and join the same Wi-Fi as the TV if you can.";
-  P.tm = setTimeout(connect, Math.min(1000 * P.tries, 5000)); }
-function connect(){ if(!P.want) return; clearTimeout(P.tm);
-  const go = () => { const c = P.conn = P.peer.connect("sahra-party-" + P.code.toLowerCase(), {reliable:true});
-    const dead = setTimeout(() => { if(c === P.conn && !c.open){ try{ c.close(); }catch(e){} retry("Can't reach the TV yet..."); } }, 12000);
-    c.on("open", () => { clearTimeout(dead); P.tries = 0; $("#wHint").textContent = ""; c.send({t:"hello", id:ME, name:P.name}); });
-    c.on("data", m => { if(c !== P.conn || !m) return; if(m.t === "end"){ stop(); P.st = null; show("#vWait"); $("#wTxt").textContent = "The TV ended the party."; return; } if(m.t === "state"){ P.st = m; paint(); } });
-    c.on("close", () => { clearTimeout(dead); if(c === P.conn) retry("Lost the TV. Reconnecting..."); });
-    c.on("error", () => { clearTimeout(dead); if(c === P.conn) retry("Lost the TV. Reconnecting..."); }); };
-  if(P.peer && !P.peer.destroyed && P.peer.open){ go(); return; }
-  try{ P.peer && P.peer.destroy(); }catch(e){}
-  const peer = P.peer = new Peer(undefined, opts());
-  peer.on("open", () => { if(peer === P.peer) go(); });
-  peer.on("error", e => { if(peer !== P.peer) return;
-    if(e.type === "peer-unavailable") retry(P.tries >= 2 ? "No party with code " + P.code + " yet. Is it the code on the TV?" : "Looking for the TV...");
-    else { try{ peer.destroy(); }catch(x){} retry("Connecting to the TV..."); } });
-  peer.on("disconnected", () => { if(peer === P.peer && P.want && !peer.destroyed) try{ peer.reconnect(); }catch(e){} }); }
-function send(m){ try{ if(P.conn && P.conn.open){ P.conn.send(m); return true; } }catch(e){} return false; }
+/* the party relay (party/relay.js): the TV's presence on sahra/v1/<code>/tv, this phone's screen on /to/<id>, taps and answers up on /up */
+function topic(s){ return `sahra/v1/${P.code}/${s}`; }
+function join(){ stop(); P.want = true; P.found = false; P.st = null; $("#tCode").textContent = P.code; wait("Joining party " + P.code + "...");
+  P.rl = Relay.open({subs:[topic("tv"), topic("to/" + ME)], will:{topic:topic("up"), msg:{t:"bye", id:ME}},
+    onUp(){ hello(); clearInterval(P.hi); P.hi = setInterval(hello, 8000);
+      clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("No party with code " + P.code + ".", "Check the 4 letters on the TV. This page keeps looking."); }, 4000); },
+    onDown(){ $("#tDot").classList.remove("on"); },
+    onMsg(t, m){ if(t === topic("tv")){ if(m && m.on){ P.found = true; hello(); } else if(P.found && !P.st) wait("Waiting for the TV..."); return; }
+      if(!m) return;
+      if(m.t === "end"){ stop(); P.st = null; wait("The party is over. Thanks for playing!"); return; }
+      if(m.t === "state"){ P.found = true; P.st = m; $("#tDot").classList.add("on"); paint(); } } }); }
+function hello(){ send({t:"hello", name:P.name}); }
+function stop(){ P.want = false; clearInterval(P.hi); clearTimeout(P.miss); if(P.rl) P.rl.close(); P.rl = null; }
+function send(m){ return !!(P.rl && P.rl.pub(topic("up"), Object.assign({id:ME}, m))); }
 function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){} send({t:"act", a, v}); }
 
 /* ---------- drawing what the TV sends ---------- */
 function paint(){ const s = P.st; if(!s) return; show("#vGame");
   const me = s.k != null ? s.teams[s.k] : null; document.documentElement.style.setProperty("--tc", me ? me.c : "#ffd84d");
   $("#tMe").hidden = false; $("#tName").textContent = P.name + (me ? " · " + me.n : "");
-  const pick = s.game && (s.k == null || P.picking);
-  $("#pick").hidden = !pick; $("#fTeam").hidden = !s.game || pick;
+  const pick = s.k == null || P.picking;
+  $("#pick").hidden = !pick; $("#fTeam").hidden = pick;
   if(pick){ $("#teams").innerHTML = s.teams.map((t, i) => `<button data-k="${i}" style="--c:${esc(t.c)}" aria-pressed="${t.me}" ${t.by && !t.me ? "disabled" : ""}>${esc(t.n)}<small>${t.me ? "You" : t.by ? esc(t.by) + " has it" : "Free"}</small></button>`).join(""); }
-  const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
+  const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "You're in!") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
   blocks(pick ? [] : (v.blocks || [])); }
 $("#teams").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(!b || b.disabled) return; send({t:"team", k:+b.dataset.k}); P.picking = false; });
 /* each block is redrawn only when it changes, so a half-typed answer and the keyboard stay put while the TV updates the rest */
@@ -174,7 +165,7 @@ function draw(b){ switch(b.b){
   default: return ""; } }
 $("#blocks").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; act(b.dataset.a, b.dataset.v); });
 $("#blocks").addEventListener("submit", e => { e.preventDefault(); const f = e.target, i = f.querySelector("input"), v = i.value.trim(); if(!v) return; act(f.dataset.a, v); i.value = ""; });
-document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want && !(P.conn && P.conn.open)) retry(); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want) hello(); });
 </script>
 </body>
 </html>
