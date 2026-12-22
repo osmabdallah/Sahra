@@ -39,10 +39,12 @@ new_btns = (
     'data-tip="We asked the crowd. Face-off, play or pass, three strikes and a steal. The TV is the host.">The Crowd Says</button>'
     '<button class="btn modebtn tcbtn" id="modeTc" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" '
     'data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button>'
+    '<button class="btn modebtn wcbtn" id="modeWc" data-phones="Phones optional: each team can guess on its own phone" data-who="2 to 6 teams · best with 2 to 12 players" '
+    'data-tip="Guess a number nobody knows. Guesses stay hidden until every team locks in, and you score how many times off you were.">Who Is Closest?</button>'
 )
 # 10.4 (Osman): home order is Trivia Night, Hot Seat, Top Ten Clash, The Crowd Says, Bidding Wars
-ORDER = ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]
-html.update({i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, new_btns).group(0) for i in ("modeCr", "modeTc")})
+ORDER = ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]   # 10.17: Who Is Closest? joins at the end
+html.update({i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, new_btns).group(0) for i in ("modeCr", "modeTc", "modeWc")})
 row = "".join(html[i] for i in ORDER)
 old = "".join(html[i] for i in btns if i not in KEEP)
 h = h[:m.start()] + m.group(1) + row + m.group(3) + "\n" + \
@@ -61,13 +63,18 @@ once("  <!-- 7.82: Tenable (src/tenable.js).",
      '    <div class="mtools tctools"><button class="tcb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="tcb ghost small" id="tcHome">Main menu</button></div>\n'
      '    <div id="tcBody"></div>\n'
      '  </section>\n'
+     '  <!-- 10.17: Who Is Closest? (additions/closest.js) -->\n'
+     '  <section id="wco" hidden>\n'
+     '    <div class="mtools wctools"><button class="wcb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="wcb ghost small" id="wcHome">Main menu</button></div>\n'
+     '    <div id="wcBody"></div>\n'
+     '  </section>\n'
      "  <!-- 7.82: Tenable (src/tenable.js).", "sections")
 
 # 4. The game code, after Riddle Me This and before the title backgrounds
 once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
-     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n"
+     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n"
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
-once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave();", "showHome")
+once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave(); wcLeave();", "showHome")
 
 # 4b. 10.6: logo and food clues ("pack:" refs) showed a blank picture when photos/<key>.jpg and photos/<pack>.js were both missing.
 #     Now they fall back through pfResolve() in additions/photofix.js, like every other photo clue.
@@ -86,12 +93,17 @@ once("  /* 8.53 (Omar): Riddle Me This. Purple and acid green",
     sh:".04em .04em 0 #000", x:"text-transform:uppercase;letter-spacing:.03em;", tag:"Two teams. One list. Name them before they do.", s:["#ffd23f","#10121f","#ffd23f"],
     bg:"linear-gradient(100deg,rgba(215,38,61,.35),transparent 40%,transparent 60%,rgba(31,95,214,.38)),repeating-linear-gradient(-45deg,#10121f 0 14px,#0d0f1a 14px 28px)", base:"#0d0f1a",
     g:{c:6,r:4,f:(r,c)=>[(r*6+c)%10+1,"#fff",c<3?"#a3142a":"#123f99"],font:'Anton,sans-serif',rad:"6px"}},
+  /* 10.17: Who Is Closest? */
+  modeWc:{t:["Who Is","Closest?"], ff:'"Big Shoulders Display",Impact,sans-serif', fw:900, c1:"#ffc928", c2:"#f4f1e6", k:1, ink:"#f4f1e6",
+    sh:"0 .04em 0 #061a1e", tag:"Guess the number. Lock it in. See who's fewest times off.", s:["#ffc928","#0b2a30","#ffc928"],
+    bg:"radial-gradient(ellipse at 50% 0%,#17525c,transparent 65%),#0b2a30", base:"#0b2a30",
+    g:{c:6,r:4,t:["2×","1.1×","5×","1×","1.45×","10×","3×"],bg:"#ffc928",ink:"#0b2a30",bd:"#d9a510",font:'"Big Shoulders Display",sans-serif',rad:"6px"}},
   /* 8.53 (Omar): Riddle Me This. Purple and acid green""", "TT")
-h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
+h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
 assert n == 1, "TT_GROUPS"
-h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]];', h, count=1)
+h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]];', h, count=1)
 assert n == 1, "TT_PAGES"
-once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [3, 2];   /* 10.0: five games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
+once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [3, 3];   /* 10.17: six games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
 once('<button class="btn small" id="grpBtn" aria-pressed="false"', '<button class="btn small" id="grpBtn" hidden aria-pressed="false"', "grpBtn")
 # 10.5 (Osman: "an additional App Store interface"): Game Store button on the home screen, next to Sound (additions/store.js)
 # 10.7 (Osman: "an option to join party"): party buttons before it (additions/party.js). 10.9: Create party and Join party
@@ -117,7 +129,8 @@ once('<div class="homehead" id="homeHead"><h1 class="hometitle">Sahra</h1></div>
 once("  modeRd: () => `${RID.length} riddles`,",
      "  modeRd: () => `${RID.length} riddles`,\n"
      "  modeCr: () => `${CRQ.length} survey questions`,\n"
-     "  modeTc: () => `${TEN.n.length + TEN.f.length + TC_ANY.length} lists in ${TC_TOPICS.length} topics`,", "MODE_STATS")
+     "  modeTc: () => `${TEN.n.length + TEN.f.length + TC_ANY.length} lists in ${TC_TOPICS.length} topics`,\n"
+     "  modeWc: () => `${WCQ.length} questions in ${WC_TOPICS.length} topics`,", "MODE_STATS")
 
 # 6b. 10.18: party/boot.js runs before anything else on the page, so a party device (index.html?pt=CODE) gets the party's saved data, random
 #     numbers and clock before the game's own code starts (additions/party.js has the story). On a normal visit it does nothing.
