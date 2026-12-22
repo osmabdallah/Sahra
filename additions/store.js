@@ -15,6 +15,8 @@ const SG = [
    news:[["10.1", "Skip passes the turn with no strike. If every team skips, the list ends."], ["10.0", "New game: two teams race down the same top-ten list."]]},
   {id:"modeCr", key:"cr", tour:"cr", cat:"Party", isNew:1, ic:{bg:"radial-gradient(ellipse at 50% 0%,#6b2483,#2a0f3d 75%)", ink:"#2a0f3d", t:"38", font:'"Bebas Neue",Impact,sans-serif', sz:.4, chip:"#ff8a1f"},
    news:[["10.1", "The host talks, every round opens with a 3, 2, 1 countdown, and Survey says... gets a drumroll."], ["10.0", "New game: guess what the crowd said, face-offs, steals and all."]]},
+  {id:"modeWc", key:"wc", tour:"wc", cat:"Trivia", isNew:1, ic:{bg:"linear-gradient(180deg,#0b2a30 0 24%,#ffc928 24% 76%,#0b2a30 76%)", ink:"#0b2a30", t:"1.2×", font:'"Big Shoulders Display",Impact,sans-serif', sz:.4},
+   news:[["10.17", "New game: guess the number in secret, and score how many times off you were."]]},
   {id:"modeBid", key:"bid", tour:"bid", cat:"Strategy", ic:{bg:"radial-gradient(circle at 50% 40%,#1a1d24,#07090c 70%)", ink:"#ffd21a", t:"$", font:'"Share Tech Mono",monospace', sz:.6, sh:"0 0 .12em #ffb300"},
    news:[["10.3", "A first-time guide explains tiers, bids and the rules."]]},
 ];
@@ -46,7 +48,7 @@ function stToday(){ const g = stDayGame(), f = stFacts(g), date = new Date().toL
       <div class="stcardbar">${stIcon(g, 48)}<span class="strtxt"><b>${esc(stName(g))}</b><small>${esc(g.cat)} · ${esc(f.players)} players</small></span>${stPlayBtn(g, "light")}</div></article>`
   + `<article class="stcard stlist"><div class="stcardtop dark"><small>Tonight's pick</small><h2>No phones? No problem.</h2><p>Everything runs on the TV. Just gather the group.</p></div>
       ${noPh.map(x => stRow(x)).join("")}</article>`
-  + (fresh.length ? `<article class="stcard stnew"><div class="stcardtop dark"><small>New in Sahra</small><h2>Two new ways to play</h2><p>Team against team, answer against answer.</p></div>
+  + (fresh.length ? `<article class="stcard stnew"><div class="stcardtop dark"><small>New in Sahra</small><h2>${["", "A new way", "Two new ways", "Three new ways"][fresh.length] || "New ways"} to play</h2><p>Team against team, answer against answer.</p></div>
       <div class="stduo">${fresh.map(x => `<div class="stduoi" data-open="${x.id}" tabindex="0" role="button"><img src="store/${x.key}-0.jpg" alt="" loading="lazy">
       <div class="stduob">${stIcon(x, 40)}<span class="strtxt"><b>${esc(stName(x))}</b><small>${esc(x.cat)}</small></span>${stPlayBtn(x)}</div></div>`).join("")}</div></article>` : ""); }
 

@@ -48,6 +48,8 @@ button.go{background:var(--tc);color:#0b1030}
 .msg{border-radius:12px;padding:10px 14px;margin:10px 0;background:rgba(255,255,255,.06);font-size:16px}
 .msg.ok{background:rgba(46,204,113,.15);color:#bff5d4}.msg.bad{background:rgba(255,90,106,.15);color:#ffd0d5}
 .in{display:flex;gap:8px;margin:10px 0}.in input{flex:1}.in button{width:auto;margin:0;min-width:92px}
+.echo{margin:0 0 6px;font-size:16px;color:var(--dim);text-align:center}.echo.ok{color:var(--ink);font-weight:700}   /* 10.17: big numbers read back, and buttons that add the word */
+.mul{display:flex;gap:8px;margin:0 0 6px}.mul button{margin:0;min-height:44px;font-size:16px;padding:6px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1;min-width:40%}
 .buzz{display:block;width:min(260px,70vw);aspect-ratio:1;margin:16px auto;border-radius:50%;font:900 40px system-ui,sans-serif;letter-spacing:.06em;background:radial-gradient(circle at 40% 35%,#ff8a8a,#e01b2f 60%,#9c0f1e);color:#fff;box-shadow:0 10px 0 #6d0914,0 18px 40px rgba(224,27,47,.45)}
 .buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #6d0914}
@@ -115,6 +117,7 @@ body.playing #blocks .big{margin:8px 0;font-size:18px}
   </section>
 </main>
 <script src="party/relay.js"></script>
+<script src="party/num.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -192,7 +195,7 @@ function draw(b){ switch(b.b){
   case "big": return `<p class="big${b.hot ? " hot" : ""}">${esc(b.t)}</p>`;
   case "q": return `<p class="q">${esc(b.t)}</p>`;
   case "msg": return `<p class="msg ${esc(b.k || "")}">${esc(b.t)}</p>`;
-  case "in": return `<form class="in" data-a="${esc(b.a)}"><input ${b.num ? 'inputmode="decimal"' : ""} autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="${esc(b.ph || "")}" ${b.off ? "disabled" : ""}><button class="go" ${b.off ? "disabled" : ""}>${esc(b.go || "Send")}</button></form>`;
+  case "in": return `<form class="in" data-a="${esc(b.a)}"><input ${b.num ? 'inputmode="decimal"' : ""} autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="${esc(b.ph || "")}" ${b.off ? "disabled" : ""}><button class="go" ${b.off ? "disabled" : ""}>${esc(b.go || "Send")}</button></form>${b.big ? `<p class="echo" data-u="${esc(b.big.trim())}">You can type 10k or 2.5 million.</p><div class="mul">${["thousand", "million", "billion"].map(w => `<button type="button" class="ghost" data-w="${w}">${w}</button>`).join("")}</div>` : ""}`;
   case "btns": return `<div class="btns">${b.items.map(([a, t, k]) => `<button class="${esc(k || "")}" data-a="${esc(a)}">${esc(t)}</button>`).join("")}</div>`;
   case "buzz": return `<button class="buzz" data-a="${esc(b.a)}" ${b.off ? "disabled" : ""}>${esc(b.t)}</button>`;
   case "grid": { const n = b.heads.length; return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${b.heads.map(h => `<div class="h">${esc(h)}</div>`).join("")}${b.items.map(it => `<button data-a="${esc(it.a)}" data-v="${esc(it.v)}" ${it.off ? "disabled" : ""}>${esc(it.t)}</button>`).join("")}</div>`; }
@@ -202,6 +205,12 @@ function draw(b){ switch(b.b){
   default: return ""; } }
 $("#blocks").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; act(b.dataset.a, b.dataset.v); });
 $("#blocks").addEventListener("submit", e => { e.preventDefault(); const f = e.target, i = f.querySelector("input"), v = i.value.trim(); if(!v) return; act(f.dataset.a, v); i.value = ""; });
+/* 10.17: number guesses (Who Is Closest?). The line under the box reads the number back; the buttons put thousand, million or billion after it */
+function echo(f){ const p = f.parentNode.querySelector(".echo"); if(!p) return; const v = numRead(f.querySelector("input").value, p.dataset.u);
+  p.classList.toggle("ok", v != null); p.textContent = v != null ? "That's " + numShow(v) + (p.dataset.u ? " " + p.dataset.u : "") : "You can type 10k or 2.5 million."; }
+$("#blocks").addEventListener("input", e => { const f = e.target.closest("form.in"); if(f) echo(f); });
+$("#blocks").addEventListener("click", e => { const b = e.target.closest(".mul [data-w]"); if(!b) return; const f = b.closest(".mul").parentNode.querySelector("form.in"), i = f.querySelector("input"), n = i.value.replace(/[^\d.,٠-٩٫٬]+/g, "");
+  if(n) i.value = n + " " + b.dataset.w; echo(f); i.focus(); });
 /* ---------- the TV mirror (10.15): the TV's screen, drawn with the TV's own styles at the TV's size and scaled down; a tap presses the same thing on the TV ---------- */
 const MR = {ready:false, pend:null, seq:0, w:1280, h:800, user:0, tq:null, sq:null};
 (function(){ const f = $("#mirF"), base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
@@ -245,7 +254,7 @@ function wire(d){ const typed = el => /^(INPUT|TEXTAREA)$/.test(el.tagName) && !
   d.addEventListener("input", e => { if(!typed(e.target)) return; clearTimeout(MR.tq); MR.tq = setTimeout(() => put(e.target), 350); }, true);
   d.addEventListener("change", e => { if(e.target.tagName === "SELECT") put(e.target); }, true);
   d.addEventListener("keydown", e => { if(e.key === "Enter" && typed(e.target)){ e.preventDefault(); clearTimeout(MR.tq); put(e.target, true); } }, true);
-  const st = d.createElement("style"); st.textContent = ".pt-tap{outline:3px solid #ffd84d!important;outline-offset:2px} #ptChip,#partyBtn,#ptJoinBtn,#ptLobby,#tip,#tour,#tourHelp{display:none!important}"; d.head.appendChild(st); }
+  const st = d.createElement("style"); st.textContent = ".pt-tap{outline:3px solid #ffd84d!important;outline-offset:2px} #ptChip,#partyBtn,#ptJoinBtn,#ptLobby,#tip,#tour,#tourHelp{display:none!important} #wco [data-priv]{color:inherit!important;caret-color:auto!important}"; d.head.appendChild(st); }
 function note(t){ const n = $("#mirNote"); n.textContent = t || ""; n.hidden = !t; clearTimeout(note.t); note.t = setTimeout(() => n.hidden = true, 3500); if(navigator.vibrate) try{ navigator.vibrate([30, 60, 30]); }catch(e){} }
 document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want) hello(); });
 </script>

@@ -101,3 +101,11 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - The team's own moves (Lock in in Trivia Night, Buzz and answers in The Crowd Says, answers in Top Ten Clash) sit in a panel at the bottom only when there's something to do. A thin bar at the bottom shows the party code and has Team and Leave.
 - Still: every team can press everything, except Reveal answer, which only the team whose turn it is can press. Phones don't show the TV's party screen; playing from a phone closes it on the TV.
 - Same relay as 10.15: the TV sends a gzipped copy of the game page (now a few KB; the page's big style blocks are left out because the phone loads them from tv-styles.css).
+
+## v10.17 (2026-12-22): Who Is Closest?
+- New game (additions/closest.js, questions in additions/closest-data.js), after Fermi.gg: 2 to 6 teams guess a number nobody knows. Nothing about a guess shows until every team has locked in, then a 3-2-1 and all of them appear on a measuring tape with the answer in the middle.
+- Scoring: each guess is worth how many times off it is, in either direction (half and double are both 2×, spot on is 1×), 10× at most, and no guess counts as 10×. Final score = the average, minus 1/rounds for each round won (0.1 in a 10-round game). Lowest wins. WC_CAP and wcScore() in closest.js change it.
+- Guesses are typed on each team's phone at the same time, or in turn on the TV in a box that hides the number. The copy of the TV sent to phones leaves that box empty (data-priv in ptSnap), and a phone is only sent its own team's guess.
+- party/num.js reads and writes big numbers ("2.5 million", "10k", Arabic digits) for the TV and join.html.
+- 113 questions in 7 topics. Add more to WCQ; the rules for a good one are at the top of the file.
+- Home screen: six games, three and three.

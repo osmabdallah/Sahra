@@ -9,6 +9,7 @@
      on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.11).
    - The Crowd Says: buzz in for the face-off, type answers, choose Play or Pass, and answer the steal.
    - Top Ten Clash: on your turn, type an answer, Skip, or Swap list.
+   - Who Is Closest? (10.17): every team types its guess in secret, at the same time.
    Hot Seat and Bidding Wars don't use the captains' phones yet: the phones say so and wait.
    Messages go through a free public MQTT broker (party/relay.js), so phones join from any network, mobile data included, with no server of
    Sahra's own. Topics: sahra/v1/<code>/tv (the TV's presence, kept by the broker and cleared when the TV goes), /up (phones to TV) and
@@ -85,6 +86,7 @@ function ptSync(){ if(!PT.on) return; const g = ptGame(), now = Date.now();
 const PT_GAMES = {};
 function ptGame(){ const vis = s => { const e = $(s); return e && !e.hidden; };
   if(S.mode === "clash" && vis("#tco")) return PT_GAMES.tc;
+  if(S.mode === "closest" && vis("#wco")) return PT_GAMES.wc;
   if(S.mode === "crowd" && vis("#cro")) return PT_GAMES.cr;
   if(!S.mode && (vis("#game") || vis("#setup"))) return PT_GAMES.jn;
   if(S.mode === "bidding" || S.mode === "hotseat") return PT_GAMES.wait;
@@ -112,6 +114,24 @@ PT_GAMES.tc = {name:"Top Ten Clash", teams:() => TC.cfg.teams.map((n, i) => Stri
     return {h:L.t, sub:`List ${s.li + 1} of ${s.lists.length}`, tone:k, blocks:bl}; },
   act(k, a, v){ const s = TC.st; if(TC.phase !== "play" || !s || s.done || s.turn !== k) return;
     if(a === "ans" && v.trim()) tcGuess(v); else if(a === "skip") tcSkip(); else if(a === "swap" && typeof tcSwap === "function") tcSwap(); }};
+
+/* 10.17: Who Is Closest?: every team guesses on its own phone at the same time. A phone only ever hears its own team's guess until the reveal */
+PT_GAMES.wc = {name:"Who Is Closest?", teams:() => wcNames(),
+  adopt(names){ if(WC.phase !== "setup") return; WC.cfg.teams = names.slice(0, 6); wcSave(); wcRender(); },
+  view(k){ const s = WC.st, names = this.teams(), bl = [];
+    if(WC.phase === "setup" || !s) return {h:this.name, sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. Anyone can press Start."}]};
+    if(WC.phase === "over") return {h:"Final scores", tone:k, blocks:[]};
+    const q = wcQ(), u = q[3];
+    if(s.stage === "ask" && !s.in[k]) bl.push({b:"big", t:"Your guess" + (u ? ` in ${u}` : "") + "?", hot:true}, {b:"in", a:"ans", ph:"A number", num:true, big:u || " ", go:"Lock in"});
+    else if(s.stage === "ask") bl.push({b:"msg", t:`Locked in${s.g[k] != null ? `: ${wcUnit(s.g[k], u)}` : ""}. Waiting for ${names.filter((_, i) => !s.in[i]).join(", ")}.`, k:"ok"}, {b:"btns", items:[["change", "Change my guess", "ghost"]]});
+    else if(s.stage === "show"){ const h = s.hist[s.hist.length - 1], m = h.mult[k], win = h.win.includes(k);
+      bl.push({b:"msg", t:m == null ? `No guess, so this round counts as ${WC_CAP}×.` : `${wcX(m)} ${m === 1 ? "Spot on!" : h.g[k] < q[2] ? "too low." : "too high."}${win ? h.win.length > 1 ? " You tie for closest!" : " You're closest!" : ""}`, k:win ? "ok" : ""},
+        {b:"btns", items:[["next", s.r + 1 >= s.n ? "Final scores" : "Next question", "go"]]}); }
+    return {h:q[1], sub:`Question ${s.r + 1} of ${s.n}`, tone:k, blocks:bl}; },
+  act(k, a, v){ const s = WC.st; if(WC.phase !== "play" || !s) return;
+    if(a === "ans"){ if(s.in[k]) return; const err = wcLock(k, v); if(err && PT.cap[k]) ptSend(PT.cap[k], {t:"note", msg:err}); }
+    else if(a === "change") wcChange(k); else if(a === "next") wcNext(); },
+  paint(){ if(WC.phase !== "play") return; const sig = wcNames().map((_, k) => ptOnCap(k)).join("|"); if(sig !== WC.sig){ WC.sig = sig; if(WC.st.stage === "ask") wcRender(); } }};
 
 /* The Crowd Says: buzz in the face-off, answer, play or pass, steal */
 PT_GAMES.cr = {name:"The Crowd Says", teams:() => CR.cfg.teams.map((n, i) => String(n).trim() || "Team " + (i + 1)),
@@ -216,7 +236,7 @@ function ptSnap(){ const nodes = [], scr = [];
       if(!svg && ch.offsetParent === null && ch.getElementsByTagName("*").length > 25 && getComputedStyle(ch).display === "none" && getComputedStyle(ch).position !== "fixed") continue;
       const c = ch.cloneNode(false); nodes.push(ch); const n = nodes.length - 1;
       for(const a of [...c.attributes]) if(/^on/i.test(a.name)) c.removeAttribute(a.name);
-      if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.value); }
+      if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.dataset.priv != null ? "" : ch.value); }   // 10.17: a secret guess being typed on the TV never leaves it
       else if(ch.tagName === "TEXTAREA") c.textContent = ch.value;
       else if(ch.tagName === "SELECT") c.setAttribute("data-v", ch.value);
       if(ch.disabled) c.setAttribute("disabled", "");
