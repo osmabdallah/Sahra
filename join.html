@@ -72,6 +72,14 @@ button.go{background:var(--tc);color:#0b1030}
 .rgrid button.on{border-color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
 .btns button.off{opacity:.35}
 #pRemote{margin-top:16px}
+#mir{width:100vw;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;align-items:center}
+#mir[hidden]{display:none}
+#mirBox{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#000;max-width:100%}
+#mirF{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
+#mirHint,#mirWait{text-align:center;padding:0 14px}
+.mnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1030;color:#fff;border:1.5px solid var(--bad);border-radius:14px;padding:12px 18px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+body.mirroring main{padding-top:8px}
+@media (orientation:landscape) and (max-height:600px){body.mirroring .top,body.mirroring #mirHint{display:none}body.mirroring main{padding-top:6px}}
 .rh{margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .foot button{font-size:14px;min-height:44px;flex:1;width:auto;padding:6px 8px;margin:0}
 .note{color:var(--dim);font-size:14px;text-align:center}
@@ -94,9 +102,10 @@ button.go{background:var(--tc);color:#0b1030}
 
   <section id="vGame" hidden>
     <h1 id="gH"></h1><p class="sub" id="gSub"></p>
-    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div><button class="ghost" id="pRemote">No team, just use TV remote</button></div>
+    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div><button class="ghost" id="pRemote">No team, just control the TV</button></div>
     <div id="blocks"></div>
-    <div class="foot"><button class="ghost" id="fRemote">📺 TV remote</button><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
+    <div id="mir" hidden><div id="mirBox"><iframe id="mirF" title="The TV" sandbox="allow-same-origin" tabindex="-1"></iframe></div><p class="note" id="mirWait">Connecting to the TV screen...</p><p class="note" id="mirHint">Tap anything to press it on the TV. Turn your phone sideways for a bigger picture.</p><p class="mnote" id="mirNote" hidden></p></div>
+    <div class="foot"><button class="ghost" id="fRemote">📺 Control the TV</button><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
   </section>
 </main>
 <script src="party/relay.js"></script>
@@ -134,13 +143,14 @@ function join(){ stop(); P.want = true; P.found = false; P.st = null; $("#tCode"
       if(!m) return;
       if(m.t === "moved" && /^[A-Z]{3,8}$/.test(m.code || "")){ P.code = m.code; const u = new URL(location.href); u.searchParams.set("r", P.code); history.replaceState(null, "", u); join(); return; }   // the host changed the code
       if(m.t === "end"){ stop(); P.st = null; wait("The party is over. Thanks for playing!"); return; }
+      if(m.t === "mirror"){ mirror(m); return; }
+      if(m.t === "note"){ note(m.msg); return; }
       if(m.t === "state"){ P.found = true; P.st = m; $("#tDot").classList.add("on"); paint(); } } }); }
 function hello(){ send({t:"hello", name:P.name}); }
 function stop(){ P.want = false; clearInterval(P.hi); clearTimeout(P.miss); if(P.rl) P.rl.close(); P.rl = null; }
 function send(m){ return !!(P.rl && P.rl.pub(topic("up"), Object.assign({id:ME}, m))); }
 function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
-  const r = /^(rclick|rset|rscroll):(.*)$/.exec(a);   // TV remote: press a button, fill a text box or scroll on the TV
-  if(r) send(r[1] === "rset" ? {t:"rset", el:r[2], v} : r[1] === "rclick" ? {t:"rclick", el:r[2]} : {t:"rscroll", v:r[2]}); else send({t:"act", a, v}); }
+  send({t:"act", a, v}); }
 function remote(on){ send({t:"remote", on}); P.picking = false; }
 $("#fRemote").onclick = () => remote(!(P.st && P.st.remote));
 $("#pRemote").onclick = () => remote(true);
@@ -149,9 +159,10 @@ $("#pRemote").onclick = () => remote(true);
 function paint(){ const s = P.st; if(!s) return; show("#vGame");
   const me = s.k != null ? s.teams[s.k] : null; document.documentElement.style.setProperty("--tc", me ? me.c : "#ffd84d");
   $("#tMe").hidden = false; $("#tName").textContent = P.name + (me ? " · " + me.n : "");
-  const pick = (s.k == null && !s.remote) || P.picking;
+  const pick = (s.k == null && !s.remote) || P.picking, mir = !!s.mirror && !pick;
   $("#pick").hidden = !pick; $("#fTeam").hidden = pick || s.remote;
-  $("#fRemote").textContent = s.remote ? (s.k != null ? "Back to my team" : "Pick a team") : "📺 TV remote"; $("#fRemote").hidden = pick;
+  $("#fRemote").textContent = s.remote ? (s.k != null ? "Back to my team" : "Pick a team") : "📺 Control the TV"; $("#fRemote").hidden = pick || (s.mirror && !s.remote);
+  $("#mir").hidden = !mir; $("#gH").hidden = $("#gSub").hidden = mir; document.body.classList.toggle("mirroring", mir); if(mir) fit();
   if(pick){ $("#teams").innerHTML = s.teams.map((t, i) => `<button data-k="${i}" style="--c:${esc(t.c)}" aria-pressed="${t.me}" ${t.by && !t.me ? "disabled" : ""}>${esc(t.n)}<small>${t.me ? "You" : t.by ? esc(t.by) + " has it" : "Free"}</small></button>`).join(""); }
   const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "You're in!") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
   blocks(pick ? [] : (v.blocks || [])); }
@@ -176,12 +187,61 @@ function draw(b){ switch(b.b){
   case "grid": { const n = b.heads.length; return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${b.heads.map(h => `<div class="h">${esc(h)}</div>`).join("")}${b.items.map(it => `<button data-a="${esc(it.a)}" data-v="${esc(it.v)}" ${it.off ? "disabled" : ""}>${esc(it.t)}</button>`).join("")}</div>`; }
   case "list": return b.items.length ? `<ul class="list">${b.items.map(([n, t, c]) => `<li style="--c:${esc(c || "#555")}"><i>${esc(n)}</i>${esc(t)}</li>`).join("")}</ul>` : "";
   case "strikes": return `<p class="strikes">${Array.from({length:b.of}, (_, i) => `<span class="${i < b.n ? "on" : ""}">✕</span>`).join("")}</p>`;
-  case "rh": return `<p class="rh">${esc(b.t)}</p>`;
-  case "remote": return `<div class="rgrid">${b.items.map(([id, t, on, off, main]) => `<button class="${on ? "on " : ""}${main ? "main" : ""}" data-a="rclick:${esc(id)}" ${off ? "disabled" : ""}>${esc(t)}</button>`).join("")}</div>`;
   case "score": return `<div class="score">${b.items.map(([n, v, me, c]) => `<div class="${me ? "me" : ""}" style="--c:${esc(c)}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
   default: return ""; } }
 $("#blocks").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; act(b.dataset.a, b.dataset.v); });
 $("#blocks").addEventListener("submit", e => { e.preventDefault(); const f = e.target, i = f.querySelector("input"), v = i.value.trim(); if(!v) return; act(f.dataset.a, v); i.value = ""; });
+/* ---------- the TV mirror (10.15): the TV's screen, drawn with the TV's own styles at the TV's size and scaled down; a tap presses the same thing on the TV ---------- */
+const MR = {ready:false, pend:null, seq:0, w:1280, h:800, user:0, tq:null, sq:null};
+(function(){ const f = $("#mirF"), base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+  f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><base href="${base}"><link rel="stylesheet" href="tv-styles.css"></head><body></body></html>`;
+  f.addEventListener("load", () => { MR.ready = true; wire(f.contentDocument); if(MR.pend){ const m = MR.pend; MR.pend = null; draw2(m); } }); })();
+async function unzip(m){ if(m.raw != null) return m.raw; const b = Uint8Array.from(atob(m.gz), c => c.charCodeAt(0));
+  return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); }
+function mirror(m){ if(!m || m.seq < MR.seq) return; unzip(m).then(html => { m.html = html; if(MR.ready) draw2(m); else MR.pend = m; }).catch(() => {}); }
+function draw2(m){ if(m.seq < MR.seq) return; MR.seq = m.seq; const d = $("#mirF").contentDocument; if(!d || !d.body) return;
+  $("#mirWait").hidden = true; MR.w = m.w || 1280; MR.h = m.h || 800;
+  const t = d.createElement("template"); t.innerHTML = m.html; morph(d, d.body, t.content);
+  attrsFrom(d.documentElement, m.hattr || []); attrsFrom(d.body, m.body || []);
+  if(Date.now() - MR.user > 1500){ const all = d.body.getElementsByTagName("*");
+    (m.scr || []).forEach(([n, top, left]) => { const el = all[n]; if(el){ el.scrollTop = top; el.scrollLeft = left; } });
+    d.scrollingElement.scrollTop = m.top || 0; d.scrollingElement.scrollLeft = m.left || 0; }
+  fit(); }
+function attrsFrom(el, list){ const want = new Map(list); [...el.attributes].forEach(a => { if(!want.has(a.name)) el.removeAttribute(a.name); });
+  want.forEach((v, k) => { if(el.getAttribute(k) !== v) try{ el.setAttribute(k, v); }catch(e){} }); }
+/* patch the live copy to match the new one, node by node, so nothing that didn't change is redrawn (no flicker, no restarted animations) */
+function morph(d, a, b){ const ac = [...a.childNodes], bc = [...b.childNodes];
+  bc.forEach((y, i) => { const x = ac[i];
+    if(!x){ a.appendChild(y); return; }
+    if(x.nodeType !== y.nodeType || x.nodeName !== y.nodeName){ a.replaceChild(y, x); return; }
+    if(x.nodeType !== 1){ if(x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+    const typing = x === d.activeElement && /^(INPUT|TEXTAREA)$/.test(x.tagName);
+    [...x.attributes].forEach(at => { if(!y.hasAttribute(at.name)) x.removeAttribute(at.name); });
+    [...y.attributes].forEach(at => { if(x.getAttribute(at.name) !== at.value && !(typing && at.name === "value")) x.setAttribute(at.name, at.value); });
+    if(x.tagName === "INPUT" && !typing){ if(x.type === "checkbox" || x.type === "radio") x.checked = y.hasAttribute("checked"); else if(x.value !== (y.getAttribute("value") || "")) x.value = y.getAttribute("value") || ""; }
+    if(x.tagName === "TEXTAREA"){ if(!typing && x.value !== y.textContent) x.value = y.textContent; return; }
+    morph(d, x, y);
+    if(x.tagName === "SELECT" && x.dataset.v != null && x !== d.activeElement) x.value = x.dataset.v; });
+  for(let i = ac.length - 1; i >= bc.length; i--) if(ac[i].parentNode === a) a.removeChild(ac[i]); }
+function fit(){ const f = $("#mirF"), box = $("#mirBox"), W = $("#mir").offsetWidth; if(!W) return; const land = innerWidth > innerHeight;
+  const s = Math.min((W - 12) / MR.w, land ? (innerHeight - 16) / MR.h : 9);
+  f.style.width = MR.w + "px"; f.style.height = MR.h + "px"; f.style.transform = `scale(${s})`; box.style.height = MR.h * s + "px"; box.style.width = MR.w * s + "px"; }
+addEventListener("resize", fit);
+const nodeNo = (d, el) => el === d.body || el === d.documentElement || el === d ? -1 : Array.prototype.indexOf.call(d.body.getElementsByTagName("*"), el);
+function wire(d){ const typed = el => /^(INPUT|TEXTAREA)$/.test(el.tagName) && !/^(checkbox|radio|button|submit|range)$/i.test(el.type || "");
+  d.addEventListener("click", e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el) return;
+    if(typed(el) || el.tagName === "SELECT") return; e.preventDefault(); const n = nodeNo(d, el); if(n < 0) return;
+    if(navigator.vibrate) try{ navigator.vibrate(20); }catch(_){}
+    el.classList.add("pt-tap"); setTimeout(() => el.classList.remove("pt-tap"), 250); send({t:"rclick", s:MR.seq, n}); }, true);
+  d.addEventListener("submit", e => e.preventDefault(), true);
+  const put = (el, enter) => { const n = nodeNo(d, el); if(n >= 0) send({t:"rset", s:MR.seq, n, v:el.value, enter:enter ? 1 : 0}); };
+  d.addEventListener("input", e => { if(!typed(e.target)) return; clearTimeout(MR.tq); MR.tq = setTimeout(() => put(e.target), 350); }, true);
+  d.addEventListener("change", e => { if(e.target.tagName === "SELECT") put(e.target); }, true);
+  d.addEventListener("keydown", e => { if(e.key === "Enter" && typed(e.target)){ e.preventDefault(); clearTimeout(MR.tq); put(e.target, true); } }, true);
+  d.addEventListener("scroll", e => { MR.user = Date.now(); const el = e.target === d ? d.scrollingElement : e.target; clearTimeout(MR.sq);
+    MR.sq = setTimeout(() => send({t:"rscroll", s:MR.seq, n:el === d.scrollingElement ? -1 : nodeNo(d, el), top:el.scrollTop, left:el.scrollLeft}), 120); }, true);
+  const st = d.createElement("style"); st.textContent = ".pt-tap{outline:3px solid #ffd84d!important;outline-offset:2px}"; d.head.appendChild(st); }
+function note(t){ const n = $("#mirNote"); n.textContent = t || ""; n.hidden = !t; clearTimeout(note.t); note.t = setTimeout(() => n.hidden = true, 3500); if(navigator.vibrate) try{ navigator.vibrate([30, 60, 30]); }catch(e){} }
 document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want) hello(); });
 </script>
 </body>
