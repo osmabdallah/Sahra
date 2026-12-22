@@ -1,87 +1,230 @@
-/* 10.7 (Osman: "an option to join party ... one person per team who can scan and they can choose things and do the answers"): Party.
-   10.9 (Osman: "much simpler ... either join party or create party ... it waits for the players and shows you who joined and who hasn't.
-   Doesn't need to be wifi"): the home screen has Create party and Join party.
-   - Create party (on the TV) opens the party screen: a QR code, a 4-letter code, and the teams with each one's captain, or "Waiting" until a
-     phone takes it. Add or remove teams and rename them there. Pick a game: the game takes the party's teams.
-   - Join party (on a phone, or scanning the QR code) opens join.html: type the code and a name, pick a team. That phone is the team's captain.
-   The captain's phone shows what the team can do right now, and its taps go to the TV as if the host had pressed the button:
-   - Trivia Night: on your team's turn, pick the clue on your phone and type the answer. Lock in shows it's in; Reveal answer opens the answer
-     on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.11).
-   - The Crowd Says: buzz in for the face-off, type answers, choose Play or Pass, and answer the steal.
-   - Top Ten Clash: on your turn, type an answer, Skip, or Swap list.
-   - Who Is Closest? (10.17): every team types its guess in secret, at the same time.
-   Hot Seat and Bidding Wars don't use the captains' phones yet: the phones say so and wait.
-   Messages go through a free public MQTT broker (party/relay.js), so phones join from any network, mobile data included, with no server of
-   Sahra's own. Topics: sahra/v1/<code>/tv (the TV's presence, kept by the broker and cleared when the TV goes), /up (phones to TV) and
-   /to/<phone id> (TV to one phone). The TV sends each phone its whole screen (a list of blocks) when it changes and again on each hello.
-   10.7 used WebRTC (PeerJS); Osman found it slow and it needed the same Wi-Fi.
-   To remove: delete this file, party/, join.html, the Party CSS and the partyBtn lines in apply.py. */
-const PT = {on:false, code:null, prev:null, msg:"", sid:null, rl:null, up:false, cl:{}, cap:{}, tick:null, lobby:false, gPrev:null, chk:null,
-  teams:store.get("sh_ptTeams", null) || ["Team 1", "Team 2"]};
+/* Party (10.7 to 10.18). History: 10.7 one captain phone per team over WebRTC; 10.9 Create party / Join party over a public MQTT relay
+   (party/relay.js), any network; 10.11 to 10.14 Trivia answering on the phone (Lock in checks and reveals); 10.14 to 10.16 the phones showed
+   the TV's screen (a list of buttons, then a copy of the screen).
+   10.18 (Osman: "laggy and not syncing well. Ensure that each device is independently connected to the game ... when clicking join without a
+   team it should open the same party window and then when you click pick a game it should open to the other windows naturally on both
+   screens"): every device now runs the game itself (see party/boot.js). Taps, typing and team moves become actions; the TV gives each one a
+   number, a time and a seed and sends it to every phone through the relay; every device, the TV included, plays them in that order. So each
+   phone shows the real game in its own phone layout, and a tap shows on the phone at once when it's the TV's, or after one trip through
+   the relay when it's a phone's.
+   - Create party (TV): the TV takes a copy of its saved data, starts the party clock and reloads as the party (index.html?pt=CODE). The
+     party screen opens on every device.
+   - Join party (phone): join.html asks the TV for that copy and the actions so far, then opens index.html?pt=CODE, which plays them quickly
+     and carries on live. A phone that reloads does the same. Phones land on the party screen, where they pick a team (or not).
+   - Who Is Closest? (10.17): a guess goes only to the TV, which keeps it until every team is in, then sends all of them in one action.
+   - Rules (Osman): every device can press everything, except Reveal answer, which only the team whose turn it is can press; in Trivia Night
+     only the team on turn answers (the panel at the bottom of its phone).
+   Topics: sahra/v1/<code>/tv (the TV is there), /up (phones to TV), /ops (numbered actions, TV to all), /meta (who is in which team),
+   /to/<phone id> (TV to one phone).
+   To remove: delete this file, party/, join.html, the Party CSS and the party lines in apply.py. */
 const PT_COLORS = ["#ff4d5e", "#3d8bff", "#2ecc71", "#ffb020", "#b36bff", "#16c7c7"];
 const PT_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ";
+const PTX = window.PTB || null;   // set by party/boot.js when this page is a party
+const PT = {on:!!PTX, host:!!(PTX && PTX.host), code:PTX ? PTX.code : null, prev:null, msg:"", sid:null, rl:null, up:false,
+  cl:{}, cap:{}, teams:["Team 1", "Team 2"], lobby:true, seq:0, log:[], buf:new Map(), applying:false, gPrev:null, me:null, meta:null, lost:0, chk:null};
 const ptQS = k => new URLSearchParams(location.search).get(k);
-const ptJoinUrl = code => { const u = new URL("join.html", location.href); u.search = ""; u.hash = ""; if(code) u.searchParams.set("r", code);
-  const r = ptQS("relay"); if(r) u.searchParams.set("relay", r); return u.href; };
+const ptRelayQ = u => { const r = ptQS("relay"); if(r) u.searchParams.set("relay", r); return u; };
+const ptJoinUrl = code => { const u = new URL("join.html", location.href); u.search = ""; u.hash = ""; if(code) u.searchParams.set("r", code); return ptRelayQ(u).href; };
 const ptTopic = s => `sahra/v1/${PT.code}/${s}`;
-const ptNewCode = () => Array.from({length:4}, () => PT_ABC[Math.floor(Math.random() * PT_ABC.length)]).join("");
+const ptNewCode = () => { const a = new Uint32Array(4); try{ crypto.getRandomValues(a); }catch(e){ a.forEach((_, i) => a[i] = Date.now() * (i + 7)); } return [...a].map(x => PT_ABC[x % PT_ABC.length]).join(""); };
+const ptT = (f, ms) => (PTX ? PTX.nativeTimeout : setTimeout)(f, ms);   // party housekeeping runs on the real clock, outside the game's
+const ptClr = id => (PTX ? PTX.nativeClear : clearTimeout)(id);
+const ptNow = () => PTX ? PTX.realNow() : Date.now();
+const ptEvery = (f, ms) => { const go = () => { try{ f(); }catch(e){ console.warn("party", e); } ptT(go, ms); }; ptT(go, ms); };
 
-/* ---------- the connection ---------- */
-function ptCreate(){ if(PT.on) return; const saved = store.get("sh_ptCode", null); PT.on = true; PT.cl = {}; PT.cap = {};
-  if(saved && /^[A-Z]{3,8}$/.test(saved.code)){ PT.code = saved.code; PT.sid = saved.sid; } else { PT.code = ptNewCode(); PT.sid = Math.random().toString(36).slice(2, 10); }
-  ptConnect(); clearInterval(PT.tick); PT.tick = setInterval(ptSync, 250); ptPaint(); }
-function ptConnect(){ if(PT.rl) PT.rl.close(); PT.up = false; clearTimeout(PT.chk); let mine = false;
-  PT.rl = Relay.open({subs:[ptTopic("up"), ptTopic("tv")], will:{topic:ptTopic("tv"), msg:null, retain:true},
-    onUp(){ PT.up = true; ptPaint(); clearTimeout(PT.chk);
-      PT.chk = setTimeout(() => { mine = true; ptAnnounce(); if(PT.prev){ ptMoved(PT.prev); PT.prev = null; } store.set("sh_ptCode", {code:PT.code, sid:PT.sid}); Object.values(PT.cl).forEach(c => c.last = ""); ptPaint(); }, 900); },
-    onDown(){ PT.up = false; ptPaint(); },
-    onMsg(topic, m){ if(topic === ptTopic("tv")){   // another TV already has this code: pick a new one
-        if(m && m.on && m.sid !== PT.sid && !mine){ clearTimeout(PT.chk);
-          if(PT.prev){ PT.msg = `"${PT.code}" is already used by another party. Try another word.`; PT.code = PT.prev; } else PT.code = ptNewCode();
-          PT.prev = null; ptConnect(); ptPaint(); } return; }
-      if(topic === ptTopic("up")) ptUp(m); } }); }
+/* ---------- starting and ending ---------- */
+function ptStart(){   // Create party, on the TV
+  const ls = {}; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!/^sh_pt/.test(k)) ls[k] = localStorage.getItem(k); } }catch(e){}
+  const code = ptNewCode(), teams = (() => { try{ const t = JSON.parse(localStorage.getItem("sh_ptTeams")); if(Array.isArray(t) && t.length >= 2) return t.slice(0, 6).map(String); }catch(e){} return ["Team 1", "Team 2"]; })();
+  const seed = (() => { try{ return crypto.getRandomValues(new Uint32Array(1))[0]; }catch(e){ return Date.now() >>> 0; } })();
+  const boot = {code, host:true, ls, seed, t0:Date.now(), sid:Math.random().toString(36).slice(2, 10), init:{teams}};
+  try{ sessionStorage.setItem("sh_ptBoot", JSON.stringify(boot)); sessionStorage.removeItem("sh_ptLog"); }catch(e){ alert("This browser can't start a party (no storage)."); return; }
+  const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("pt", code); u.searchParams.set("nosplash", "1"); ptRelayQ(u); location.replace(u.href); }
+function ptLeavePage(to){ try{ sessionStorage.removeItem("sh_ptBoot"); sessionStorage.removeItem("sh_ptLog"); sessionStorage.removeItem("sh_ptUsed"); }catch(e){}
+  location.replace(to || (() => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("nosplash", "1"); return u.href; })()); }
+function ptStop(){ if(!PT.host) return; const rl = PT.rl;   // End party, on the TV
+  if(rl){ rl.pub(ptTopic("tv"), null, true); rl.pub(ptTopic("meta"), null, true); rl.pub(ptTopic("ops"), {end:1}); }
+  ptT(() => ptLeavePage(), 500); }
+
+/* ---------- the relay ---------- */
+function ptConnect(){ if(PT.rl) PT.rl.close(); PT.up = false; ptClr(PT.chk); let mine = false;
+  if(PT.host){
+    PT.rl = Relay.open({subs:[ptTopic("up"), ptTopic("tv")], will:{topic:ptTopic("tv"), msg:null, retain:true},
+      onUp(){ PT.up = true; ptPaint(); PT.chk = ptT(() => { mine = true; ptAnnounce(); if(PT.prev){ ptMoved(PT.prev); PT.prev = null; } ptMeta(true); ptPaint(); }, 900); },
+      onDown(){ PT.up = false; ptPaint(); },
+      onMsg(topic, m){ if(topic === ptTopic("tv")){ if(m && m.on && m.sid !== PT.sid && !mine){ ptClr(PT.chk);   // another TV has this code
+            if(PT.prev){ PT.msg = `"${PT.code}" is already used by another party. Try another word.`; PT.code = PT.prev; } else PT.code = ptNewCode();
+            PT.prev = null; ptSaveBoot(); ptConnect(); ptPaint(); } return; }
+        if(topic === ptTopic("up")) ptUp(m); } }); }
+  else {
+    PT.rl = Relay.open({subs:[ptTopic("tv"), ptTopic("ops"), ptTopic("meta"), ptTopic("to/" + PT.me.id)], will:{topic:ptTopic("up"), msg:{t:"bye", id:PT.me.id}},
+      onUp(){ PT.up = true; ptHello(); ptResend(); ptPaint(); },
+      onDown(){ PT.up = false; ptPaint(); },
+      onMsg(topic, m){ if(topic === ptTopic("ops")){ if(m && m.end) return ptEnded(); ptGot([m]); return; }
+        if(topic === ptTopic("meta")){ if(m) { PT.meta = m; ptPaint(); } return; }
+        if(topic === ptTopic("tv")){ PT.tvOn = !!(m && m.on); ptPaint(); return; }
+        if(!m) return;
+        if(m.t === "ops") ptGot(m.list || []);
+        else if(m.t === "note") ptNote(m.msg);
+        else if(m.t === "moved" && /^[A-Z]{3,8}$/.test(m.code || "")){ PT.code = m.code; ptSaveBoot(); ptConnect(); }
+        else if(m.t === "end") ptEnded(); } }); } }
 const ptAnnounce = () => PT.rl && PT.rl.pub(ptTopic("tv"), {on:1, sid:PT.sid}, true);
 const ptSend = (id, m) => PT.rl && PT.rl.pub(ptTopic("to/" + id), m);
-/* 10.12 (Osman: "make the code word changeable"): the host types a new code (3 to 8 letters) on the party screen. Once the TV holds the new
-   code, the phones that joined under the old one are told to move, so nobody has to join again. A code another party uses is refused. */
+const ptHello = () => PT.rl && PT.rl.pub(ptTopic("up"), {t:"hello", id:PT.me.id, name:PT.me.name, seq:PT.seq});
+const ptUpSend = m => PT.rl && PT.rl.pub(ptTopic("up"), Object.assign({id:PT.me.id}, m));
+function ptSaveBoot(){ try{ const b = JSON.parse(sessionStorage.getItem("sh_ptBoot")); b.code = PT.code; sessionStorage.setItem("sh_ptBoot", JSON.stringify(b)); }catch(e){}
+  const u = new URL(location.href); u.searchParams.set("pt", PT.code); history.replaceState(null, "", u); }
+/* 10.12 (Osman: "make the code word changeable"): the host types a new code on the party screen; phones in the party follow it. */
 function ptRecode(v){ const code = String(v || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8); PT.msg = "";
   if(code === PT.code) return; if(code.length < 3){ PT.msg = "The code needs 3 to 8 letters."; ptLobby(true); return; }
-  PT.prev = PT.code; if(PT.rl) PT.rl.pub(ptTopic("tv"), null, true); PT.code = code; ptConnect(); ptPaint(); }
+  PT.prev = PT.code; if(PT.rl){ PT.rl.pub(ptTopic("tv"), null, true); PT.rl.pub(ptTopic("meta"), null, true); } PT.code = code; ptSaveBoot(); ptConnect(); ptPaint(); }
 function ptMoved(old){ const rl = PT.rl; if(!rl) return; Object.keys(PT.cl).forEach(id => rl.pub(`sahra/v1/${old}/to/${id}`, {t:"moved", code:PT.code})); }
-function ptStop(){ if(!PT.on) return; PT.on = false; clearInterval(PT.tick); clearTimeout(PT.chk); const rl = PT.rl;
-  if(rl){ rl.pub(ptTopic("tv"), null, true); Object.keys(PT.cl).forEach(id => rl.pub(ptTopic("to/" + id), {t:"end"})); setTimeout(() => rl.close(), 400); }
-  PT.rl = null; PT.up = false; PT.cl = {}; PT.cap = {}; try{ localStorage.removeItem("sh_ptCode"); }catch(e){} ptCloseLobby(); ptPaint(); }
+
+/* ---------- the TV: phones, numbering the actions ---------- */
 function ptUp(m){ if(!m || typeof m !== "object") return; const id = String(m.id || "").replace(/[^\w-]/g, "").slice(0, 40); if(!id) return;
-  if(m.t === "bye"){ if(PT.cl[id]) PT.cl[id].gone = true; ptPaint(); return; }
-  if(m.t === "leave"){ ptFree(id); delete PT.cl[id]; ptPaint(); return; }
+  if(m.t === "bye"){ if(PT.cl[id]) PT.cl[id].gone = true; ptMeta(); return; }
+  if(m.t === "leave"){ ptFree(id); delete PT.cl[id]; ptMeta(); return; }
   let c = PT.cl[id];
   if(m.t === "hello"){ const name = String(m.name || "").trim().slice(0, 20) || "Player";
-    if(!c) c = PT.cl[id] = {id}; c.name = name; c.seen = Date.now(); c.gone = false; c.last = ""; ptPaint(); return; }
-  if(!c) return; c.seen = Date.now(); c.gone = false;
+    const fresh = !c || c.gone; if(!c) c = PT.cl[id] = {id}; c.name = name; c.seen = ptNow(); c.gone = false; if(fresh) ptMeta();
+    if(+m.seq < PT.log.length) ptSend(id, {t:"ops", list:PT.log.slice(Math.max(0, +m.seq || 0), (+m.seq || 0) + 200)}); return; }
+  if(m.t === "boot"){ ptBootFor(id); return; }
+  if(!c) return; c.seen = ptNow(); c.gone = false;
   if(m.t === "team") ptTeam(c, m.k);
-  else if(m.t === "remote"){ c.remote = !!m.on; c.last = ""; }
-  else if(m.t === "rclick" || m.t === "rset" || m.t === "rscroll") ptRemoteDo(c, m);
-  else if(m.t === "act"){ const k = ptMine(c.id), g = ptGame(); if(k != null && g && g.act && k < g.teams().length) try{ g.act(k, String(m.a || ""), m.v == null ? "" : String(m.v).slice(0, 80)); }catch(e){ console.warn("party", e); } } }
+  else if(m.t === "resend") ptSend(id, {t:"ops", list:PT.log.slice(Math.max(0, (+m.from || 1) - 1), Math.max(0, (+m.from || 1) - 1) + 200)});
+  else if(m.t === "op") ptFromPhone(c, m.op); }
+/* the copy a joining phone starts from: the saved data the party began with, and every action since */
+async function ptBootFor(id){ const b = PTX.boot, data = JSON.stringify({ls:b.ls, seed:b.seed, t0:b.t0, init:b.init, log:PT.log, tnow:PTX.now()});
+  let z = {raw:data}; try{ if(typeof CompressionStream !== "undefined"){ const ab = await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+    const u = new Uint8Array(ab); let t = ""; for(let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); z = {gz:btoa(t)}; } }catch(e){}
+  ptSend(id, Object.assign({t:"boot", code:PT.code}, z)); }
+function ptFromPhone(c, op){ if(!op || typeof op !== "object") return; const k = ptMine(c.id), r = op.r && typeof op.r === "object" ? {id:op.r.id == null ? null : String(op.r.id).slice(0, 60), p:Array.isArray(op.r.p) ? op.r.p.slice(0, 60).map(n => +n | 0) : []} : null;
+  if(op.k === "click"){ const el = r && ptFind(r); if(!el) return; const turn = ptTurn();
+    if(k != null && turn != null && turn !== k && ptIsReveal(el)){ ptSend(c.id, {t:"note", msg:`Only ${ptTeams()[turn] || "the team on turn"} can reveal the answer.`}); return; }
+    ptSeq({k:"click", r}); }
+  else if(op.k === "set" && r) ptSeq({k:"set", r, v:String(op.v == null ? "" : op.v).slice(0, 200)});
+  else if(op.k === "key" && r) ptSeq({k:"key", r, key:String(op.key || "").slice(0, 20), code:String(op.code || "").slice(0, 20), kc:+op.kc || 0});
+  else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, c.id);
+  else if(op.k === "wcforce") ptWcForce();
+  else if(op.k === "act"){ if(k == null) return; if(ptGame() === PT_GAMES.wc && op.a === "ans"){ ptWcPrivate(k, op.v, c.id); return; }
+    ptSeq({k:"act", team:k, a:String(op.a || "").slice(0, 20), v:op.v == null ? "" : String(op.v).slice(0, 80)}); }
+  else if(op.k === "party") ptPartyOp(op); }
+function ptPartyOp(op){ if(op.a === "teams" && Array.isArray(op.teams) && op.teams.length >= 2 && op.teams.length <= 6) ptSeq({k:"party", a:"teams", teams:op.teams.map((t, i) => String(t || "").trim().slice(0, 20) || "Team " + (i + 1))});
+  else if(op.a === "lobby") ptSeq({k:"party", a:"lobby", on:!!op.on}); }
+function ptSeq(op){ const e = {seq:PT.log.length + 1, t:PTX.now(), seed:PTX.rand32(), op}; PT.log.push(e); ptSaveLog();
+  if(PT.rl) PT.rl.pub(ptTopic("ops"), e); ptApply(e, false); }
+let ptLogT = null;
+function ptSaveLog(){ if(ptLogT) return; ptLogT = ptT(() => { ptLogT = null; try{ sessionStorage.setItem("sh_ptLog", JSON.stringify(PT.log)); }catch(e){} }, 400); }
 const ptMine = id => { for(const k in PT.cap) if(PT.cap[k] === id) return +k; return null; };
 function ptFree(id){ for(const k in PT.cap) if(PT.cap[k] === id) delete PT.cap[k]; }
-function ptTeam(c, k){ if(k == null || k === ""){ ptFree(c.id); ptPaint(); return; } k = +k; if(!(k >= 0 && k < ptTeams().length)) return;
+function ptTeam(c, k){ if(k == null || k === ""){ ptFree(c.id); ptMeta(); return; } k = +k; if(!(k >= 0 && k < ptTeams().length)) return;
   const by = PT.cap[k]; if(by && by !== c.id && PT.cl[by] && !PT.cl[by].gone) return;   // one captain per team; a phone that left can be replaced
-  ptFree(c.id); PT.cap[k] = c.id; ptPaint(); }
+  ptFree(c.id); PT.cap[k] = c.id; ptMeta(); }
 const ptLive = () => Object.values(PT.cl).filter(c => !c.gone);
-const ptCapOf = k => { const c = PT.cl[PT.cap[k]]; return c && !c.gone ? c : null; };
-function ptSync(){ if(!PT.on) return; const g = ptGame(), now = Date.now();
-  if(g !== PT.gPrev){ PT.gPrev = g; if(g && g.adopt) try{ g.adopt(PT.teams); }catch(e){} ptPaint(); }   // a game opened: it takes the party's teams
-  const teams = ptTeams();
-  Object.values(PT.cl).forEach(c => { if(!c.gone && now - c.seen > 25000){ c.gone = true; ptPaint(); } if(c.gone || !PT.up) return; const k = ptMine(c.id);
-    let view; try{ c.mwait = g === PT_GAMES.wait && k != null; view = c.remote || c.mwait ? {h:"", blocks:[]} : !g ? {h:k == null ? "You're in!" : "You're in, " + PT.teams[k] + "!", blocks:[{b:"big", t:k == null ? "Pick your team below." : "Waiting for a game. Anyone can pick one on the TV, or tap Control the TV below."}]}
-      : k == null ? {h:g.name, blocks:[{b:"big", t:"Pick your team below."}]} : k >= teams.length ? {h:g.name, blocks:[{b:"big", t:`This game has ${teams.length} teams. Watch the TV.`}]} : g.view(k); }
-    catch(e){ view = {h:g ? g.name : "", blocks:[{b:"big", t:"Look at the TV."}]}; }
-    const msg = {t:"state", code:PT.code, name:c.name, k, remote:!!c.remote, mirror:!!(c.remote || k != null), game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
-    const j = JSON.stringify(msg); if(j === c.last) return; c.last = j; ptSend(c.id, msg); });
-  if(g && g.paint) try{ g.paint(); }catch(e){}
-  if(now - PT.ms.at > 330){ PT.ms.at = now; ptMirror(); }
-  ptChip(); }
+const ptCapOf = k => { if(PT.host){ const c = PT.cl[PT.cap[k]]; return c && !c.gone ? c : null; } const m = PT.meta; return m && m.cap && m.cap[k] ? m.cap[k] : null; };
+/* who is in which team, for every device's party screen and team panel (not part of the game, so not numbered) */
+let ptMetaLast = "";
+function ptMeta(force){ if(!PT.host) return; ptPaint();
+  const m = {cap:Object.fromEntries(ptTeams().map((_, k) => [k, ptCapOf(k) ? {id:ptCapOf(k).id, name:ptCapOf(k).name} : null])), others:ptLive().filter(c => ptMine(c.id) == null).map(c => ({id:c.id, name:c.name}))};
+  const j = JSON.stringify(m); if(!force && j === ptMetaLast) return; ptMetaLast = j; if(PT.rl && PT.up) PT.rl.pub(ptTopic("meta"), m, true); }
 
+/* ---------- every device: playing the actions ---------- */
+function ptGot(list){ list.forEach(e => { if(e && +e.seq > PT.seq) PT.buf.set(+e.seq, e); });
+  while(PT.buf.has(PT.seq + 1)){ const e = PT.buf.get(PT.seq + 1); PT.buf.delete(PT.seq + 1); ptApply(e, !PTX.live); }
+  if(PT.buf.size) ptResend(); }
+let ptResT = 0;
+function ptResend(){ if(PT.host || !PT.rl) return; const now = ptNow(); if(now - ptResT < 800) return; ptResT = now; ptUpSend({t:"resend", from:PT.seq + 1}); }
+function ptApply(e, replay){ if(+e.seq !== PT.seq + 1) return false; PT.seq = +e.seq;
+  if(replay) PTX.runTo(+e.t);
+  PTX.seed(e.seed); PT.applying = true;
+  try{ ptRun(e.op || {}); }catch(err){ console.warn("party action", err); } finally{ PT.applying = false; }
+  const g = ptGame(); if(g !== PT.gPrev){ PT.gPrev = g; if(g && g.adopt) try{ PT.applying = true; g.adopt(PT.teams); }catch(err){} finally{ PT.applying = false; } }   // a game opened: it takes the party's teams
+  if(PT.host && typeof WC !== "undefined" && WC.st && WC.st.stage === "ask"){ const h = ptWcHeld(); for(const k in h) if(!WC.st.in[k]) delete h[k]; }
+  if(!replay) ptPaint(); return true; }
+function ptRun(op){ const el = op.r ? ptFind(op.r) : null;
+  switch(op.k){
+    case "click": if(!el) return ptLost(op); if(typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true})); return;
+    case "set": { if(!el) return ptLost(op); const mine = el === document.activeElement, cur = el.value;
+      if(el.type === "checkbox" || el.type === "radio") el.checked = op.v === "1"; else el.value = op.v;
+      el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true}));
+      if(mine && cur !== op.v && el.value === op.v) el.value = cur;   // still typing here: keep what's newer
+      return; }
+    case "key": { const t = el || document.body, ev = new KeyboardEvent("keydown", {key:op.key, code:op.code, keyCode:op.kc, which:op.kc, bubbles:true, cancelable:true});
+      Object.defineProperty(ev, "keyCode", {get:() => op.kc}); const ok = t.dispatchEvent(ev);
+      if(ok && op.key === "Enter" && t.form && t.matches("input")) try{ t.form.requestSubmit(); }catch(e){}
+      return; }
+    case "act": { const g = ptGame(); if(g && g.act && op.team < g.teams().length) g.act(op.team, String(op.a || ""), op.v == null ? "" : String(op.v)); return; }
+    case "party": if(op.a === "teams"){ PT.teams = op.teams.slice(); if(PT.host) store.set("sh_ptTeams", PT.teams); } else if(op.a === "lobby"){ PT.lobby = !!op.on; } ptLobbyShow(); return;
+    case "speech": PTX.speechEnd(op.n); return;
+    case "wc": if(op.a === "hide") wcLockHidden(+op.team); else if(op.a === "all") wcSetGuesses(op.g || {}); return; } }
+
+/* Who Is Closest? (10.17): a guess goes only to the TV, which keeps it. The other devices just hear that the team is in. When every team is in
+   (or someone presses "Go without" twice) one action carries all the guesses, so the reveal happens together everywhere. */
+const PT_WC = {r:-1, q:-1, g:{}};
+function ptWcHeld(){ const s = WC.st; if(s && (PT_WC.r !== s.r || PT_WC.q !== s.q)){ PT_WC.r = s.r; PT_WC.q = s.q; PT_WC.g = {}; } return PT_WC.g; }
+function ptWcPrivate(k, v, from){ if(!PT.host) return; const s = WC.st; if(WC.phase !== "play" || !s || s.stage !== "ask" || !(k >= 0 && k < s.in.length)) return;
+  v = String(v == null ? "" : v).trim().slice(0, 60);
+  if(numRead(v, wcQ()[3]) == null){ const err = "Type a number above zero, like 1200 or 2.5 million."; if(from) ptSend(from, {t:"note", msg:err}); else { WC.err = err; wcRender(); } return; }
+  ptWcHeld()[k] = v; ptSeq({k:"wc", a:"hide", team:k});
+  if(WC.st.stage === "ask" && WC.st.in.every(Boolean)) ptSeq({k:"wc", a:"all", g:Object.assign({}, ptWcHeld())}); }
+function ptWcForce(){ if(!PT.host) return; const s = WC.st; if(WC.phase !== "play" || !s || s.stage !== "ask") return; const g = ptWcHeld();
+  if(Object.keys(g).length) ptSeq({k:"wc", a:"all", g:Object.assign({}, g)}); else ptSeq({k:"click", r:ptPath($('#wco [data-wca="force"]'))}); }
+function ptLost(op){ PT.lost++; console.warn("party: couldn't find", JSON.stringify(op.r)); if(!PT.host && PT.lost >= 3) ptResync(); }
+function ptResync(){ if(PT.host) return; ptLeavePage(ptJoinUrl(PT.code)); }   // play everything again from the TV's copy
+function ptEnded(){ if(PT.host) return; ptLeavePage((() => { const u = new URL(ptJoinUrl(null)); u.searchParams.set("ended", "1"); return u.href; })()); }
+
+/* where an element is, the same on every device: its nearest ancestor with an id, then the child positions below it. The party's own
+   things (this screen, the chip, the guides, the opening animation) don't count, since each device has its own. */
+const ptLocal = el => !!el.id && /^(pt|tour|tip$|splash)/i.test(el.id);
+function ptPath(el){ const p = [];
+  while(el && el !== document.body && el !== document.documentElement){ if(el.id && !ptLocal(el) && document.getElementById(el.id) === el) return {id:el.id, p:p.reverse()};
+    const par = el.parentElement; if(!par) break; let i = 0; for(let s = par.firstElementChild; s && s !== el; s = s.nextElementSibling) if(!ptLocal(s)) i++; p.push(i); el = par; }
+  return {id:null, p:p.reverse()}; }
+function ptFind(r){ let el = r.id ? document.getElementById(r.id) : document.body; if(!el) return null;
+  for(const i of r.p){ let k = -1, c = el.firstElementChild; for(; c; c = c.nextElementSibling){ if(ptLocal(c)) continue; if(++k === i) break; } if(!c) return null; el = c; }
+  return el; }
+
+/* taps and typing on this device become actions instead of acting here (the TV plays its own at once; a phone's come back numbered) */
+const ptMineUI = el => !!(el.closest && el.closest("#splash,#tour,#tourHelp,#tip,#ptLobby,#ptChip,#ptBar,#ptSheet,#ptPick,#ptNote"));
+const ptTyping = el => !!el && ((el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file)$/i.test(el.type)) || el.tagName === "TEXTAREA");
+function ptDo(op){ if(PT.host){ if(op.k === "party") ptPartyOp(op); else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, null); else if(op.k === "wcforce") ptWcForce(); else ptSeq(op); } else ptUpSend({t:"op", op}); }
+const ptSets = new Map();
+function ptFlush(el){ const t = ptSets.get(el); if(!t) return; ptClr(t); ptSets.delete(el); ptDo({k:"set", r:ptPath(el), v:el.value}); }
+if(PT.on){
+  addEventListener("click", e => { if(PT.applying || !e.isTrusted) return; const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el || ptMineUI(el)) return;
+    if(ptTyping(el) || el.tagName === "SELECT" || el.tagName === "OPTION") return;   // focusing a box stays here
+    const wa = el.closest("#wco [data-wca]");
+    if(wa && wa.dataset.wca === "peek") return;   // Show it / Hide it is only for this screen
+    if(wa && wa.dataset.wca === "lock"){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#wcIn"); ptDo({k:"wcpriv", team:WC.open, v:i ? i.value : ""}); return; }
+    if(wa && wa.dataset.wca === "force" && WC.st && WC.st.sure){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcforce"}); return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    const b = el.closest("button,[role=button],a,.tile,label") || el; b.classList.add("pt-tap"); ptT(() => b.classList.remove("pt-tap"), 300);
+    if(navigator.vibrate && !PT.host) try{ navigator.vibrate(15); }catch(_){}
+    ptDo({k:"click", r:ptPath(el)}); }, true);
+  const ptPriv = el => !!(el && el.matches && el.matches("[data-priv]"));   // a secret guess being typed stays on this device
+  addEventListener("input", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target) || ptPriv(e.target)) return; const el = e.target; e.stopImmediatePropagation();
+    if(!ptTyping(el)){ ptDo({k:"set", r:ptPath(el), v:el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value}); return; }
+    ptClr(ptSets.get(el)); ptSets.set(el, PTX.nativeTimeout(() => ptFlush(el), 250)); }, true);
+  addEventListener("change", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target) || ptPriv(e.target)) return; const el = e.target; e.stopImmediatePropagation();
+    if(ptTyping(el)) ptFlush(el); else ptDo({k:"set", r:ptPath(el), v:el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value}); }, true);
+  addEventListener("keydown", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target)) return; const el = e.target;
+    if(ptPriv(el)){ if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); } return; }
+    if(/^(Tab|Shift|Control|Alt|Meta|CapsLock|Arrow\w+|PageUp|PageDown|Home|End)$/.test(e.key)) return;   // moving around stays here
+    if(ptTyping(el)){ if(e.key !== "Enter" && e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); ptFlush(el); }
+    else { if((e.key === "Enter" || e.key === " ") && el.matches && el.matches("button,a,[role=button],summary,label")) return;   // turns into a click
+      e.preventDefault(); e.stopImmediatePropagation(); }
+    ptDo({k:"key", r:ptPath(el === document.body ? document.body : el), key:e.key, code:e.code, kc:e.keyCode}); }, true);
+  addEventListener("submit", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target)) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  if(PT.host) PTX.onSpeechEnd = n => ptSeq({k:"speech", n});
+}
+
+/* whose turn it is right now, for the Reveal answer rule; null when the game has no turns */
+function ptTurn(){ try{ const g = ptGame();
+  if(g === PT_GAMES.jn) return S.cur && !S.cur.preview ? S.turn || 0 : null;
+  if(g === PT_GAMES.tc) return TC.st ? TC.st.turn : null;
+  if(S.mode === "hotseat" && HS.st) return hsSeat();
+  }catch(e){} return null; }
+const ptIsReveal = el => !!el.closest('[data-act="reveal"]') || /^\s*(reveal|show)( the)? answer/i.test(el.closest("button,[role=button]") ? el.closest("button,[role=button]").innerText : "");
 /* ---------- the games ---------- */
 const PT_GAMES = {};
 function ptGame(){ const vis = s => { const e = $(s); return e && !e.hidden; };
@@ -129,8 +272,8 @@ PT_GAMES.wc = {name:"Who Is Closest?", teams:() => wcNames(),
         {b:"btns", items:[["next", s.r + 1 >= s.n ? "Final scores" : "Next question", "go"]]}); }
     return {h:q[1], sub:`Question ${s.r + 1} of ${s.n}`, tone:k, blocks:bl}; },
   act(k, a, v){ const s = WC.st; if(WC.phase !== "play" || !s) return;
-    if(a === "ans"){ if(s.in[k]) return; const err = wcLock(k, v); if(err && PT.cap[k]) ptSend(PT.cap[k], {t:"note", msg:err}); }
-    else if(a === "change") wcChange(k); else if(a === "next") wcNext(); },
+    if(a === "ans") return;   // 10.18: a guess goes privately to the TV (ptWcPrivate)
+    if(a === "change") wcChange(k); else if(a === "next") wcNext(); },
   paint(){ if(WC.phase !== "play") return; const sig = wcNames().map((_, k) => ptOnCap(k)).join("|"); if(sig !== WC.sig){ WC.sig = sig; if(WC.st.stage === "ask") wcRender(); } }};
 
 /* The Crowd Says: buzz in the face-off, answer, play or pass, steal */
@@ -211,136 +354,136 @@ function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).repl
   try{ return ansMatch(v, p.a); }catch(e){ return false; } }
 
 
-/* ---------- the game on the phones (10.16) ----------
-   10.16 (Osman: "I don't want it to be an actual window ... if you join a party ... operate it the same way as if you were using it normally
-   from that device"): every phone with a team (or that joined without one) now gets this copy of the game, drawn full screen at the phone's own
-   width, so the game's own phone layout applies (the ☰ Menu, stacked buttons). The phone scrolls on its own. The notes below are from 10.15.
-   ---------- TV mirror (10.15) ----------
-   Osman, after trying 10.14's button list: "we want it to be in the exact same format as on the TV ... a mirror of the TV on your phone, but
-   clickable". So a phone that taps Control the TV gets the TV screen itself: every ~0.35 s, when the screen changed, the TV copies what is
-   showing (hidden screens, scripts and canvases left out), gzips it and sends it to those phones only. The phone draws it with the TV's own
-   styles (tv-styles.css, written by apply.py) at the TV's size, scaled to fit, and patches only what changed, so it doesn't flicker.
-   A tap on the phone names the element by its place in that copy (snapshot number + order in the page), and the TV clicks the same element.
-   Text boxes type through, and scrolling either screen scrolls the other. Every team can press everything, except Reveal answer, which only
-   the team whose turn it is can press (Osman). A phone with no team can press everything. */
-const PT_SKIP = new Set(["SCRIPT", "NOSCRIPT", "TEMPLATE", "CANVAS", "VIDEO", "AUDIO", "IFRAME", "LINK", "META", "OBJECT", "EMBED"]);
-PT.ms = {seq:0, html:"", nodes:[], keep:[], busy:false, at:0, sent:""};
-function ptSnap(){ const nodes = [], scr = [];
-  const walk = (src, out) => { for(const ch of src.childNodes){
-      if(ch.nodeType === 3){ out.appendChild(document.createTextNode(ch.nodeValue)); continue; }
-      if(ch.nodeType !== 1 || PT_SKIP.has(ch.tagName) || ch.hidden || (ch.style && ch.style.display === "none")) continue;
-      if(ch.tagName === "STYLE" && ch.textContent.length > 4000) continue;   // the page's own big style blocks are in tv-styles.css already
-      const svg = ch instanceof SVGElement;
-      /* 10.16: small things the TV's stylesheet hides stay in, because the phone's own layout (its media queries) may show them (the Menu
-         button); big hidden blocks (other games' screens) are left out to keep the copy small */
-      if(!svg && ch.offsetParent === null && ch.getElementsByTagName("*").length > 25 && getComputedStyle(ch).display === "none" && getComputedStyle(ch).position !== "fixed") continue;
-      const c = ch.cloneNode(false); nodes.push(ch); const n = nodes.length - 1;
-      for(const a of [...c.attributes]) if(/^on/i.test(a.name)) c.removeAttribute(a.name);
-      if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.dataset.priv != null ? "" : ch.value); }   // 10.17: a secret guess being typed on the TV never leaves it
-      else if(ch.tagName === "TEXTAREA") c.textContent = ch.value;
-      else if(ch.tagName === "SELECT") c.setAttribute("data-v", ch.value);
-      if(ch.disabled) c.setAttribute("disabled", "");
-      if(!svg && (ch.scrollTop > 0 || ch.scrollLeft > 0)) scr.push([n, ch.scrollTop, ch.scrollLeft]);
-      out.appendChild(c); if(ch.tagName !== "TEXTAREA") walk(ch, c); } };
-  const box = document.createElement("body"); walk(document.body, box);
-  const at = e => [...e.attributes].filter(a => !/^on/i.test(a.name)).map(a => [a.name, a.value]);
-  const se = document.scrollingElement;
-  return {nodes, html:box.innerHTML, meta:{w:innerWidth, h:innerHeight, hattr:at(document.documentElement), body:at(document.body), scr, top:se.scrollTop, left:se.scrollLeft}}; }
-async function ptZip(s){ if(typeof CompressionStream === "undefined") return {raw:s};
-  const b = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer(); const u = new Uint8Array(b); let t = "";
-  for(let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return {gz:btoa(t)}; }
-function ptMirror(){ const M = PT.ms; if(M.busy || !PT.up) return; const who = ptLive().filter(c => c.remote || ptMine(c.id) != null); if(!who.length) return;
-  let s; try{ s = ptSnap(); }catch(e){ console.warn("party mirror", e); return; }
-  const key = s.html + JSON.stringify(s.meta), fresh = key !== M.sent; if(fresh){ M.seq++; M.sent = key; M.keep.push({seq:M.seq, nodes:s.nodes}); if(M.keep.length > 6) M.keep.shift(); M.last = s; }
-  const need = who.filter(c => fresh || c.mseq !== M.seq); if(!need.length) return;
-  M.busy = true; const seq = M.seq, last = M.last;
-  ptZip(last.html).then(z => { need.forEach(c => { c.mseq = seq; ptSend(c.id, Object.assign({t:"mirror", seq}, last.meta, z)); }); }).catch(e => console.warn("party mirror", e)).then(() => { M.busy = false; }); }
-const ptNodeAt = (seq, n) => { const k = PT.ms.keep.find(x => x.seq === +seq); const el = k && k.nodes[+n]; return el && el.isConnected ? el : null; };
-/* whose turn it is right now, for the Reveal answer rule; null when the game has no turns */
-function ptTurn(){ try{ const g = ptGame();
-  if(g === PT_GAMES.jn) return S.turn || 0;
-  if(g === PT_GAMES.tc) return TC.st ? TC.st.turn : null;
-  if(S.mode === "hotseat" && HS.st) return hsSeat();
-  }catch(e){} return null; }
-const ptIsReveal = el => !!el.closest('[data-act="reveal"]') || /^\s*(reveal|show)( the)? answer/i.test(el.closest("button,[role=button]") ? el.closest("button,[role=button]").innerText : "");
-function ptRemoteDo(c, m){ try{ const k = ptMine(c.id);
-  if(m.t === "rscroll"){ const el = +m.n < 0 ? document.scrollingElement : ptNodeAt(m.s, m.n); if(el){ el.scrollTop = +m.top || 0; el.scrollLeft = +m.left || 0; } return; }
-  const el = ptNodeAt(m.s, m.n); if(!el) return; const ctl = el.closest("button,input,select,textarea");
-  if(ctl && ctl.disabled) return;
-  if(PT.lobby && !el.closest("#ptLobby")) ptCloseLobby();   // the phones don't show the party screen: playing from one closes it on the TV
-  if(m.t === "rclick"){ const turn = ptTurn();
-    if(k != null && turn != null && turn !== k && ptIsReveal(el)){ ptSend(c.id, {t:"note", msg:`Only ${ptTeams()[turn] || "the team on turn"} can reveal the answer.`}); return; }
-    const r = el.getBoundingClientRect(), o = {bubbles:true, cancelable:true, view:window, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2};
-    try{ el.dispatchEvent(new PointerEvent("pointerdown", o)); el.dispatchEvent(new MouseEvent("mousedown", o)); el.dispatchEvent(new PointerEvent("pointerup", o)); el.dispatchEvent(new MouseEvent("mouseup", o)); }catch(e){}
-    if(typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", o)); }
-  else if(m.t === "rset" && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){ el.value = String(m.v == null ? "" : m.v).slice(0, 200);
-    el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true}));
-    if(m.enter) el.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", code:"Enter", keyCode:13, which:13, bubbles:true, cancelable:true})); }
-  PT.ms.sent = ""; }catch(e){ console.warn("party remote", e); } }
 
-/* ---------- the TV: party screen, chip and home buttons ---------- */
-function ptPaint(){ ptChip(); ptHome(); if(PT.lobby) ptLobby(); }
-function ptHome(){ const b = $("#partyBtn"); if(!b) return; const t = "Create party";   /* 10.12 (Osman): always "Create party"; the code shows on the party screen */ if(b.textContent !== t) b.textContent = t; }
+/* ---------- what each device shows for the party ---------- */
+function ptPaint(){ if(!PT.on){ ptHome(); return; } ptLobbyShow(); if(PT.host) ptChip(); else { ptBar(); ptSheet(); } }
+function ptHome(){ const b = $("#partyBtn"); if(b && b.textContent !== "Create party") b.textContent = "Create party"; }
+/* the TV's chip: party code and how many teams have a phone; it opens the party screen (on every device) */
 function ptChip(){ let ch = $("#ptChip");
-  if(!PT.on){ if(ch) ch.hidden = true; return; }
-  if(!ch){ ch = document.createElement("button"); ch.id = "ptChip"; ch.className = "ptchip"; ch.onclick = () => ptOpenLobby(); document.body.appendChild(ch); }
-  const sv = $("#storeView"); ch.hidden = PT.lobby || !!(sv && !sv.hidden) || !$("#titleScreen").hidden;
+  if(!ch){ ch = document.createElement("button"); ch.id = "ptChip"; ch.className = "ptchip"; ch.onclick = () => ptDo({k:"party", a:"lobby", on:true}); document.body.appendChild(ch); }
+  const sv = $("#storeView"); ch.hidden = PT.lobby || !!(sv && !sv.hidden);
   const n = ptTeams().filter((_, k) => ptCapOf(k)).length;
   const html = `<i class="dot${PT.up ? " on" : ""}"></i>Party <b>${PT.code}</b> · ${n}/${ptTeams().length} teams`;
   if(ch.dataset.h !== html){ ch.innerHTML = html; ch.dataset.h = html; }
   if(!ch.hidden) ptPlace(ch); }
-/* the chip sits at the bottom right, and climbs above anything it would cover there (Trivia Night's setup bar with Start game, a game's buttons) */
 function ptPlace(ch){ const r = ch.getBoundingClientRect(), xs = [r.left + 4, r.left + r.width / 2, r.right - 4];
   const busy = y => xs.some(x => { const under = document.elementsFromPoint(x, y).find(e => e !== ch && !ch.contains(e));
     return under && !!under.closest("button,a,input,select,textarea,[role=button],.tile"); });
   for(let off = 14; off < innerHeight / 2; off += 6){ const top = innerHeight - off - r.height;
     if(!busy(top + 2) && !busy(top + r.height / 2) && !busy(top + r.height - 2)){ if(ch.style.bottom !== off + "px") ch.style.bottom = off + "px"; return; } } }
-function ptOpenLobby(){ if(!PT.on) ptCreate(); PT.lobby = true; ptLobby(); }
-function ptCloseLobby(){ PT.lobby = false; const p = $("#ptLobby"); if(p) p.hidden = true; ptChip(); }
-const ptSaveTeams = () => store.set("sh_ptTeams", PT.teams);
+/* a phone's bar at the bottom: party, name and team, Team (pick or change) and Leave */
+const ptMyTeam = () => { if(PT.host || !PT.meta || !PT.meta.cap) return null; for(const k in PT.meta.cap){ const c = PT.meta.cap[k]; if(c && c.id === PT.me.id) return +k; } return null; };
+function ptBar(){ let b = $("#ptBar");
+  if(!b){ b = document.createElement("div"); b.id = "ptBar"; b.className = "ptbarph"; document.body.appendChild(b); ptScroller();
+    b.addEventListener("click", e => { const a = e.target.closest("[data-pb]"); if(!a) return;
+      if(a.dataset.pb === "team"){ PT.picking = !PT.picking; ptPick(); }
+      else if(a.dataset.pb === "leave"){ ptUpSend({t:"leave"}); ptT(() => ptLeavePage(ptJoinUrl(null)), 300); } }); }
+  const k = ptMyTeam(), tn = k != null ? ptTeams()[k] : null;
+  const html = `<i class="dot${PT.up && PT.tvOn !== false ? " on" : ""}"></i><span>Party <b>${esc(PT.code)}</b> · ${esc(PT.me.name)}${tn ? ` · <b style="color:${PT_COLORS[k % 6]}">${esc(tn)}</b>` : ""}</span>
+    <button data-pb="team">${k != null ? "Team" : "Pick team"}</button><button data-pb="leave">Leave</button>`;
+  if(b.dataset.h !== html){ b.innerHTML = html; b.dataset.h = html; }
+  document.documentElement.style.setProperty("--ptbar", b.offsetHeight + "px"); ptPick(); }
+/* on a phone the page scrolls inside the body (see the Party CSS), so the game's "back to the top" moves go there */
+function ptScroller(){ document.documentElement.classList.add("ptphone"); document.body.classList.add("ptphone"); const B = document.body;
+  window.scrollTo = (x, y) => { if(x && typeof x === "object") B.scrollTo(x); else B.scrollTo(+x || 0, +y || 0); };
+  window.scrollBy = (x, y) => { if(x && typeof x === "object") B.scrollBy(x); else B.scrollBy(+x || 0, +y || 0); };
+  try{ Object.defineProperty(window, "scrollY", {get:() => B.scrollTop, configurable:true}); Object.defineProperty(window, "pageYOffset", {get:() => B.scrollTop, configurable:true}); }catch(e){} }
+function ptPick(){ let p = $("#ptPick"); if(!PT.picking){ if(p) p.hidden = true; return; }
+  if(!p){ p = document.createElement("div"); p.id = "ptPick"; p.className = "ptpick"; document.body.appendChild(p);
+    p.addEventListener("click", e => { const a = e.target.closest("[data-k]"); if(!a || a.disabled) return; ptUpSend({t:"team", k:a.dataset.k === "" ? "" : +a.dataset.k}); PT.picking = false; ptPick(); }); }
+  const mine = ptMyTeam();
+  p.hidden = false; p.innerHTML = `<h3>Which team are you?</h3>` + ptTeams().map((n, i) => { const c = ptCapOf(i), me = mine === i;
+    return `<button data-k="${i}" style="--tc:${PT_COLORS[i % 6]}" ${c && !me ? "disabled" : ""}>${esc(n)}<small>${me ? "You" : c ? esc(c.name) + " has it" : "Free"}</small></button>`; }).join("")
+    + `<button data-k="" class="ghost">${mine != null ? "Leave my team" : "No team"}</button>`; }
+function ptNote(t){ let n = $("#ptNote"); if(!n){ n = document.createElement("p"); n.id = "ptNote"; n.className = "ptnote2"; document.body.appendChild(n); }
+  n.textContent = t || ""; n.hidden = !t; ptClr(ptNote.t); ptNote.t = ptT(() => n.hidden = true, 3500); if(navigator.vibrate) try{ navigator.vibrate([30, 60, 30]); }catch(e){} }
+
+/* a phone's team panel: the team's own moves (Lock in, Buzz, an answer) at the bottom, only when there are any */
+let ptSheetKey = "";
+function ptSheet(){ let s = $("#ptSheet"); const k = ptMyTeam(), g = ptGame(); let bl = [];
+  if(k != null && g && g.view && !PT.lobby && k < g.teams().length) try{ const v = g.view(k); bl = v.blocks || []; }catch(e){ bl = []; }
+  bl = bl.some(b => /^(in|buzz|btns|msg)$/.test(b.b)) ? bl.filter(b => !/^(grid|score|q|strikes|list)$/.test(b.b)) : [];
+  const key = JSON.stringify([k, bl]); if(key === ptSheetKey && s) return; ptSheetKey = key;
+  if(!s){ s = document.createElement("div"); s.id = "ptSheet"; s.className = "ptsheet"; document.body.appendChild(s);
+    s.addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; ptDo({k:"act", a:b.dataset.a, v:b.dataset.v || ""}); });
+    /* 10.17: a number guess is read back under the box, and the buttons put thousand, million or billion after it */
+    const echo = f => { const p = s.querySelector(".echo"); if(!p) return; const v = numRead(f.querySelector("input").value, p.dataset.u);
+      p.classList.toggle("ok", v != null); p.textContent = v != null ? "That's " + numShow(v) + (p.dataset.u ? " " + p.dataset.u : "") : "You can type 10k or 2.5 million."; };
+    s.addEventListener("input", e => { const f = e.target.closest("form.in"); if(f) echo(f); });
+    s.addEventListener("click", e => { const b = e.target.closest(".mul [data-w]"); if(!b) return; const f = s.querySelector("form.in"), i = f.querySelector("input"), n = i.value.replace(/[^\d.,٠-٩٫٬]+/g, "");
+      if(n) i.value = n + " " + b.dataset.w; echo(f); i.focus(); });
+    s.addEventListener("submit", e => { e.preventDefault(); const f = e.target, i = f.querySelector("input"), v = i.value.trim(); if(!v) return; ptDo({k:"act", a:f.dataset.a, v}); i.value = ""; i.blur(); }); }
+  if(!bl.length){ s.hidden = true; document.documentElement.style.setProperty("--ptsheet", "0px"); return; }
+  const keep = s.querySelector("input") && s.querySelector("input") === document.activeElement ? s.querySelector("input").value : null;
+  s.hidden = false; s.style.setProperty("--tc", PT_COLORS[k % 6]); s.innerHTML = bl.map(ptBlock).join("");
+  if(keep != null){ const i = s.querySelector("input"); if(i){ i.value = keep; i.focus(); } }
+  document.documentElement.style.setProperty("--ptsheet", s.offsetHeight + "px"); }
+function ptBlock(b){ switch(b.b){
+  case "big": return `<p class="big${b.hot ? " hot" : ""}">${esc(b.t)}</p>`;
+  case "msg": return `<p class="msg ${esc(b.k || "")}">${esc(b.t)}</p>`;
+  case "in": return `<form class="in" data-a="${esc(b.a)}"><input ${b.num ? 'inputmode="decimal"' : ""} autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="${esc(b.ph || "")}" ${b.off ? "disabled" : ""}><button class="go" ${b.off ? "disabled" : ""}>${esc(b.go || "Send")}</button></form>${b.big ? `<p class="echo" data-u="${esc(b.big.trim())}">You can type 10k or 2.5 million.</p><div class="mul">${["thousand", "million", "billion"].map(w => `<button type="button" class="ghost" data-w="${w}">${w}</button>`).join("")}</div>` : ""}`;
+  case "btns": return `<div class="btns">${b.items.map(([a, t, k]) => `<button class="${esc(k || "")}" data-a="${esc(a)}">${esc(t)}</button>`).join("")}</div>`;
+  case "buzz": return `<button class="buzz" data-a="${esc(b.a)}" ${b.off ? "disabled" : ""}>${esc(b.t)}</button>`;
+  default: return ""; } }
+
+/* the party screen: the same on every device (the TV adds the QR code and End party; a phone can take a team from it) */
+function ptLobbyShow(){ const p = $("#ptLobby"); if(PT.on && PT.lobby) ptLobby(); else if(p) p.hidden = true; }
 function ptLobby(force){ let p = $("#ptLobby");
   if(!p){ p = document.createElement("section"); p.id = "ptLobby"; p.className = "ptlobby"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Party"); document.body.appendChild(p);
     p.addEventListener("click", e => { const a = e.target.closest("[data-pt]"); if(!a) return; const k = a.dataset.pt;
-      if(k === "close") ptCloseLobby();
-      else if(k === "end"){ if(a.dataset.sure){ ptStop(); return; } a.dataset.sure = "1"; a.textContent = "Tap again to end the party"; a.classList.add("sure");   // 10.12: was a confirm box
-        setTimeout(() => { if(a.isConnected){ delete a.dataset.sure; a.textContent = "End party"; a.classList.remove("sure"); } }, 3500); }
-      else if(k === "add" && PT.teams.length < 6){ PT.teams.push("Team " + (PT.teams.length + 1)); ptSaveTeams(); ptLobby(); }
-      else if(k === "rm" && PT.teams.length > 2){ PT.teams.pop(); ptSaveTeams(); for(const t in PT.cap) if(+t >= PT.teams.length) delete PT.cap[t]; ptLobby(); }
-      else if(k === "free"){ delete PT.cap[a.dataset.k]; ptPaint(); } });
-    p.addEventListener("change", e => { if(e.target.id === "ptCodeIn") ptRecode(e.target.value); });
-    p.addEventListener("keydown", e => { if(e.target.id === "ptCodeIn" && e.key === "Enter"){ e.preventDefault(); e.target.blur(); } });
-    p.addEventListener("input", e => { if(e.target.id === "ptCodeIn"){ const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); if(v !== e.target.value) e.target.value = v; return; } const i = e.target.closest("[data-ptn]"); if(i){ PT.teams[+i.dataset.ptn] = i.value.trim() || "Team " + (+i.dataset.ptn + 1); ptSaveTeams(); } }); }
+      if(k === "close") ptDo({k:"party", a:"lobby", on:false});
+      else if(k === "end"){ if(a.dataset.sure){ ptStop(); return; } a.dataset.sure = "1"; a.textContent = "Tap again to end the party"; a.classList.add("sure");
+        ptT(() => { if(a.isConnected){ delete a.dataset.sure; a.textContent = "End party"; a.classList.remove("sure"); } }, 3500); }
+      else if(k === "add" && PT.teams.length < 6) ptDo({k:"party", a:"teams", teams:[...PT.teams, "Team " + (PT.teams.length + 1)]});
+      else if(k === "rm" && PT.teams.length > 2) ptDo({k:"party", a:"teams", teams:PT.teams.slice(0, -1)});
+      else if(k === "join") ptUpSend({t:"team", k:+a.dataset.k});
+      else if(k === "free" && PT.host){ delete PT.cap[a.dataset.k]; ptMeta(); } });
+    p.addEventListener("change", e => { if(e.target.id === "ptCodeIn"){ ptRecode(e.target.value); return; }
+      const i = e.target.closest("[data-ptn]"); if(i){ const t = PT.teams.slice(); t[+i.dataset.ptn] = i.value.trim() || "Team " + (+i.dataset.ptn + 1); ptDo({k:"party", a:"teams", teams:t}); } });
+    p.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches("input")){ e.preventDefault(); e.target.blur(); } });
+    p.addEventListener("input", e => { if(e.target.id === "ptCodeIn"){ const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); if(v !== e.target.value) e.target.value = v; } }); }
   p.hidden = false; const g = ptGame(), teams = ptTeams(), url = ptJoinUrl(PT.code), ready = teams.filter((_, k) => ptCapOf(k)).length;
-  const edit = !g, focus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#ptLobby [data-ptn], #ptCodeIn");
-  const key = [g ? g.name : "", edit ? PT.teams.length : teams.join("|"), PT.up, PT.code, PT.msg].join("/");
-  if(!force && (focus || p.dataset.key === key)){ ptLobbyLive(p, teams); return; }   // only who joined changed (or the host is typing a name): no redraw
-  p.dataset.key = key;
+  const edit = !g, focus = document.activeElement && document.activeElement.closest && document.activeElement.closest("#ptLobby input");
+  const key = [g ? g.name : "", teams.join("|"), PT.up, PT.code, PT.msg, JSON.stringify(PT.host ? Object.keys(PT.cap).map(k => [k, ptCapOf(k) && ptCapOf(k).name]) : PT.meta), ptMyTeam(), ptOthers()].join("/");
+  if(!force && (focus || p.dataset.key === key)) return;
+  p.dataset.key = key; const mine = ptMyTeam();
   const host = location.host.replace(/^www\./, "");
   p.innerHTML = `<div class="ptlwrap">
-    <header><h2>Party code</h2><label class="ptcodebox" title="Tap to change the code"><input id="ptCodeIn" class="ptcode" style="--n:${Math.max(4, PT.code.length)}" value="${PT.code}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Party code, tap to change"><small>Tap to change</small></label><span class="ptst${PT.up ? " on" : ""}"><i></i>${PT.up ? "Ready for phones" : "Starting..."}</span></header>
+    <header><h2>Party code</h2>${PT.host ? `<label class="ptcodebox" title="Tap to change the code"><input id="ptCodeIn" class="ptcode" style="--n:${Math.max(4, PT.code.length)}" value="${PT.code}" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Party code, tap to change"><small>Tap to change</small></label>` : `<span class="ptcode ptcodero">${esc(PT.code)}</span>`}<span class="ptst${PT.up ? " on" : ""}"><i></i>${PT.up ? (PT.host ? "Ready for phones" : "Connected") : "Connecting..."}</span></header>
     ${PT.msg ? `<p class="ptbad">${esc(PT.msg)}</p>` : ""}
     <div class="ptlbody">
-      <div class="ptljoin"><div id="ptQr" class="ptqr"></div>
-        <p>Scan with a phone camera,<br>or open <b>${esc(host)}</b>, tap <b>Join party</b> and type <b>${PT.code}</b>.</p></div>
-      <div class="ptlteams"><h3>${g ? esc(g.name) + " teams" : "Teams"} <small id="ptReady">${ready} of ${teams.length} ready</small></h3>
-        <ul class="ptteams">${teams.map((n, i) => ptTeamRow(n, i, edit)).join("")}</ul>
+      ${PT.host ? `<div class="ptljoin"><div id="ptQr" class="ptqr"></div><p>Scan with a phone camera,<br>or open <b>${esc(host)}</b>, tap <b>Join party</b> and type <b>${PT.code}</b>.</p></div>` : ""}
+      <div class="ptlteams"><h3>${g ? esc(g.name) + " teams" : "Teams"} <small>${ready} of ${teams.length} ready</small></h3>
+        <ul class="ptteams">${teams.map((n, i) => { const c = ptCapOf(i), me = mine === i;
+          return `<li style="--tc:${PT_COLORS[i % 6]}" class="${c ? "in" : ""}">${edit ? `<input data-ptn="${i}" value="${esc(n)}" maxlength="20" aria-label="Team ${i + 1} name">` : `<span>${esc(n)}</span>`}
+            <em>${c ? `✓ ${esc(c.name)}${me ? " (you)" : ""}` : "Waiting for a phone..."}</em>${!PT.host && !c ? `<button class="btn small ptjoin" data-pt="join" data-k="${i}">Join</button>` : ""}${PT.host && c ? `<button class="ptx" data-pt="free" data-k="${i}" title="Let another phone take this team">✕</button>` : ""}</li>`; }).join("")}</ul>
         ${edit ? `<div class="ptcount"><button class="btn small" data-pt="rm" ${PT.teams.length <= 2 ? "disabled" : ""}>Remove team</button><button class="btn small" data-pt="add" ${PT.teams.length >= 6 ? "disabled" : ""}>Add team</button></div>` : ""}
-        <p class="ptnote" id="ptOthers">${ptOthers()}</p>
-        <p class="ptnote">One phone per team. That phone picks clues and sends the team's answers.</p></div></div>
-    <div class="ptbar"><button class="btn small" data-pt="end">End party</button><button class="btn primary" data-pt="close">${g ? "Back to the game" : "Pick a game"}</button></div></div>`;
-  ptQr(url); }
-function ptTeamRow(n, i, edit){ const c = ptCapOf(i);
-  return `<li style="--tc:${PT_COLORS[i % 6]}" class="${c ? "in" : ""}" data-row="${i}">${edit ? `<input data-ptn="${i}" value="${esc(n)}" maxlength="20" aria-label="Team ${i + 1} name">` : `<span>${esc(n)}</span>`}
-    <em>${c ? `✓ ${esc(c.name)}` : "Waiting for a phone..."}</em>${c ? `<button class="ptx" data-pt="free" data-k="${i}" title="Let another phone take this team">✕</button>` : ""}</li>`; }
-const ptOthers = () => { const o = ptLive().filter(c => ptMine(c.id) == null).map(c => esc(c.name)); return o.length ? `Joined, no team yet: ${o.join(", ")}` : ""; };
-function ptLobbyLive(p, teams){ teams.forEach((n, i) => { const li = p.querySelector(`[data-row="${i}"]`); if(!li) return; const c = ptCapOf(i), em = li.querySelector("em");
-    li.classList.toggle("in", !!c); const t = c ? `✓ ${c.name}` : "Waiting for a phone..."; if(em.textContent !== t) em.textContent = t; });
-  const r = $("#ptReady"); if(r) r.textContent = `${teams.filter((_, k) => ptCapOf(k)).length} of ${teams.length} ready`; const o = $("#ptOthers"); if(o) o.innerHTML = ptOthers(); }
+        <p class="ptnote">${ptOthers()}</p>
+        <p class="ptnote">${PT.host ? "One phone per team answers for the team. Every phone can play the game." : mine == null ? "Tap Join on your team, or just play along without one." : "Your team's answers go in from this phone."}</p></div></div>
+    <div class="ptbar">${PT.host ? `<button class="btn small" data-pt="end">End party</button>` : ""}<button class="btn primary" data-pt="close">${g ? "Back to the game" : "Pick a game"}</button></div></div>`;
+  if(PT.host) ptQr(url); }
+const ptOthers = () => { const o = PT.host ? ptLive().filter(c => ptMine(c.id) == null).map(c => c.name) : (PT.meta && PT.meta.others || []).map(c => c.name); return o.length ? `Joined, no team yet: ${o.map(esc).join(", ")}` : ""; };
 function ptQr(url){ const q = $("#ptQr"); if(!q) return;
-  if(!window.QRCode){ q.textContent = "Loading the code..."; setTimeout(() => { if(PT.lobby && $("#ptQr") && !$("#ptQr img,#ptQr canvas")) ptQr(ptJoinUrl(PT.code)); }, 1000); return; }
+  if(!window.QRCode){ q.textContent = "Loading the code..."; ptT(() => { if(PT.lobby && $("#ptQr") && !$("#ptQr img,#ptQr canvas")) ptQr(ptJoinUrl(PT.code)); }, 1000); return; }
   q.innerHTML = ""; try{ new QRCode(q, {text:url, width:260, height:260, correctLevel:QRCode.CorrectLevel.L}); }catch(e){ q.textContent = "Couldn't draw the code."; } }
-document.addEventListener("keydown", e => { if(e.key === "Escape" && PT.lobby) ptCloseLobby(); });
-{ const b = $("#partyBtn"); if(b) b.onclick = () => ptOpenLobby();
+
+/* ---------- start-up ---------- */
+{ const b = $("#partyBtn"); if(b) b.onclick = () => ptStart();
   const j = $("#ptJoinBtn"); if(j) j.onclick = () => { location.href = ptJoinUrl(null); }; }
-if(store.get("sh_ptCode", null)) ptCreate();   // a reload keeps the same party, so the phones stay in it
 ptHome();
+/* a party starts once the whole page has loaded, so actions played again find every game ready */
+if(PT.on){ if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ptBegin); else PTX.nativeTimeout(ptBegin, 0); }
+function ptBegin(){ const b = PTX.boot; PT.teams = (b.init && b.init.teams || ["Team 1", "Team 2"]).slice();
+  if(PT.host){ PT.sid = b.sid; let log = []; try{ log = JSON.parse(sessionStorage.getItem("sh_ptLog") || "[]") || []; }catch(e){}
+    if(log.length){ log.forEach(e => ptApply(e, true)); PT.log = log; PTX.goLive(PTX.realNow()); } }
+  else { PT.me = b.me; try{ sessionStorage.setItem("sh_ptUsed", String(b.recvAt)); }catch(e){}
+    try{ if(typeof TOURS === "object") localStorage.setItem("sh_tours", JSON.stringify(Object.fromEntries(Object.keys(TOURS).map(k => [k, 1])))); }catch(e){}
+    (b.log || []).forEach(e => ptApply(e, true)); PTX.goLive(b.tnow + (PTX.realNow() - b.recvAt)); }
+  document.body.classList.add("ptparty"); ptConnect(); ptPaint();
+  ptEvery(() => { const now = ptNow();
+    if(PT.host){ let ch = false; Object.values(PT.cl).forEach(c => { if(!c.gone && now - c.seen > 25000){ c.gone = true; ch = true; } }); if(ch) ptMeta(); ptMeta(); }
+    else if(now - (PT.hi || 0) > 8000){ PT.hi = now; ptHello(); }
+    const g = ptGame(); if(g && g.paint) try{ g.paint(); }catch(e){}
+    ptPaint(); }, 300);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden && !PT.host){ ptHello(); ptResend(); } }); }
+if(PT.on) window.ptDebug = {PT, S, clueParts, ptDo, get WC(){ return WC; }, get TC(){ return TC; }, get CR(){ return CR; }, ptGame, ptPath, ptFind};   // for checking a party from the browser console
