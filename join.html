@@ -67,9 +67,11 @@ const ME = ls.get("sh_ptId", null) || (() => { const id = Math.random().toString
 const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8), name:ls.get("sh_ptName", ""), rl:null, found:false, ask:null, miss:null};
 function show(v){ ["#vJoin", "#vWait"].forEach(s => $(s).hidden = s !== v); }
 function wait(t, hint){ show("#vWait"); $("#wTxt").textContent = t; $("#wHint").textContent = hint || ""; }
-/* 10.18: the game (index.html, about 1.6 MB to download) starts loading now, while this page finds the party, so it opens at once after.
+/* 10.18: the game (index.html, about 1.6 MB to download) starts loading once the relay is reached, while this page finds the party, so it
+   opens at once after (not before: on a slow phone line it would hold up reaching the relay).
    The offline copy (sw.js) also keeps it on the phone for the next party. */
-try{ fetch("index.html", {credentials:"same-origin"}).catch(() => {}); }catch(e){}
+let preloaded = false; const preload = () => { if(preloaded) return; preloaded = true; try{ fetch("index.html", {credentials:"same-origin"}).catch(() => {}); }catch(e){} };
+setTimeout(preload, 3000);
 if("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#code").value = P.code; $("#name").value = P.name;
 if(qs.get("ended")){ wait("The party is over. Thanks for playing!"); $("#wBack").textContent = "Join another party"; }
@@ -84,7 +86,7 @@ $("#wBack").onclick = () => { stop(); show("#vJoin"); };
 function topic(s){ return `sahra/v1/${P.code}/${s}`; }
 function join(){ stop(); P.found = false; $("#tCode").textContent = P.code; wait("Joining party " + P.code + "...");
   P.rl = Relay.open({subs:[topic("tv"), topic("to/" + ME)],
-    onUp(){ clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("No party with code " + P.code + ".", "Check the code on the TV. This page keeps looking."); }, 4000); },
+    onUp(){ preload(); askBoot(); clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("Still looking for party " + P.code + "...", "Check the code on the TV. This page keeps looking."); }, 8000); },
     onMsg(t, m){ if(t === topic("tv")){ if(m && m.on){ P.found = true; wait("Joining party " + P.code + "...", "Getting the game from the TV..."); askBoot(); } return; }
       if(!m) return;
       if(m.t === "moved" && /^[A-Z]{3,8}$/.test(m.code || "")){ P.code = m.code; const u = new URL(location.href); u.searchParams.set("r", P.code); history.replaceState(null, "", u); join(); return; }

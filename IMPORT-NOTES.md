@@ -120,3 +120,8 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - join.html is now just code + name; it starts downloading the game while it finds the party, and installs the offline copy so the next join opens from the phone.
 - The TV still orders the actions. A fully server-side game would need a hosted service (for example a Cloudflare Worker with a Durable Object) running the game logic.
 - tv-styles.css (10.15 to 10.16) is gone.
+
+## v10.19 (2026-12-22): phones always find the TV
+- Osman, right after 10.18: "It says the code does not exist, even when you scan the QR code". The relay used one public broker and moved to the other only when the first was slow to answer. A TV on the first and a phone that moved (more likely in 10.18, which started downloading the game while the phone was still connecting) never met.
+- party/relay.js now connects every device to both brokers at once and sends every message through both; each message carries a random id (_r) so a copy that arrives twice is used once. A device that can reach only one broker still meets the TV there.
+- join.html asks the TV for the game as soon as it's connected, starts the game download only after that (or after 3 s), and says "Still looking for party" instead of "No party" while it keeps trying.

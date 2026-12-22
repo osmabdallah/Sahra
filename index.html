@@ -4292,7 +4292,7 @@ body.wcmode .wrap{max-width:none;padding:0}
       <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->
       <div id="oldModes" hidden><button class="btn modebtn bingobtn" id="modeBingo" data-phones="No phones needed" data-who="Teams or solo · 2 to 4 teams · best with 4 to 10 players" data-tip="Teams claim squares on a 7x7 board of categories. Answer right to claim one, and the first to five in a row wins.">Category Bingo</button><button class="btn modebtn survbtn" id="modeSurv" data-phones="No phones needed" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Every team starts with lives and loses one for each wrong clue. Eight rounds that get harder; the last team standing wins.">Survival</button><button class="btn modebtn tenbtn" id="modeTen" data-phones="No phones needed" data-who="Solo · 1 to 8 players taking turns · best with 1 to 6" data-tip="Name all ten on a top-ten list, in any order, before your lives run out. TenaBall is the football edition, with famous lineups too.">Tenable</button><button class="btn modebtn tabbtn" id="modeTb" data-phones="Phones required, one per player" data-who="Teams only · 2 to 4 teams · 4 or more players, best with 6 to 12" data-tip="Describe the word without the banned ones. Your team guesses, the other team buzzes.">Taboo</button><button class="btn modebtn impbtn" id="modeImp" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="Everyone gets a card on their phone, but one or two players get a different one. Talk it out and find the imposter.">Imposter</button><button class="btn modebtn psybtn" id="modePsy" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="A true, obscure fact with a blank. Everyone types a believable fake on their phone, then votes for the one they think is real.">Psych</button><button class="btn modebtn cnbtn" id="modeCn" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 10" data-tip="Two teams, 25 words. Your spymaster gives one word and a number; find your agents, dodge the assassin.">Codenames</button><button class="btn modebtn decbtn" id="modeDec" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 8" data-tip="Two teams, four secret words: give clues your team gets and the other team can't crack.">Decrypto</button><button class="btn modebtn salebtn" id="modeSale" data-phones="Phones required, one per player" data-who="Solo · 3 to 6 players · best with 4 to 6" data-tip="Bid for Cairo properties, then flip them for cash. Richest tycoon wins.">For Sale?</button><button class="btn modebtn fabbtn" id="modeFa" data-phones="Phones required, one per player" data-who="Solo · 4 to 10 players · best with 5 to 8" data-tip="Everyone draws the secret word one line at a time on their phone, except the fake artist, who has no idea what it is.">Fake Artist</button><button class="btn modebtn hcbbtn" id="modeHc" data-phones="Phones required, one per player" data-who="Solo · 3 to 10 players · best with 5 to 8" data-tip="Find the secret shade: one player gives a word, everyone taps their guess on a 660-colour board.">Hues and Cues</button><button class="btn modebtn estbtn" id="modeEst" data-phones="Phones required, one per player" data-who="Solo · exactly 4 players" data-tip="Four players, 13 cards each: call your tricks exactly or pay for it.">Estimation</button><button class="btn modebtn tnbtn" id="modeTn" data-phones="Phones required, one per player" data-who="Teams only · exactly 4 players, 2 teams of 2" data-tip="Two teams, 13 tricks, your hand on your phone. Call it with a suit, first to 31 wins.">Tarneeb</button><button class="btn modebtn holdbtn" id="modeHold" data-phones="Phones required, one per player" data-who="Solo · 2 to 9 players · best with 4 to 8" data-tip="No-limit poker for 2 to 9 players with play chips. Your two cards are on your phone, the table, the pot and whose turn it is are on the TV. Last player with chips wins.">Texas Hold'em</button><button class="btn modebtn liarbtn" id="modeLb" data-phones="Phones required, one per player" data-who="Solo · 3 to 8 players · best with 4 to 6" data-tip="Bluff your cards onto the table, call out the liars, and survive the roulette. Last one standing wins.">Liar's Bar</button><button class="btn modebtn tfmbtn" id="modeTf" data-phones="Phones required, one per player" data-who="Solo · exactly 3 players" data-tip="Three players, 16 tricks: the dealer needs 8, the next player 5, the last 3. Cards on your phone, table on the TV.">3-5-8</button><button class="btn modebtn stbtn" id="modeSp" data-phones="Phones required, one per player" data-who="Solo · 2 to 4 players · best with 3 or 4" data-tip="Phones are buzzers. Buzz first, answer fast, don't get it wrong.">Speed Trivia</button><button class="btn modebtn rdmbtn" id="modeRd" data-phones="No phones needed" data-who="Anyone · the whole room reads together" data-tip="Pick a riddle from the list and read it on the TV. No scoring and no answers on screen: just work it out together.">Riddle Me This</button></div>
       <!-- 6.84: the categories and version line moved from the top of the title screen to under the modes -->
-      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.18</button>
+      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.19</button>
     </div>
   </section>
   <!-- 6.49: Bidding Wars (src/bidding.js). To remove: delete these two sections, the 6.49 CSS block, the two mode buttons above and the S.mode === "bidding" lines in src/app.js -->
@@ -4414,7 +4414,7 @@ body.wcmode .wrap{max-width:none;padding:0}
        (#setupBar: Main menu, Forget played clues, the summary chips, Football mode, Start game). See NOTES 9.28 to undo. -->
   <section id="setup" hidden>
     <div class="suhead">
-      <div class="eyebrow verlabel">v10.18</div>
+      <div class="eyebrow verlabel">v10.19</div>
       <h1>Trivia <span>Night</span></h1>
       <p class="sub">Pick your categories and teams. Every tile pulls a random clue from its pool, so you can replay without repeats.</p>
       <p class="sub howto">📺 The game is best played by screen mirroring a laptop to the TV, so everyone watches the board while one person runs it from the laptop.</p>  <!-- 4.97 (Omar). To remove: delete this line and the .howto rule -->
@@ -4927,8 +4927,8 @@ function verCounts(){ const n = PICK.filter(c => c.id !== "tvmix").reduce((a,c) 
   const nc = PICK.filter(c => c.type !== "mix" && c.id !== "tvmix").length;   // 6.36 (Omar): mixes (and TV Show Mix) reuse other categories' clues, so they aren't counted (6.20-6.35: PICK.length)
   return {n, nc}; }
 function verLabel(){ const {n, nc} = verCounts();
-  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.18`);
-  $("#verBtn").textContent = "v10.18"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
+  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.19`);
+  $("#verBtn").textContent = "v10.19"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
 
 /* ---------- setup ---------- */
 const CAT_GROUPS = [
@@ -14099,8 +14099,10 @@ function stCount(id){ ST.plays[id] = (ST.plays[id] || 0) + 1; store.set("sh_play
 /* 10.9: the party relay. A tiny MQTT 3.1.1 client over a secure WebSocket (about 3 KB, instead of a 350 KB library), used by the TV (party.js)
    and the phones (join.html). Messages go through a free public MQTT broker, so a phone on mobile data and a TV on home Wi-Fi reach each other
    with no server of Sahra's own. QoS 0 only; the TV re-sends each phone's whole screen on every hello, so a lost message heals itself.
-   If the first broker can't be reached, it tries the next one; the TV and the phones try them in the same order.
-   For testing, ?relay=ws://127.0.0.1:8883 on the TV page uses a local broker and is passed on to the phones.
+   10.18: every device connects to both brokers at once and sends everything through both, so the TV and a phone always share at least one
+   even when one broker is slow or blocked on someone's network (before, a phone whose first try was slow moved to the second broker and
+   could no longer find the TV: "the code does not exist"). Each message carries a random id (_r), so one that arrives twice is used once.
+   For testing, ?relay=ws://127.0.0.1:8883 (or two, comma-separated) on the TV page uses local brokers and is passed on to the phones.
    Relay.open({subs, will, onUp, onDown, onMsg}) -> {pub(topic, obj, retain), close()} */
 const Relay = (() => {
   const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
@@ -14111,12 +14113,21 @@ const Relay = (() => {
   // 10.18: in a party the game's clock and chance are shared between devices (party/boot.js), so the relay uses the browser's own
   const T = window.PTB ? {st:PTB.nativeTimeout, ct:PTB.nativeClear} : {st:(f, ms) => setTimeout(f, ms), ct:id => clearTimeout(id)};
   const rid = () => { try{ return [...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join(""); }catch(e){ return Math.random().toString(36).slice(2, 12); } };
-  const urls = () => { const r = new URLSearchParams(location.search).get("relay"); return r ? [r] : BROKERS; };
-  function open(o){
+  const urls = () => { const r = new URLSearchParams(location.search).get("relay"); return r ? r.split(",") : BROKERS; };
+  function open(o){ const seen = new Set(), order = [], list = urls();
+    const one = list.map(url => openOne(url, {subs:o.subs, will:o.will,
+      onUp(){ if(o.onUp) o.onUp(); },
+      onDown(){ if(!one.some(c => c.up) && o.onDown) o.onDown(); },
+      onMsg(topic, msg, ret){ if(msg && typeof msg === "object" && msg._r){ const k = topic + "|" + msg._r; if(seen.has(k)) return; seen.add(k); order.push(k); if(order.length > 3000) seen.delete(order.shift()); }
+        if(o.onMsg) o.onMsg(topic, msg, ret); }}));
+    return {pub(topic, obj, retain){ const m = obj && typeof obj === "object" && !Array.isArray(obj) ? Object.assign({_r:rid()}, obj) : obj; let ok = false; one.forEach(c => { if(c.pub(topic, m, retain)) ok = true; }); return ok; },
+      get up(){ return one.some(c => c.up); },
+      close(){ one.forEach(c => c.close()); }}; }
+  function openOne(URL1, o){
     let ws = null, live = false, closed = false, bi = 0, tries = 0, buf = new Uint8Array(0), ping = null, pid = 1, ever = false;
     const id = "sahra-" + rid();
     const send = a => { try{ if(ws && ws.readyState === 1) ws.send(a); }catch(e){} };
-    function go(){ if(closed) return; const list = urls(), url = list[bi % list.length];
+    function go(){ if(closed) return; const url = URL1;
       try{ ws = new WebSocket(url, "mqtt"); }catch(e){ return later(); }
       ws.binaryType = "arraybuffer"; const me = ws; buf = new Uint8Array(0);
       const dead = T.st(() => { if(me === ws && !live) try{ me.close(); }catch(e){} }, 6000);
@@ -14125,7 +14136,7 @@ const Relay = (() => {
         send(pkt(0x10, body)); };
       ws.onmessage = e => { if(me !== ws) return; const d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length); n.set(buf); n.set(d, buf.length); buf = n; eat(); };
       ws.onclose = ws.onerror = () => { T.ct(dead); if(me !== ws) return; ws = null; const was = live; live = false; T.ct(ping);
-        if(was && o.onDown) o.onDown(); if(!was && !ever) bi++; later(); }; }
+        if(was && o.onDown) o.onDown(); later(); }; }
     function later(){ if(closed) return; tries++; T.st(go, Math.min(500 * tries, 4000)); }
     function eat(){ for(;;){ if(buf.length < 2) return; let n = 0, m = 1, i = 1, b;
         do { if(i >= buf.length) return; b = buf[i++]; n += (b & 127) * m; m *= 128; } while(b & 128);
