@@ -553,3 +553,18 @@ body.crmode{background:radial-gradient(ellipse at 50% -10%,#6b2483,transparent 6
 /* party phones: the clue card ends above the team panel, so its buttons stay reachable */
 body.ptphone #card{bottom:calc(var(--ptbar,56px) + var(--ptsheet,0px));padding-bottom:8px}
 body.ptphone #card .clue{max-height:calc(100dvh - var(--ptbar,56px) - var(--ptsheet,0px) - 24px);overflow-y:auto}
+
+/* 10.22: secret bets in the Final Question (additions/finalbets.js) */
+#clue .fbrows{display:grid;gap:8px;margin:12px 0}
+#clue .fbrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 12px;border:1.5px solid rgba(255,255,255,.25);border-radius:12px}
+#clue .fbname{flex:1 1 150px;min-width:0;font-weight:700;overflow-wrap:anywhere}#clue .fbname small{display:block;font-weight:500;opacity:.75}
+#clue .fbst{font-weight:700}#clue .fbrow.out{opacity:.6}
+#clue .fbrow input{box-sizing:border-box;flex:0 1 190px;min-width:0;min-height:44px;font:600 18px Figtree,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.25);border-radius:10px;padding:6px 12px;outline:none;-webkit-text-security:disc}
+#clue .fbrow input.peek,#clue .fbrow input:placeholder-shown{-webkit-text-security:none}#clue .fbrow input:focus{border-color:#ffd84d}
+#clue .fbrow .btn{flex:none;min-height:44px}
+#clue .fberr{flex:1 1 100%;margin:0;color:#ffd84d;font-weight:600}#clue .fberr:empty{display:none}
+@media(max-width:600px){#clue .fbname{flex-basis:calc(100% - 160px)}#clue .fbrow:not(.in):not(.out) .fbname{flex-basis:100%}#clue .fbrow input{flex:1 1 90px}}
+@media(max-width:600px){#clue .fbrow.in .fbname{flex:1 1 80px}}
+@media(min-width:1600px){#clue .fbrow{font-size:20px;padding:10px 16px}#clue .fbrow input{font-size:22px;flex-basis:220px}#clue .fbrow .btn{font-size:17px}}
+body.football #clue .fbrow{background:#0F2557;border-color:#0F2557;color:#fff}body.football #clue .fbrow .btn:not(.primary){background:#071433;color:#fff;border-color:rgba(255,255,255,.5)}
+body.football #clue .fbrow .btn.primary{background:#ffd84d;color:#071433}body.football #clue .fbrow input::placeholder{color:rgba(255,255,255,.65)}

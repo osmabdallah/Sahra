@@ -10,7 +10,7 @@ import json, pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.21"
+VERSION = "v10.22"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -72,7 +72,7 @@ once("  <!-- 7.82: Tenable (src/tenable.js).",
 
 # 4. The game code, after Riddle Me This and before the title backgrounds
 once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
-     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n" + read("lockin.js") + "\n"
+     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n" + read("lockin.js") + "\n" + read("finalbets.js") + "\n"
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
 once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave(); wcLeave();", "showHome")
 

@@ -40,7 +40,7 @@ function ptStart(){   // Create party, on the TV
   const boot = {code, host:true, ls, seed, t0:Date.now(), sid:Math.random().toString(36).slice(2, 10), init:{teams}};
   try{ sessionStorage.setItem("sh_ptBoot", JSON.stringify(boot)); sessionStorage.removeItem("sh_ptLog"); }catch(e){ alert("This browser can't start a party (no storage)."); return; }
   const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("pt", code); u.searchParams.set("nosplash", "1"); ptRelayQ(u); location.replace(u.href); }
-function ptLeavePage(to){ try{ sessionStorage.removeItem("sh_ptBoot"); sessionStorage.removeItem("sh_ptLog"); sessionStorage.removeItem("sh_ptUsed"); }catch(e){}
+function ptLeavePage(to){ try{ sessionStorage.removeItem("sh_ptBoot"); sessionStorage.removeItem("sh_ptLog"); sessionStorage.removeItem("sh_ptUsed"); sessionStorage.removeItem("sh_ptBets"); }catch(e){}
   location.replace(to || (() => { const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("nosplash", "1"); return u.href; })()); }
 function ptStop(){ if(!PT.host) return; const rl = PT.rl;   // End party, on the TV
   if(rl){ rl.pub(ptTopic("tv"), null, true); rl.pub(ptTopic("meta"), null, true); rl.pub(ptTopic("ops"), {end:1}); }
@@ -106,8 +106,11 @@ function ptFromPhone(c, op){ if(!op || typeof op !== "object") return; const k =
   else if(op.k === "key" && r) ptSeq({k:"key", r, key:String(op.key || "").slice(0, 20), code:String(op.code || "").slice(0, 20), kc:+op.kc || 0});
   else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, c.id);
   else if(op.k === "wcforce") ptWcForce();
+  else if(op.k === "fjbet") ptFjBet(+op.team, op.v, c.id);
+  else if(op.k === "fjgo") ptFjGo();
   else if(op.k === "jl") ptSeq({k:"jl", v:String(op.v == null ? "" : op.v).slice(0, 80)});
   else if(op.k === "act"){ if(k == null) return; if(ptGame() === PT_GAMES.wc && op.a === "ans"){ ptWcPrivate(k, op.v, c.id); return; }
+    if(op.a === "bet"){ ptFjBet(k, op.v, c.id); return; }
     ptSeq({k:"act", team:k, a:String(op.a || "").slice(0, 20), v:op.v == null ? "" : String(op.v).slice(0, 80)}); }
   else if(op.k === "party") ptPartyOp(op); }
 function ptPartyOp(op){ if(op.a === "teams" && Array.isArray(op.teams) && op.teams.length >= 2 && op.teams.length <= 6) ptSeq({k:"party", a:"teams", teams:op.teams.map((t, i) => String(t || "").trim().slice(0, 20) || "Team " + (i + 1))});
@@ -116,6 +119,8 @@ function ptSeq(op){ const e = {seq:PT.log.length + 1, t:PTX.now(), seed:PTX.rand
   if(PT.rl) PT.rl.pub(ptTopic("ops"), e); ptApply(e, false); }
 let ptLogT = null;
 function ptSaveLog(){ if(ptLogT) return; ptLogT = ptT(() => { ptLogT = null; try{ sessionStorage.setItem("sh_ptLog", JSON.stringify(PT.log)); }catch(e){} }, 400); }
+/* 10.22: a TV reloaded within those 0.4 s lost its last actions, and the phones stopped following it. Save what's waiting as the page goes. */
+if(PT.on && PT.host) addEventListener("pagehide", () => { if(!ptLogT) return; ptClr(ptLogT); ptLogT = null; try{ if(sessionStorage.getItem("sh_ptBoot")) sessionStorage.setItem("sh_ptLog", JSON.stringify(PT.log)); }catch(e){} });
 const ptMine = id => { for(const k in PT.cap) if(PT.cap[k] === id) return +k; return null; };
 function ptFree(id){ for(const k in PT.cap) if(PT.cap[k] === id) delete PT.cap[k]; }
 function ptTeam(c, k){ if(k == null || k === ""){ ptFree(c.id); ptMeta(); return; } k = +k; if(!(k >= 0 && k < ptTeams().length)) return;
@@ -169,6 +174,7 @@ function ptRun(op){ const el = op.r ? ptFind(op.r) : null;
     case "party": if(op.a === "teams"){ PT.teams = op.teams.slice(); if(PT.host) store.set("sh_ptTeams", PT.teams); } else if(op.a === "lobby"){ PT.lobby = !!op.on; } ptLobbyShow(); return;
     case "speech": PTX.speechEnd(op.n); return;
     case "jl": jlLock(op.v); return;
+    case "fj": if(!fbOn()) return; if(op.a === "in") fbIn(+op.team); else if(op.a === "sure") fbSure(); else if(op.a === "all") fbOpen(op.g || {}); return;
     case "wc": if(op.a === "hide") wcLockHidden(+op.team); else if(op.a === "all") wcSetGuesses(op.g || {}); return; } }
 
 /* Who Is Closest? (10.17): a guess goes only to the TV, which keeps it. The other devices just hear that the team is in. When every team is in
@@ -182,6 +188,16 @@ function ptWcPrivate(k, v, from){ if(!PT.host) return; const s = WC.st; if(WC.ph
   if(WC.st.stage === "ask" && WC.st.in.every(Boolean)) ptSeq({k:"wc", a:"all", g:Object.assign({}, ptWcHeld())}); }
 function ptWcForce(){ if(!PT.host) return; const s = WC.st; if(WC.phase !== "play" || !s || s.stage !== "ask") return; const g = ptWcHeld();
   if(Object.keys(g).length) ptSeq({k:"wc", a:"all", g:Object.assign({}, g)}); else ptSeq({k:"click", r:ptPath($('#wco [data-wca="force"]'))}); }
+/* 10.22: Trivia Night's Final Question bets (finalbets.js) are kept the same way: only the TV knows them until the clue opens. They're saved in the
+   TV's tab too, so a reload doesn't lose them. */
+function ptFjHeld(){ const id = FJ.st.id; if(!PT.fj || PT.fj.id !== id){ let h = null; try{ h = JSON.parse(sessionStorage.getItem("sh_ptBets")); }catch(e){} PT.fj = h && h.id === id ? h : {id, g:{}}; } return PT.fj.g; }
+const ptFjSave = () => { try{ sessionStorage.setItem("sh_ptBets", JSON.stringify(PT.fj)); }catch(e){} };
+function ptFjBet(k, v, from){ if(!PT.host || !fbOn()) return; const f = fbState(); if(!f.elig.includes(k) || f.in[k]) return; const n = fbRead(k, v);
+  if(n == null){ if(from) ptSend(from, {t:"note", msg:fbAsk(k)}); return; }
+  ptFjHeld()[k] = n; ptFjSave(); ptSeq({k:"fj", a:"in", team:k}); }
+function ptFjGo(){ if(!PT.host || !fbOn()) return; const f = fbState(), left = fbLeft(); if(left.length === f.elig.length) return;
+  if(!left.length || f.sure) ptSeq({k:"fj", a:"all", g:Object.assign({}, ptFjHeld())}); else ptSeq({k:"fj", a:"sure"}); }
+function ptFjDrop(k){ if(PT.on && PT.host && PTX.live){ delete ptFjHeld()[k]; ptFjSave(); } }   // the team is changing its bet (not when a reloaded TV plays the party again)
 function ptLost(op){ PT.lost++; console.warn("party: couldn't find", JSON.stringify(op.r)); if(!PT.host && PT.lost >= 3) ptResync(); }
 function ptResync(){ if(PT.host) return; ptLeavePage(ptJoinUrl(PT.code)); }   // play everything again from the TV's copy
 function ptEnded(){ if(PT.host) return; ptLeavePage((() => { const u = new URL(ptJoinUrl(null)); u.searchParams.set("ended", "1"); return u.href; })()); }
@@ -200,7 +216,7 @@ function ptFind(r){ let el = r.id ? document.getElementById(r.id) : document.bod
 /* taps and typing on this device become actions instead of acting here (the TV plays its own at once; a phone's come back numbered) */
 const ptMineUI = el => !!(el.closest && el.closest("#splash,#tour,#tourHelp,#tip,#ptLobby,#ptChip,#ptBar,#ptSheet,#ptPick,#ptNote"));
 const ptTyping = el => !!el && ((el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file)$/i.test(el.type)) || el.tagName === "TEXTAREA");
-function ptDo(op){ if(PT.host){ if(op.k === "party") ptPartyOp(op); else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, null); else if(op.k === "wcforce") ptWcForce(); else ptSeq(op); } else ptUpSend({t:"op", op}); }
+function ptDo(op){ if(PT.host){ if(op.k === "party") ptPartyOp(op); else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, null); else if(op.k === "wcforce") ptWcForce(); else if(op.k === "fjbet") ptFjBet(+op.team, op.v, null); else if(op.k === "fjgo") ptFjGo(); else ptSeq(op); } else ptUpSend({t:"op", op}); }
 const ptSets = new Map();
 function ptFlush(el){ const t = ptSets.get(el); if(!t) return; ptClr(t); ptSets.delete(el); if(!el.isConnected) return; ptDo({k:"set", r:ptPath(el), v:el.value}); }
 if(PT.on){
@@ -208,6 +224,8 @@ if(PT.on){
     if(ptTyping(el) || el.tagName === "SELECT" || el.tagName === "OPTION") return;   // focusing a box stays here
     const wa = el.closest("#wco [data-wca]");
     if(el.closest("#clue [data-jlock]")){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#jlIn"); ptDo({k:"jl", v:i ? i.value : ""}); return; }
+    const fb = el.closest("#clue [data-fb]");   // secret bets: Show and Lock in are for this screen, the number goes only to the TV
+    if(fb && fb.dataset.fb !== "change"){ e.preventDefault(); e.stopImmediatePropagation(); if(!fb.disabled && !fbLocal(fb)) ptDo({k:"fjgo"}); return; }
     if(wa && wa.dataset.wca === "peek") return;   // Show it / Hide it is only for this screen
     if(wa && wa.dataset.wca === "lock"){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#wcIn"); ptDo({k:"wcpriv", team:WC.open, v:i ? i.value : ""}); return; }
     if(wa && wa.dataset.wca === "force" && WC.st && WC.st.sure){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcforce"}); return; }
@@ -224,7 +242,8 @@ if(PT.on){
     if(ptTyping(el)) ptFlush(el); else ptDo({k:"set", r:ptPath(el), v:el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value}); }, true);
   addEventListener("keydown", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target)) return; const el = e.target;
     if(ptPriv(el)){ if(e.key === "Enter" && el.id === "jlIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"jl", v:el.value}); return; }
-      if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); } return; }
+      if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); }
+      if(e.key === "Enter" && el.dataset.fbv != null){ e.preventDefault(); e.stopImmediatePropagation(); fbTry(+el.dataset.fbv); } return; }
     if(/^(Tab|Shift|Control|Alt|Meta|CapsLock|Arrow\w+|PageUp|PageDown|Home|End)$/.test(e.key)) return;   // moving around stays here
     if(ptTyping(el)){ if(e.key !== "Enter" && e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); ptFlush(el); }
     else { if((e.key === "Enter" || e.key === " ") && el.matches && el.matches("button,a,[role=button],summary,label")) return;   // turns into a click
@@ -331,6 +350,12 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   adopt(names){ if($("#setup").hidden || S.ffa) return; S.teams = names.map((n, i) => Object.assign(S.teams[i] || {score:0}, {name:n})); renderTeamInputs(); },
   view(k){ const names = this.teams(), sc = S.teams.map(t => t.score || 0), c = S.cur;
     if($("#game").hidden) return {h:"Trivia Night", sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. The host starts the game on the TV."}]};
+    if(FJ.st && !c){ const f = FJ.st, bl = [];   // 10.22: the Final Question
+      if(!f.elig.includes(k)) bl.push({b:"big", t:"You need points to bet, so you sit this one out."});
+      else if(f.stage === "bets" && !fbState().in[k]) bl.push({b:"big", t:`Your secret bet? From 0 to ${sc[k].toLocaleString("en-US")}.`, hot:true}, {b:"in", a:"bet", ph:"Your bet", num:true, go:"Lock in"});
+      else if(f.stage === "bets") bl.push({b:"msg", t:"Your bet is in, and hidden." + (fbLeft().length ? ` Waiting for ${fbLeft().map(i => names[i]).join(", ")}.` : ""), k:"ok"}, {b:"btns", items:[["unbet", "Change my bet", "ghost"]]});
+      else if(f.stage === "clue") bl.push({b:"big", t:"Write your answer down.", hot:true});
+      bl.push(ptScores(names, sc, k)); return {h:"Final Question", sub:(catById(f.cat) || {}).name || "", tone:k, blocks:bl}; }
     if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.lockAns != null && c.lockBy === k ? c.lockAns : c.ptAns && c.ptAns[k], bl = [];
       if(c.wagerStage) bl.push({b:"big", t:"Bets are being placed on the TV."});
       else if(!c.revealed && (S.turn || 0) !== k) bl.push({b:"q", t:p.q || ""}, {b:"big", t:names[S.turn || 0] + " are answering."});
@@ -350,6 +375,7 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
     const items = []; LV.forEach(l => S.cats.forEach(id => items.push({a:"pick", v:`${id}|${l}`, t:String(l), off:!!S.done[`${id}-${l}`]})));
     return {h:"Your pick!", sub:"Choose a clue", tone:k, blocks:[{b:"grid", heads:S.cats.map(id => (catById(id) || {}).name || id), items}, ptScores(names, sc, k)]}; },
   act(k, a, v){ const c = S.cur;
+    if(a === "unbet"){ if(fbOn() && fbState().in[k]) fbChange(k); return; }
     if(a === "pick"){ if(c || $("#game").hidden || S.ended || (S.turn || 0) !== k) return; const [id, l] = v.split("|");
       if(!S.cats.includes(id) || !LV.includes(+l) || S.done[`${id}-${l}`]) return; openClue(id, +l); return; }
     /* 10.11 (Osman: "when it's not the team's turn I should not have the option to answer" and "two buttons, one lock it in and one reveal

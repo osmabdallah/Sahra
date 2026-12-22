@@ -8,7 +8,7 @@
 const SG = [
   {id:"modeJn", key:"jn", tour:"trivia", cat:"Trivia", sub:"Pick your teams. Pick your categories. Pick your poison.",
    ic:{bg:"linear-gradient(150deg,#2240e0,#0a1680)", ink:"#ffd21a", t:"500", font:'Anton,Impact,sans-serif', sz:.4},
-   news:[["10.21", "Lock in marks answers better: a letter is enough on A, B, C clues, and a wrong number no longer passes."], ["10.20", "Lock in an answer, then Reveal answer shows it and marks it."], ["10.18", "Play it in a party: every phone runs the game."], ["10.3", "A first-time guide walks new players through setup and the board."], ["10.2", "New name, and the last clue is now the Final Question."]]},
+   news:[["10.22", "Final Question bets are secret until the answer is revealed."], ["10.21", "Lock in marks answers better: a letter is enough on A, B, C clues, and a wrong number no longer passes."], ["10.20", "Lock in an answer, then Reveal answer shows it and marks it."], ["10.18", "Play it in a party: every phone runs the game."], ["10.3", "A first-time guide walks new players through setup and the board."], ["10.2", "New name, and the last clue is now the Final Question."]]},
   {id:"modeHot", key:"hot", tour:"hs", cat:"Trivia", ic:{bg:"radial-gradient(circle at 50% 40%,#13704a,#0c4a2c 60%,#062616)", ink:"#f6ecd0", t:"×2", font:'"Abril Fatface",Georgia,serif', sz:.44, chip:"#ef6a5b"},
    news:[["10.18", "Play it in a party: pick cards and bank from any phone."], ["10.3", "A first-time guide explains the pot, banking and the risk."]]},
   {id:"modeTc", key:"tc", tour:"tc", cat:"Party", isNew:1, ic:{bg:"linear-gradient(135deg,#d7263d 0 50%,#1f5fd6 50%)", ink:"#fff", t:"10", font:'Anton,Impact,sans-serif', sz:.5, sh:".05em .05em 0 #000"},

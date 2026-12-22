@@ -144,3 +144,10 @@ Osman: "Go through all the games and do trial runs on them. Ensure that everythi
 - Facts: `additions/facts.json`, checked 22 December 2026. Film lists say "before Avengers: Doomsday"; refresh them when its run ends.
 - Photo clues, backup pictures from Wikipedia (photofix.js): flags, maps and logos are skipped unless it is a logo clue, and the picture is asked for at 960 px, a standard Wikipedia width.
 - Phones: the "?" sits next to Menu. TV: bigger clue card. New Store pictures, guides and version history.
+
+## v10.22 (2026-12-22): secret bets in the Final Question
+Osman said yes to hiding the Final Question bets until every team has bet.
+- `additions/finalbets.js` replaces the "bets" screen: dots while typing, Lock in per team, "Bet is in", Change. Show the clue opens when all are in; going on without a team takes a second tap and counts as 0. The numbers appear with the answer, as before.
+- Party (`ptFj...` in party.js): a bet goes only to the TV, like the guesses in Who Is Closest?, and the numbers are shared when the clue opens. Teams can bet from their phone's panel.
+- A bet above the team's score is now refused with a message. It used to be cut down without saying so.
+- Party: a TV reloaded within 0.4 s of a tap lost that tap, and the phones stopped following. The action list is now also saved when the page closes.
