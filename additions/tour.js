@@ -9,11 +9,11 @@ const TOURS = {
     {t:"Welcome to Trivia Night", d:"Teams take turns picking a tile from the board. The clue opens big on the screen, and a right answer wins the tile's points. Highest score at the end wins."},
     {el:"#teamsPanel", t:"Your teams", d:"Name up to six teams. Playing solo? Each player can be a team of one."},
     {el:"#catPanel", t:"Pick six categories", d:"These become the six columns of the board. Browse the sections, search, or press Random 6. Mixes pull from several categories at once."},
-    {el:() => { const o = $("#optFinal"); return o && o.closest(".panel, .sutiles, .suopts, details, section > div"); }, t:"House rules", d:"Wagers, steals, phone boards, a final question and more. Everything starts off: turn on what your group likes."},
-    {el:"#start", t:"Start the game", d:"Mirror this laptop to the TV, then press Start. One person runs the board from the laptop while everyone watches."}],
+    {el:() => { const o = $("#optFinal"); return o && o.closest(".panel, .sutiles, .suopts, details, section > div"); }, t:"House rules", d:"Lock in answers is on: the team on turn can type its answer before the reveal. Power-ups, wagers and a final question start off. Turn on what your group likes."},
+    {el:"#start", t:"Start the game", d:"Put this screen on the TV, then press Start. Run the board from here, or open a party from the home screen and play from your phones."}],
   "trivia-play": [
     {el:"#board", t:"The board", d:"The team whose turn it is picks a tile. Bigger numbers are harder clues. Played tiles go dark."},
-    {el:"#scores", t:"Scores", d:"Mark each answer right or wrong on the clue card, and the points land here."}],
+    {el:"#scores", t:"Scores", d:"After Reveal answer, tick right or wrong on the clue card and the points land here. An answer that was locked in is marked for you, and you can change it."}],
   "bid-setup": [
     {t:"Welcome to Bidding Wars", d:"Each lot shows only a title and its categories. Teams bid for the right to answer it. Win the bid and answer right to earn what you bid; get it wrong and you lose it."},
     {el:"#bidSetup .bwtiers", t:"Three tiers", d:"Lots come in Entry, Medium and Expert. Harder lots open at higher bids."},
@@ -26,7 +26,7 @@ const TOURS = {
     {el:() => { const p = document.querySelectorAll("#hsSetup .hspanel"); return p[1]; }, t:"Rules", d:"Turns per team, a swap for a clue you don't like, passing the pot and more."},
     {el:"#hsStart", t:"Take a seat", d:"Press here to put the first team in the hot seat."}],
   "cr-setup": [
-    {t:"Welcome to The Crowd Says", d:"We asked a crowd a question. Your job is to guess what they said. Two teams, and the TV is the host: it reads everything out and keeps score. One person types what players say."},
+    {t:"Welcome to The Crowd Says", d:"We asked a crowd a question. Your job is to guess what they said. Two teams, and the TV is the host: it reads everything out and keeps score. One person types what players say, or each team answers on its phone in a party."},
     {el:"#cro .crpanel", t:"Your two teams", d:"Name the teams. They face off on every question."},
     {el:() => document.querySelectorAll("#cro .crpanel")[1], t:"Rounds and rules", d:"How many rounds (the last ones count double and triple), the steal after three strikes, and the host's voice."},
     {el:"#cro .crbar .go", t:"Start", d:"Each round opens with a 3, 2, 1 countdown, then the question."}],
@@ -43,7 +43,7 @@ const TOURS = {
     {el:"#tco .tctopics", t:"Topics", d:"Pick only what your group knows: classic films and music, geography, football and more. Lists only come from the topics you leave on."},
     {el:"#tco .tcbar .go", t:"Start", d:"The team that starts swaps every list."}],
   "tc-play": [
-    {el:"#tco .tchead", t:"The list", d:"Ten answers, ranked. Any order counts."},
+    {el:"#tco .tchead", t:"The list", d:"A ranked top ten, or a Name ten list where any ten right answers will do. Say them in any order."},
     {el:"#tco .tcgrid", t:"The slots", d:"Right answers fill in with the team's colour. Tap a hidden slot to count an answer said out loud that the game didn't catch."},
     {el:"#tco .tcside.now", t:"Whose turn", d:"The glowing side is up. The X marks are strikes. Run out and your team sits out the rest of the list."},
     {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."},
@@ -105,6 +105,7 @@ function trHelp(){ let b = $("#tourHelp"); const k = trContext();
   if(!b){ b = document.createElement("button"); b.id = "tourHelp"; b.type = "button"; b.textContent = "?"; b.title = "How this screen works"; b.setAttribute("aria-label", "Show the guide for this screen"); document.body.appendChild(b);
     b.onclick = () => { const k2 = trContext(); if(k2) trStart(k2); }; }
   b.hidden = !k || trOn(); if(b.hidden) return;
+  b.hidden = b.hidden || !!($("#card") && !$("#card").hidden);   // 10.21: not over an open clue's buttons
   /* sit above any bar pinned to the bottom (setup bars, the score bar) so it never covers Main menu */
   let lift = 0; document.querySelectorAll(".sbbar, #scores, .crbar, .tcbar, .wcbar").forEach(e => { if(!trVis(e)) return; const r = e.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.left < 80) lift = Math.max(lift, innerHeight - r.top); });
   b.style.bottom = lift ? `${Math.round(lift + 10)}px` : ""; }

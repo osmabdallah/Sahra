@@ -138,17 +138,28 @@ function ptResend(){ if(PT.host || !PT.rl) return; const now = ptNow(); if(now -
 function ptApply(e, replay){ if(+e.seq !== PT.seq + 1) return false; PT.seq = +e.seq;
   if(replay) PTX.runTo(+e.t);
   PTX.seed(e.seed); PT.applying = true;
-  try{ ptRun(e.op || {}); }catch(err){ console.warn("party action", err); } finally{ PT.applying = false; }
+  const held = (e.op || {}).k === "set" ? [] : ptHold();
+  try{ ptRun(e.op || {}); }catch(err){ console.warn("party action", err); } finally{ PT.applying = false; ptUnhold(held); }
   const g = ptGame(); if(g !== PT.gPrev){ PT.gPrev = g; if(g && g.adopt) try{ PT.applying = true; g.adopt(PT.teams); }catch(err){} finally{ PT.applying = false; } }   // a game opened: it takes the party's teams
   if(PT.host && typeof WC !== "undefined" && WC.st && WC.st.stage === "ask"){ const h = ptWcHeld(); for(const k in h) if(!WC.st.in[k]) delete h[k]; }
   if(!replay) ptPaint(); return true; }
+/* 10.21: words being typed on this device that the others don't have yet. A box keeps its shared text while an action runs, so every device
+   plays the action with the same words; what was typed here goes back in the box after. (Before, a box that was only focused, like Top Ten
+   Clash's on the TV, dropped what another device typed, and the scores went different ways.) */
+const ptDirty = new Map();
+function ptHold(){ const h = []; ptDirty.forEach((agreed, el) => { if(!el.isConnected){ ptDirty.delete(el); return; }
+    h.push({el, id:el.id, typed:el.value, agreed, focus:el === document.activeElement}); el.value = agreed; }); return h; }
+function ptUnhold(h){ h.forEach(x => { let el = x.el;
+    if(!el.isConnected){ ptDirty.delete(el); el = x.id ? document.getElementById(x.id) : null; if(!el || !ptTyping(el) || el.value !== x.agreed) return;   // the screen was drawn again
+      ptDirty.set(el, x.agreed); ptSets.set(el, PTX.nativeTimeout(() => ptFlush(el), 250)); if(x.focus) el.focus({preventScroll:true}); }
+    if(el.value === x.agreed) el.value = x.typed; else ptDirty.delete(el); }); }
 function ptRun(op){ const el = op.r ? ptFind(op.r) : null;
   switch(op.k){
     case "click": if(!el) return ptLost(op); if(typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true})); return;
-    case "set": { if(!el) return ptLost(op); const mine = el === document.activeElement, cur = el.value;
+    case "set": { if(!el) return ptLost(op); const mine = ptDirty.has(el), cur = el.value;
       if(el.type === "checkbox" || el.type === "radio") el.checked = op.v === "1"; else el.value = op.v;
       el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true}));
-      if(mine && cur !== op.v && el.value === op.v) el.value = cur;   // still typing here: keep what's newer
+      if(mine){ if(cur !== op.v && el.value === op.v){ ptDirty.set(el, op.v); el.value = cur; } else ptDirty.delete(el); }   // still typing here: keep what's newer
       return; }
     case "key": { const t = el || document.body, ev = new KeyboardEvent("keydown", {key:op.key, code:op.code, keyCode:op.kc, which:op.kc, bubbles:true, cancelable:true});
       Object.defineProperty(ev, "keyCode", {get:() => op.kc}); const ok = t.dispatchEvent(ev);
@@ -191,7 +202,7 @@ const ptMineUI = el => !!(el.closest && el.closest("#splash,#tour,#tourHelp,#tip
 const ptTyping = el => !!el && ((el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file)$/i.test(el.type)) || el.tagName === "TEXTAREA");
 function ptDo(op){ if(PT.host){ if(op.k === "party") ptPartyOp(op); else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, null); else if(op.k === "wcforce") ptWcForce(); else ptSeq(op); } else ptUpSend({t:"op", op}); }
 const ptSets = new Map();
-function ptFlush(el){ const t = ptSets.get(el); if(!t) return; ptClr(t); ptSets.delete(el); ptDo({k:"set", r:ptPath(el), v:el.value}); }
+function ptFlush(el){ const t = ptSets.get(el); if(!t) return; ptClr(t); ptSets.delete(el); if(!el.isConnected) return; ptDo({k:"set", r:ptPath(el), v:el.value}); }
 if(PT.on){
   addEventListener("click", e => { if(PT.applying || !e.isTrusted) return; const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el || ptMineUI(el)) return;
     if(ptTyping(el) || el.tagName === "SELECT" || el.tagName === "OPTION") return;   // focusing a box stays here
@@ -205,6 +216,7 @@ if(PT.on){
     if(navigator.vibrate && !PT.host) try{ navigator.vibrate(15); }catch(_){}
     ptDo({k:"click", r:ptPath(el)}); }, true);
   const ptPriv = el => !!(el && el.matches && el.matches("[data-priv]"));   // a secret guess being typed stays on this device
+  addEventListener("beforeinput", e => { const el = e.target; if(PT.applying || !e.isTrusted || ptMineUI(el) || ptPriv(el) || !ptTyping(el) || ptDirty.has(el)) return; ptDirty.set(el, el.value); }, true);
   addEventListener("input", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target) || ptPriv(e.target)) return; const el = e.target; e.stopImmediatePropagation();
     if(!ptTyping(el)){ ptDo({k:"set", r:ptPath(el), v:el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value}); return; }
     ptClr(ptSets.get(el)); ptSets.set(el, PTX.nativeTimeout(() => ptFlush(el), 250)); }, true);
@@ -236,12 +248,16 @@ function ptGame(){ const vis = s => { const e = $(s); return e && !e.hidden; };
   if(S.mode === "closest" && vis("#wco")) return PT_GAMES.wc;
   if(S.mode === "crowd" && vis("#cro")) return PT_GAMES.cr;
   if(!S.mode && (vis("#game") || vis("#setup"))) return PT_GAMES.jn;
-  if(S.mode === "bidding" || S.mode === "hotseat") return PT_GAMES.wait;
+  if(S.mode === "bidding") return PT_GAMES.bid;
+  if(S.mode === "hotseat") return PT_GAMES.hot;
   return null; }
 const ptTeams = () => { const g = ptGame(); return g ? g.teams() : PT.teams; };
 const ptScores = (names, sc, k) => ({b:"score", items:names.map((n, i) => [n, sc[i], i === k, PT_COLORS[i % 6]])});
-PT_GAMES.wait = {name:"This game", teams:() => (S.mode === "bidding" && typeof BW !== "undefined" && BW.st ? BW.st.teams.map(t => t.name) : S.teams.map(t => t.name)),
-  view:() => ({h:"", blocks:[]})};   // 10.14: these two are played with TV remote on the phone
+/* Hot Seat and Bidding Wars have no team panel: every phone plays them on the game's own screen. 10.21: they take the party's team names too */
+const ptOwn = (name, st, cfg, setup, draw) => ({name, teams:() => (st() ? st().teams : cfg().teams).map(t => t.name || t), view:() => ({h:"", blocks:[]}),
+  adopt(names){ if($(setup).hidden) return; cfg().teams = names.slice(0, 6); draw(); }});
+PT_GAMES.hot = ptOwn("Hot Seat", () => $("#hsSetup").hidden ? HS.st : null, () => HS.cfg, "#hsSetup", () => { hsSave(); renderHsSetup(); });
+PT_GAMES.bid = ptOwn("Bidding Wars", () => $("#bidSetup").hidden ? BW.st : null, () => BW.cfg, "#bidSetup", () => { bwSave(); renderBidSetup(); });
 
 /* Top Ten Clash: the team on turn types an answer or skips */
 const ptTwo = (names, def) => [0, 1].map(i => names[i] || def[i]);
@@ -350,7 +366,31 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   paint(){ const el = $("#ptAns"); if(el) el.remove(); }};   // 10.20: the locked-in answer is on the card itself (lockin.js)
 function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).replace(/[^\d.]/g, "")); if(!isFinite(g)) return false;
     return c.type === "within" ? g >= p.lo && g <= p.hi : Math.abs(g - p.num) <= Math.max(1, p.num * 0.1); }
-  try{ return ansMatch(v, p.a); }catch(e){ return false; } }
+  try{ return ptAnsOk(v, p.a, c.cat); }catch(e){ return false; } }
+/* 10.21: checking a locked-in answer against the clue's. On top of the game's own loose spelling (ansMatch):
+   - A/B/C clues: the letter alone is enough ("A" used to be dropped as the word "a" and marked wrong), and so is the option's own text.
+   - Numbers must be the same number (72442 isn't 62442, World War I isn't World War II), and "4", "four" and "IV" are the same.
+   - What's in brackets counts too, as another name ("Musa (Moses)") or as part of the answer ("Baby (Justin Bieber)").
+   - Song clues need the song and Map Pin needs the city: the singer or the country alone isn't enough (the host can still give half).
+   - A near miss that is itself another answer in the category (Ireland for Iceland, David Villa for David Silva) is wrong, not a typo. */
+const PT_MAIN = new Set(["song", "ntune", "pin"]), PT_NOBR = new Set(["song", "ntune", "songt", "lang", "trans"]), PT_OTHER = {};
+function ptOthersIn(cat){ return PT_OTHER[cat] || (PT_OTHER[cat] = (() => { const s = new Set(); try{ LV.forEach(l => (pool(cat, l) || []).forEach(e => { const a = Array.isArray(e) ? typeof e[1] === "string" && catById(cat).type === "text" ? e[1] : e[0] : F[e] ? F[e][0] : e;
+  if(typeof a === "string") s.add(ptWords(ptNumFix(a.split("\n")[0]).replace(/\([^)]*\)/g, " "))); })); }catch(e){} s.delete(""); return s; })()); }
+const PT_NUMW = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
+const PT_ROM = {i:1, ii:2, iii:3, iv:4, v:5, vi:6, vii:7, viii:8, ix:9, x:10, xi:11, xii:12, xiii:13, xiv:14, xv:15, xvi:16};
+const ptNumFix = s => String(s).replace(/['’]s(?![a-z])/gi, "").replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/(\d)[,.\u00a0 ](?=\d{3}(?!\d))/g, "$1");
+const ptWords = s => { const w = ansNorm(s).split(" "); return w.map((t, i) => PT_NUMW.includes(t) ? String(PT_NUMW.indexOf(t)) : i && PT_ROM[t] ? String(PT_ROM[t]) : t).join(" "); };
+const ptDigits = s => (s.match(/\d+/g) || []).join("");
+function ptAnsOk(v, a, cat){ const typed = ptNumFix(v).trim(), full = ptNumFix(String(a).split("\n")[0]).trim(), abc = full.match(/^([A-D])\)\s*(.+)$/i);
+  let cands = [full]; if(PT_MAIN.has(cat) && !abc && (cat === "pin" || !/\)$/.test(full))){ const k = full.replace(/\([^)]*\)/g, m => "_".repeat(m.length)).lastIndexOf(","); if(k > 0) cands = [full.slice(0, k)]; }
+  if(abc){ const l = typed.match(/^(?:option |answer )?\(?([a-d])(?:\)?[.:]?$|[).:]\s*\S)/i); if(l) return l[1].toLowerCase() === abc[1].toLowerCase(); cands = [abc[2], abc[2].split(":")[0]]; }
+  const out = new Set(), whole = [full, ...cands].map(c => ptWords(c.replace(/[()]/g, " ")));   // whole: the answer with its brackets, typed out in full
+  cands.forEach(c => { ansVariants(c).forEach(x => out.add(x));
+    if(!abc && (!PT_NOBR.has(cat) || /[\u0600-\u06ff]/.test(c))) (c.match(/\(([^)]*)\)/g) || []).forEach(b => { if(b.split(" ").length <= 4) ansVariants(b.slice(1, -1)).forEach(x => out.add(x)); }); });
+  const g = ptWords(typed); if(!g) return !!typed && typed === full.replace(/\([^)]*\)/g, "").trim();
+  const ws = [...out].filter(Boolean).map(ptWords); if(ws.includes(g) || whole.includes(g)) return true;
+  const other = !abc && ptOthersIn(cat).has(g), has = (x, y) => ` ${x} `.includes(` ${y} `), same = w => !!w && ptDigits(g) === ptDigits(w);
+  return !other && whole.some(w => same(w) && lev(g, w) <= (w.length > 8 ? 2 : 0)) || ws.some(w => same(w) && ansMatch(g, w) && (!other || has(g, w) || has(w, g))); }
 
 
 

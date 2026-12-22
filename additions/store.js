@@ -8,17 +8,17 @@
 const SG = [
   {id:"modeJn", key:"jn", tour:"trivia", cat:"Trivia", sub:"Pick your teams. Pick your categories. Pick your poison.",
    ic:{bg:"linear-gradient(150deg,#2240e0,#0a1680)", ink:"#ffd21a", t:"500", font:'Anton,Impact,sans-serif', sz:.4},
-   news:[["10.3", "A first-time guide walks new players through setup and the board."], ["10.2", "New name, and the last clue is now the Final Question."]]},
+   news:[["10.21", "Lock in marks answers better: a letter is enough on A, B, C clues, and a wrong number no longer passes."], ["10.20", "Lock in an answer, then Reveal answer shows it and marks it."], ["10.18", "Play it in a party: every phone runs the game."], ["10.3", "A first-time guide walks new players through setup and the board."], ["10.2", "New name, and the last clue is now the Final Question."]]},
   {id:"modeHot", key:"hot", tour:"hs", cat:"Trivia", ic:{bg:"radial-gradient(circle at 50% 40%,#13704a,#0c4a2c 60%,#062616)", ink:"#f6ecd0", t:"×2", font:'"Abril Fatface",Georgia,serif', sz:.44, chip:"#ef6a5b"},
-   news:[["10.3", "A first-time guide explains the pot, banking and the risk."]]},
+   news:[["10.18", "Play it in a party: pick cards and bank from any phone."], ["10.3", "A first-time guide explains the pot, banking and the risk."]]},
   {id:"modeTc", key:"tc", tour:"tc", cat:"Party", isNew:1, ic:{bg:"linear-gradient(135deg,#d7263d 0 50%,#1f5fd6 50%)", ink:"#fff", t:"10", font:'Anton,Impact,sans-serif', sz:.5, sh:".05em .05em 0 #000"},
-   news:[["10.1", "Skip passes the turn with no strike. If every team skips, the list ends."], ["10.0", "New game: two teams race down the same top-ten list."]]},
+   news:[["10.13", "66 new Name ten lists: Friends characters, Beatles songs, pasta shapes and more."], ["10.6", "Pick your topics, and swap out a list nobody knows."], ["10.1", "Skip passes the turn with no strike. If every team skips, the list ends."], ["10.0", "New game: two teams race down the same top-ten list."]]},
   {id:"modeCr", key:"cr", tour:"cr", cat:"Party", isNew:1, ic:{bg:"radial-gradient(ellipse at 50% 0%,#6b2483,#2a0f3d 75%)", ink:"#2a0f3d", t:"38", font:'"Bebas Neue",Impact,sans-serif', sz:.4, chip:"#ff8a1f"},
-   news:[["10.1", "The host talks, every round opens with a 3, 2, 1 countdown, and Survey says... gets a drumroll."], ["10.0", "New game: guess what the crowd said, face-offs, steals and all."]]},
+   news:[["10.18", "In a party, teams buzz in and answer on their phones."], ["10.1", "The host talks, every round opens with a 3, 2, 1 countdown, and Survey says... gets a drumroll."], ["10.0", "New game: guess what the crowd said, face-offs, steals and all."]]},
   {id:"modeWc", key:"wc", tour:"wc", cat:"Trivia", isNew:1, ic:{bg:"linear-gradient(180deg,#0b2a30 0 24%,#ffc928 24% 76%,#0b2a30 76%)", ink:"#0b2a30", t:"1.2×", font:'"Big Shoulders Display",Impact,sans-serif', sz:.4},
    news:[["10.17", "New game: guess the number in secret, and score how many times off you were."]]},
   {id:"modeBid", key:"bid", tour:"bid", cat:"Strategy", ic:{bg:"radial-gradient(circle at 50% 40%,#1a1d24,#07090c 70%)", ink:"#ffd21a", t:"$", font:'"Share Tech Mono",monospace', sz:.6, sh:"0 0 .12em #ffb300"},
-   news:[["10.3", "A first-time guide explains tiers, bids and the rules."]]},
+   news:[["10.21", "Fixed on phones: the clue opens after SOLD! again."], ["10.18", "Play it in a party: bid from any phone."], ["10.3", "A first-time guide explains tiers, bids and the rules."]]},
 ];
 const ST = {tab:"today", game:null, q:"", plays:store.get("sh_plays", {})};
 const stBtn = id => document.getElementById(id);
@@ -41,12 +41,12 @@ function stDayGame(){ const d = new Date(), n = Math.floor((d - new Date(d.getFu
 function stHead(title, eyebrow){ return `<header class="sthead">${eyebrow ? `<small>${esc(eyebrow)}</small>` : ""}<h1>${esc(title)}</h1></header>`; }
 
 function stToday(){ const g = stDayGame(), f = stFacts(g), date = new Date().toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"});
-  const noPh = SG.filter(x => stFacts(x).phones === "None"), fresh = SG.filter(x => x.isNew);
+  const noPh = SG.filter(x => ["tc", "cr", "hot"].includes(x.key)), fresh = SG.filter(x => x.isNew);
   return stHead("Today", date)
   + `<article class="stcard sthero" data-open="${g.id}" tabindex="0" role="button" style="background-image:linear-gradient(0deg,rgba(0,0,0,.96),rgba(0,0,0,.88) 34%,rgba(0,0,0,.25) 62%,transparent 80%),url(store/${g.key}-2.jpg);background-position:center 20%">
       <div class="stcardtop"><small>Game of the day</small><h2>${esc(stName(g))}</h2><p>${esc(stTag(g))}</p></div>
       <div class="stcardbar">${stIcon(g, 48)}<span class="strtxt"><b>${esc(stName(g))}</b><small>${esc(g.cat)} · ${esc(f.players)} players</small></span>${stPlayBtn(g, "light")}</div></article>`
-  + `<article class="stcard stlist"><div class="stcardtop dark"><small>Tonight's pick</small><h2>No phones? No problem.</h2><p>Everything runs on the TV. Just gather the group.</p></div>
+  + `<article class="stcard stlist"><div class="stcardtop dark"><small>Tonight's pick</small><h2>No phones? No problem.</h2><p>These run on one screen. Just gather the group.</p></div>
       ${noPh.map(x => stRow(x)).join("")}</article>`
   + (fresh.length ? `<article class="stcard stnew"><div class="stcardtop dark"><small>New in Sahra</small><h2>${["", "A new way", "Two new ways", "Three new ways"][fresh.length] || "New ways"} to play</h2><p>Team against team, answer against answer.</p></div>
       <div class="stduo">${fresh.map(x => `<div class="stduoi" data-open="${x.id}" tabindex="0" role="button"><img src="store/${x.key}-0.jpg" alt="" loading="lazy">
@@ -65,7 +65,7 @@ function stSearch(){ const q = ST.q.trim().toLowerCase();
     return [stName(g), stTag(g), g.cat, b.dataset.tip, f.who, f.phoneNote, f.countAll].join(" ").toLowerCase().includes(q); });
   return stHead("Search")
   + `<div class="stsearch"><input id="stQ" type="search" placeholder="Games, categories and more" value="${esc(ST.q)}" autocomplete="off" aria-label="Search games"></div>`
-  + (!q ? `<div class="stsugg"><h3>Discover</h3>${["Trivia", "Party", "Teams", "Phones", "Football"].map(s => `<button data-q="${s}">⌕ ${s}</button>`).join("")}</div>`
+  + (!q ? `<div class="stsugg"><h3>Discover</h3>${["Trivia", "Party", "Teams", "Phones", "Solo"].map(s => `<button data-q="${s}">⌕ ${s}</button>`).join("")}</div>`
      : hits.length ? `<div class="stranked">${hits.map(g => stRow(g)).join("")}</div>` : `<p class="stnone">No games match “${esc(ST.q)}”.</p>`); }
 
 function stDetail(g){ const f = stFacts(g), b = stBtn(g.id) || {dataset:{}}, tour = (TOURS[g.tour + "-setup"] || []), how = tour.concat(TOURS[g.tour + "-play"] || []).filter(s => s.el);
