@@ -59,7 +59,7 @@ function ptUp(m){ if(!m || typeof m !== "object") return; const id = String(m.id
   if(!c) return; c.seen = Date.now(); c.gone = false;
   if(m.t === "team") ptTeam(c, m.k);
   else if(m.t === "remote"){ c.remote = !!m.on; c.last = ""; }
-  else if(m.t === "rclick" || m.t === "rset" || m.t === "rscroll") ptRemoteDo(m);
+  else if(m.t === "rclick" || m.t === "rset" || m.t === "rscroll") ptRemoteDo(c, m);
   else if(m.t === "act"){ const k = ptMine(c.id), g = ptGame(); if(k != null && g && g.act && k < g.teams().length) try{ g.act(k, String(m.a || ""), m.v == null ? "" : String(m.v).slice(0, 80)); }catch(e){ console.warn("party", e); } } }
 const ptMine = id => { for(const k in PT.cap) if(PT.cap[k] === id) return +k; return null; };
 function ptFree(id){ for(const k in PT.cap) if(PT.cap[k] === id) delete PT.cap[k]; }
@@ -72,12 +72,13 @@ function ptSync(){ if(!PT.on) return; const g = ptGame(), now = Date.now();
   if(g !== PT.gPrev){ PT.gPrev = g; if(g && g.adopt) try{ g.adopt(PT.teams); }catch(e){} ptPaint(); }   // a game opened: it takes the party's teams
   const teams = ptTeams();
   Object.values(PT.cl).forEach(c => { if(!c.gone && now - c.seen > 25000){ c.gone = true; ptPaint(); } if(c.gone || !PT.up) return; const k = ptMine(c.id);
-    let view; try{ view = c.remote || (g === PT_GAMES.wait && k != null) ? ptRemote() : !g ? {h:k == null ? "You're in!" : "You're in, " + PT.teams[k] + "!", blocks:[{b:"big", t:k == null ? "Pick your team below." : "Waiting for a game. Anyone can pick one on the TV or with TV remote below."}]}
+    let view; try{ c.mwait = g === PT_GAMES.wait && k != null; view = c.remote || c.mwait ? {h:"", blocks:[]} : !g ? {h:k == null ? "You're in!" : "You're in, " + PT.teams[k] + "!", blocks:[{b:"big", t:k == null ? "Pick your team below." : "Waiting for a game. Anyone can pick one on the TV, or tap Control the TV below."}]}
       : k == null ? {h:g.name, blocks:[{b:"big", t:"Pick your team below."}]} : k >= teams.length ? {h:g.name, blocks:[{b:"big", t:`This game has ${teams.length} teams. Watch the TV.`}]} : g.view(k); }
     catch(e){ view = {h:g ? g.name : "", blocks:[{b:"big", t:"Look at the TV."}]}; }
-    const msg = {t:"state", code:PT.code, name:c.name, k, remote:!!c.remote, game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
+    const msg = {t:"state", code:PT.code, name:c.name, k, remote:!!c.remote, mirror:!!(c.remote || c.mwait), game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
     const j = JSON.stringify(msg); if(j === c.last) return; c.last = j; ptSend(c.id, msg); });
   if(g && g.paint) try{ g.paint(); }catch(e){}
+  if(now - PT.ms.at > 330){ PT.ms.at = now; ptMirror(); }
   ptChip(); }
 
 /* ---------- the games ---------- */
@@ -91,7 +92,7 @@ function ptGame(){ const vis = s => { const e = $(s); return e && !e.hidden; };
 const ptTeams = () => { const g = ptGame(); return g ? g.teams() : PT.teams; };
 const ptScores = (names, sc, k) => ({b:"score", items:names.map((n, i) => [n, sc[i], i === k, PT_COLORS[i % 6]])});
 PT_GAMES.wait = {name:"This game", teams:() => (S.mode === "bidding" && typeof BW !== "undefined" && BW.st ? BW.st.teams.map(t => t.name) : S.teams.map(t => t.name)),
-  view:() => ptRemote()};   // 10.14: these two are played with TV remote on the phone
+  view:() => ({h:"", blocks:[]})};   // 10.14: these two are played with TV remote on the phone
 
 /* Top Ten Clash: the team on turn types an answer or skips */
 const ptTwo = (names, def) => [0, 1].map(i => names[i] || def[i]);
@@ -190,58 +191,63 @@ function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).repl
   try{ return ansMatch(v, p.a); }catch(e){ return false; } }
 
 
-/* ---------- TV remote ----------
-   10.14 (Osman: "I want each game to actually be controllable by phone or by the main screen ... it was annoying having to steer everything
-   with the controller"): any phone in the party can open TV remote. It lists every button and text box the TV shows right now, in the order
-   on the screen, and a tap on the phone presses that button on the TV. So every screen of every game (home, setup, play, the end) can be
-   run from a phone without new code per game, and the TV keeps working on its own. What counts as shown: inside the window, not covered by
-   anything (a dialog on top hides what's under it). Scroll up and down move the TV screen for the rest. Ids are per element and stay while
-   the element lives. The team captain screens above still do the team's own moves; TV remote is for the host's buttons. */
-const PT_RSEL = 'button, [role=button], a.btn, input[type=text], input:not([type]), input[type=search], input[type=number]';
-const PT_RIDS = new WeakMap(); let ptRid = 0; PT.rmap = new Map(); PT.rscan = null; PT.rat = 0;
-const ptRidOf = el => { let i = PT_RIDS.get(el); if(!i){ i = ++ptRid; PT_RIDS.set(el, i); } return i; };
-/* the screen on top (a dialog, else the game's own screen): buttons scrolled out of sight still count when they belong to it, so Start at the
-   bottom of a long setup shows on the phone, and a tap scrolls the TV to it first */
-function ptLayer(){ let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); while(el && el.parentElement && el.parentElement !== document.body) el = el.parentElement; return el; }
-function ptShown(el, layer){ const r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4 || getComputedStyle(el).visibility === "hidden") return false;
-  const x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 2), y = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 2);
-  if(r.bottom < 2 || r.top > innerHeight - 2 || r.right < 2 || r.left > innerWidth - 2) return !!layer && layer.contains(el);
-  const hit = document.elementFromPoint(x, y); return !!hit && (hit === el || el.contains(hit) || (hit.closest("label") && hit.closest("label").contains(el))); }
-const ptLabel = el => String(el.getAttribute("aria-label") || (el.matches("input") ? el.placeholder || el.getAttribute("aria-label") || "Text" : el.innerText || el.textContent) || el.title || "").replace(/\s+/g, " ").trim().slice(0, 44);
-/* the heading a button sits under on the TV ("Turns per team" above 3 4 5 6 7 8), so the phone can group them: the nearest earlier
-   sibling, a few levels up, that has short text and no buttons of its own */
-function ptGroup(el){ let n = el;
-  for(let up = 0; up < 5 && n.parentElement && n.parentElement !== document.body; up++){ const p = n.parentElement;
-    for(let s = n.previousElementSibling; s; s = s.previousElementSibling){ if(s.matches(PT_RSEL) || s.querySelector(PT_RSEL)) continue;
-      const t = (s.innerText || "").replace(/\s+/g, " ").trim(); if(t.length >= 2 && t.length <= 40 && !/[.!?]$/.test(t)) return t; if(t.length > 40) continue; }
-    n = p; }
-  return ""; }
-function ptScanTV(){ const now = Date.now(); if(PT.rscan && now - PT.rat < 400) return PT.rscan; PT.rat = now; PT.rmap = new Map();
-  const items = [], layer = ptLayer();
-  document.querySelectorAll(PT_RSEL).forEach(el => { if(el.closest("#ptJoinBtn") || el.id === "ptJoinBtn") return; if(el.closest("[hidden]") || !ptShown(el, layer)) return;
-    const t = ptLabel(el); if(!t) return; const id = ptRidOf(el); PT.rmap.set(id, el); const gr = ptGroup(el);
-    if(el.matches("input")) items.push({b:"in", a:"rset:" + id, ph:t + (el.value && el.value !== t ? " (now " + el.value.slice(0, 20) + ")" : ""), go:"Send", gr});
-    else items.push([id, t, el.getAttribute("aria-pressed") === "true" || el.classList.contains("on") ? 1 : 0, el.disabled ? 1 : 0, el.matches(".primary,.go,.btn.big,#modeGo") ? 1 : 0, gr]); });
-  const sc = ptScroller(); PT.rscan = {items, up:sc.up, down:sc.down}; return PT.rscan; }
-function ptScroller(){ const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2); let el = hit;
-  while(el && el !== document.body){ const st = getComputedStyle(el); if(/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 4) break; el = el.parentElement; }
-  if(!el || el === document.body) el = document.scrollingElement;
-  return {el, up:el.scrollTop > 4, down:el.scrollTop + el.clientHeight < el.scrollHeight - 4}; }
-function ptRemote(){ const s = ptScanTV(), bl = [], run = [];
-  const flush = () => { if(run.length) bl.push({b:"remote", items:run.splice(0).map(x => x.slice(0, 5))}); }; let gr = null;
-  s.items.forEach(it => { const g = Array.isArray(it) ? it[5] : it.gr; if(g !== gr){ flush(); gr = g; if(g) bl.push({b:"rh", t:g}); }
-    if(Array.isArray(it)) run.push(it); else { flush(); const {gr:_, ...b} = it; bl.push(b); } }); flush();
-  if(s.up || s.down) bl.push({b:"btns", items:[["rscroll:-1", "▲ Scroll up", s.up ? "ghost" : "ghost off"], ["rscroll:1", "▼ Scroll down", s.down ? "ghost" : "ghost off"]]});
-  if(!bl.length) bl.push({b:"big", t:"Nothing to press on the TV right now."});
-  const g = ptGame(); return {h:"TV remote", sub:(g ? g.name : $("#titleScreen") && !$("#titleScreen").hidden ? "Home screen" : "Sahra") + " · tap a button to press it on the TV", blocks:bl}; }
-function ptRemoteDo(m){ try{
-  if(m.t === "rscroll"){ const sc = ptScroller(); sc.el.scrollBy({top:(+m.v > 0 ? 1 : -1) * sc.el.clientHeight * .7, behavior:"smooth"}); PT.rscan = null; return; }
-  const el = PT.rmap.get(+m.el); if(!el || !el.isConnected || el.disabled || !ptShown(el, ptLayer())) return;
-  const r = el.getBoundingClientRect(); if(r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block:"center", behavior:"smooth"});
-  if(m.t === "rclick"){ el.click(); }
-  else if(m.t === "rset" && el.matches("input")){ el.value = String(m.v == null ? "" : m.v).slice(0, 80); el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true}));
-    el.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", code:"Enter", bubbles:true, cancelable:true})); }
-  PT.rscan = null; }catch(e){ console.warn("party remote", e); } }
+/* ---------- TV mirror (10.15) ----------
+   Osman, after trying 10.14's button list: "we want it to be in the exact same format as on the TV ... a mirror of the TV on your phone, but
+   clickable". So a phone that taps Control the TV gets the TV screen itself: every ~0.35 s, when the screen changed, the TV copies what is
+   showing (hidden screens, scripts and canvases left out), gzips it and sends it to those phones only. The phone draws it with the TV's own
+   styles (tv-styles.css, written by apply.py) at the TV's size, scaled to fit, and patches only what changed, so it doesn't flicker.
+   A tap on the phone names the element by its place in that copy (snapshot number + order in the page), and the TV clicks the same element.
+   Text boxes type through, and scrolling either screen scrolls the other. Every team can press everything, except Reveal answer, which only
+   the team whose turn it is can press (Osman). A phone with no team can press everything. */
+const PT_SKIP = new Set(["SCRIPT", "NOSCRIPT", "TEMPLATE", "CANVAS", "VIDEO", "AUDIO", "IFRAME", "LINK", "META", "OBJECT", "EMBED"]);
+PT.ms = {seq:0, html:"", nodes:[], keep:[], busy:false, at:0, sent:""};
+function ptSnap(){ const nodes = [], scr = [];
+  const walk = (src, out) => { for(const ch of src.childNodes){
+      if(ch.nodeType === 3){ out.appendChild(document.createTextNode(ch.nodeValue)); continue; }
+      if(ch.nodeType !== 1 || PT_SKIP.has(ch.tagName) || ch.hidden) continue;
+      const svg = ch instanceof SVGElement; if(!svg && ch.offsetParent === null && getComputedStyle(ch).display === "none") continue;
+      const c = ch.cloneNode(false); nodes.push(ch); const n = nodes.length - 1;
+      for(const a of [...c.attributes]) if(/^on/i.test(a.name)) c.removeAttribute(a.name);
+      if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.value); }
+      else if(ch.tagName === "TEXTAREA") c.textContent = ch.value;
+      else if(ch.tagName === "SELECT") c.setAttribute("data-v", ch.value);
+      if(ch.disabled) c.setAttribute("disabled", "");
+      if(!svg && (ch.scrollTop > 0 || ch.scrollLeft > 0)) scr.push([n, ch.scrollTop, ch.scrollLeft]);
+      out.appendChild(c); if(ch.tagName !== "TEXTAREA") walk(ch, c); } };
+  const box = document.createElement("body"); walk(document.body, box);
+  const at = e => [...e.attributes].filter(a => !/^on/i.test(a.name)).map(a => [a.name, a.value]);
+  const se = document.scrollingElement;
+  return {nodes, html:box.innerHTML, meta:{w:innerWidth, h:innerHeight, hattr:at(document.documentElement), body:at(document.body), scr, top:se.scrollTop, left:se.scrollLeft}}; }
+async function ptZip(s){ if(typeof CompressionStream === "undefined") return {raw:s};
+  const b = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer(); const u = new Uint8Array(b); let t = "";
+  for(let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return {gz:btoa(t)}; }
+function ptMirror(){ const M = PT.ms; if(M.busy || !PT.up) return; const who = ptLive().filter(c => c.remote || c.mwait); if(!who.length) return;
+  let s; try{ s = ptSnap(); }catch(e){ console.warn("party mirror", e); return; }
+  const key = s.html + JSON.stringify(s.meta), fresh = key !== M.sent; if(fresh){ M.seq++; M.sent = key; M.keep.push({seq:M.seq, nodes:s.nodes}); if(M.keep.length > 6) M.keep.shift(); M.last = s; }
+  const need = who.filter(c => fresh || c.mseq !== M.seq); if(!need.length) return;
+  M.busy = true; const seq = M.seq, last = M.last;
+  ptZip(last.html).then(z => { need.forEach(c => { c.mseq = seq; ptSend(c.id, Object.assign({t:"mirror", seq}, last.meta, z)); }); }).catch(e => console.warn("party mirror", e)).then(() => { M.busy = false; }); }
+const ptNodeAt = (seq, n) => { const k = PT.ms.keep.find(x => x.seq === +seq); const el = k && k.nodes[+n]; return el && el.isConnected ? el : null; };
+/* whose turn it is right now, for the Reveal answer rule; null when the game has no turns */
+function ptTurn(){ try{ const g = ptGame();
+  if(g === PT_GAMES.jn) return S.turn || 0;
+  if(g === PT_GAMES.tc) return TC.st ? TC.st.turn : null;
+  if(S.mode === "hotseat" && HS.st) return hsSeat();
+  }catch(e){} return null; }
+const ptIsReveal = el => !!el.closest('[data-act="reveal"]') || /^\s*(reveal|show)( the)? answer/i.test(el.closest("button,[role=button]") ? el.closest("button,[role=button]").innerText : "");
+function ptRemoteDo(c, m){ try{ const k = ptMine(c.id);
+  if(m.t === "rscroll"){ const el = +m.n < 0 ? document.scrollingElement : ptNodeAt(m.s, m.n); if(el){ el.scrollTop = +m.top || 0; el.scrollLeft = +m.left || 0; } return; }
+  const el = ptNodeAt(m.s, m.n); if(!el) return; const ctl = el.closest("button,input,select,textarea");
+  if(ctl && ctl.disabled) return;
+  if(m.t === "rclick"){ const turn = ptTurn();
+    if(k != null && turn != null && turn !== k && ptIsReveal(el)){ ptSend(c.id, {t:"note", msg:`Only ${ptTeams()[turn] || "the team on turn"} can reveal the answer.`}); return; }
+    const r = el.getBoundingClientRect(), o = {bubbles:true, cancelable:true, view:window, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2};
+    try{ el.dispatchEvent(new PointerEvent("pointerdown", o)); el.dispatchEvent(new MouseEvent("mousedown", o)); el.dispatchEvent(new PointerEvent("pointerup", o)); el.dispatchEvent(new MouseEvent("mouseup", o)); }catch(e){}
+    if(typeof el.click === "function") el.click(); else el.dispatchEvent(new MouseEvent("click", o)); }
+  else if(m.t === "rset" && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)){ el.value = String(m.v == null ? "" : m.v).slice(0, 200);
+    el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true}));
+    if(m.enter) el.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", code:"Enter", keyCode:13, which:13, bubbles:true, cancelable:true})); }
+  PT.ms.sent = ""; }catch(e){ console.warn("party remote", e); } }
 
 /* ---------- the TV: party screen, chip and home buttons ---------- */
 function ptPaint(){ ptChip(); ptHome(); if(PT.lobby) ptLobby(); }

@@ -10,7 +10,7 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.14"
+VERSION = "v10.15"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -132,3 +132,11 @@ assert "Jeopardy" not in h and "Night Night" not in h
 
 OUT.write_text(h, encoding="utf-8")
 print("wrote", OUT, len(h), "bytes")
+
+# 9. 10.15: tv-styles.css, every style of the TV page in one file, so a party phone can draw the TV mirror (join.html) with the TV's own look
+#    without loading the whole 4.8 MB page. Paths in it are relative to the repo root, like the page's.
+import re as _re
+fonts = _re.search(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com/[^"]+)"', h)
+css = ("@import url(\"%s\");\n" % fonts.group(1) if fonts else "") + "\n".join(_re.findall(r"<style[^>]*>([\s\S]*?)</style>", h))
+(OUT.parent / "tv-styles.css").write_text(css, encoding="utf-8")
+print("wrote tv-styles.css", len(css), "bytes")
