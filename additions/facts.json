@@ -1,0 +1,151 @@
+{
+ "_about": "Answers that changed after the v9.47 page was built (additions/apply.py puts these in). swap: [old, new, how many times it appears]. add: new clues [category, level, question, answer], put at the end so clues already played keep their place. Checked 22 December 2026.",
+ "swap": [
+  [
+   "1. My twin brother played alongside me.\\n2. I'm Egypt's all-time top scorer.",
+   "1. My twin brother played alongside me.\\n2. I was Egypt's all-time top scorer until Mohamed Salah passed me in 2026.",
+   1
+  ],
+  [
+   "Which Egyptian legend, his country's record goalscorer, became Egypt's head coach in 2024?",
+   "Which Egyptian legend, his country's record goalscorer until 2026, became Egypt's head coach in 2024?",
+   1
+  ],
+  [
+   "Salah's goal against New Zealand drew him level with which legend, his own coach, as Egypt's all-time top scorer?",
+   "Which Egypt coach at the tournament was his country's all-time top scorer until Salah passed him that November?",
+   2
+  ],
+  [
+   "I'm the World Cup's all-time top scorer, with 16 goals.",
+   "I scored 16 World Cup goals, a record until 2026.",
+   1
+  ],
+  [
+   "I was never booked in my career, and I now present Match of the Day.",
+   "I was never booked in my career, and I presented Match of the Day until 2025.",
+   1
+  ],
+  [
+   "2. I play for Zamalek.\\n3. Fans called me 'Gabaski'",
+   "2. I played for Zamalek.\\n3. Fans called me 'Gabaski'",
+   1
+  ],
+  [
+   "Which company owns Dove, Lipton and Knorr?",
+   "Which company owns Dove, Vaseline and Rexona?",
+   1
+  ],
+  [
+   "Tim Cook · Satya Nadella · Sundar Pichai · Andy Jassy",
+   "John Ternus · Satya Nadella · Sundar Pichai · Andy Jassy",
+   1
+  ],
+  [
+   "Which next Grand Theft Auto game returns to Vice City?",
+   "Which Grand Theft Auto game returned to Vice City in November 2026?",
+   1
+  ],
+  [
+   "in HBO's Harry Potter series, due on 25 December 2026?",
+   "in HBO's Harry Potter series (2026)?",
+   1
+  ],
+  [
+   "Which villain is Robert Downey Jr. returning to play in Avengers: Doomsday?",
+   "Which villain does Robert Downey Jr. play in Avengers: Doomsday (2026)?",
+   1
+  ],
+  [
+   "\"as\":\"2026-10-04\",\"a\":[[\"Hossam Hassan\",\"69\",[]],[\"Mohamed Salah\",\"68, still playing\",[\"mo salah\",\"salah\"]],",
+   "\"as\":\"2026-11-14\",\"a\":[[\"Mohamed Salah\",\"70, still playing\",[\"mo salah\",\"salah\"]],[\"Hossam Hassan\",\"69\",[]],",
+   1
+  ],
+  [
+   "(coaching history)\",\"as\":\"2026-10\",\"a\":[[\"Hossam Hassan\",\"2024\"",
+   "(coaching history)\",\"as\":\"2026-12\",\"a\":[[\"Ali Maher\",\"2026\",[\"maher\",\"علي ماهر\"]],[\"Hossam Hassan\",\"2024\"",
+   1
+  ],
+  [
+   ",[\"Bob Bradley\",\"2011\",[\"bradley\"]],[\"Hassan Shehata\",\"2005\",[\"shehata\",\"shehatta\",\"حسن شحاتة\"]]]}",
+   ",[\"Bob Bradley\",\"2011\",[\"bradley\"]]]}",
+   1
+  ],
+  [
+   "(as of the 2026 Singapore Grand Prix)\",\"as\":\"2026-10\"",
+   "(to the end of the 2026 season)\",\"as\":\"2026-12\"",
+   1
+  ],
+  [
+   "[\"Max Verstappen\",\"73\",",
+   "[\"Max Verstappen\",\"76\",",
+   1
+  ],
+  [
+   "[\"Bayern Munich\",\"5\",[\"bayern\",\"bayern munchen\",\"fc bayern\"]],[\"Manchester United\",\"4\"",
+   "[\"Bayern Munich\",\"6\",[\"bayern\",\"bayern munchen\",\"fc bayern\"]],[\"Manchester United\",\"4\"",
+   1
+  ],
+  [
+   "[\"Grand Theft Auto V\",\"230 million\",",
+   "[\"Grand Theft Auto V\",\"235 million\",",
+   1
+  ],
+  [
+   "[\"Red Dead Redemption 2\",\"87 million\",",
+   "[\"Red Dead Redemption 2\",\"89 million\",",
+   1
+  ],
+  [
+   "[\"PUBG: Battlegrounds\",\"75 million\",",
+   "[\"PUBG: Battlegrounds\",\"80 million\",",
+   1
+  ],
+  [
+   "\"t\":\"Highest-grossing films of 2026\",\"d\":\"The ten biggest films of 2026 so far, by worldwide box office\"",
+   "\"t\":\"Highest-grossing films of 2026, to November\",\"d\":\"By worldwide box office, before Avengers: Doomsday came out in December\"",
+   1
+  ],
+  [
+   "\"t\":\"Highest-grossing films of all time\",\"d\":\"Worldwide box office, not adjusted for inflation\"",
+   "\"t\":\"Highest-grossing films of all time\",\"d\":\"Worldwide box office, before Avengers: Doomsday (December 2026)\"",
+   1
+  ],
+  [
+   "\"d\":\"Superhero films ranked by worldwide box office.\"",
+   "\"d\":\"By worldwide box office, before Avengers: Doomsday (December 2026)\"",
+   1
+  ],
+  [
+   "(not the 2009 Avatar, released by Fox)",
+   "(not the 2009 Avatar, released by Fox). Before Avengers: Doomsday, December 2026",
+   1
+  ]
+ ],
+ "add": [
+  [
+   "fb",
+   "200",
+   "Who won the 2026 Ballon d'Or?",
+   "Harry Kane"
+  ],
+  [
+   "sport",
+   "200",
+   "Who won the 2026 Formula 1 world title, the youngest champion ever?",
+   "Kimi Antonelli"
+  ],
+  [
+   "egfb",
+   "200",
+   "Who became Egypt's all-time top scorer in November 2026?",
+   "Mohamed Salah"
+  ],
+  [
+   "egfb",
+   "400",
+   "Who replaced Hossam Hassan as Egypt coach in November 2026?",
+   "Ali Maher"
+  ]
+ ]
+}

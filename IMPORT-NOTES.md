@@ -131,3 +131,15 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - additions/lockin.js: the clue card has a box for the team on turn. Lock in hides the answer ("🔒 Team 1 locked in an answer", Change undoes it). Reveal answer shows "Team 1 said ..." with ✓ Correct or ✕ Not quite and ticks the points for a right answer; the host can change the tick. A wrong answer gets no tick (nothing taken off unless the host picks −).
 - Optional twice over: any clue can go straight to Reveal answer, and "Lock in answers" in Trivia Night setup (on by default) turns the box off.
 - In a party the box is on every device's card and on the team's phone panel; what's typed stays on that device until Lock in. This replaces 10.14, where Lock in on the phone revealed the answer at once.
+
+## v10.21 (2026-12-22): a full run of every game
+Osman: "Go through all the games and do trial runs on them. Ensure that everything looks good, is working well and is up to date."
+- Hot Seat: a comment had swallowed the end of `hsLeave`, so its colours and mode stayed on after going back to the main menu.
+- Bidding Wars on phones: the SOLD! screen sat on top of the clue card. It's under it now.
+- Lock in (`ptAnsOk` in party.js): a letter is enough on A, B, C clues, numbers must match exactly, names in brackets count, and another answer from the same category isn't a typo.
+- Party typing (`ptHold`, `ptUnhold` in party.js): a box that was only focused on one device dropped what another device typed, and the scores went different ways. The relay is unchanged.
+- Party: Hot Seat and Bidding Wars take the party's team names; the clue card ends above the team panel on a phone.
+- The Crowd Says and Top Ten Clash: Undo also stops Show the rest.
+- `body.norelay` hides the old phone switches unless `/api` answers.
+- Facts: `additions/facts.json`, checked 22 December 2026. Film lists say "before Avengers: Doomsday"; refresh them when its run ends.
+- Phones: the "?" sits next to Menu. TV: bigger clue card. New Store pictures, guides and version history.

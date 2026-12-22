@@ -5,12 +5,12 @@ Reads ../base/index-v9.47.html, writes ../index.html.
 Changes: keeps only Jeopardy Night, Bidding Wars and Hot Seat on the title screen (the other modes' buttons move into a hidden
 #oldModes holder so their code still loads without errors), and adds The Crowd Says and Top Ten Clash.
 """
-import pathlib, re, sys
+import json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.20"
+VERSION = "v10.21"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -35,11 +35,11 @@ m = re.search(r'(<div class="row modes" id="modeRow">)(.*?)(</div>)\n', h)
 btns = re.findall(r'<button class="btn modebtn[^"]*" id="(\w+)"[^>]*>.*?</button>', m.group(2))
 html = {i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, m.group(2)).group(0) for i in btns}
 new_btns = (
-    '<button class="btn modebtn crbtn" id="modeCr" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" '
+    '<button class="btn modebtn crbtn" id="modeCr" data-phones="Phones optional: in a party each team buzzes in and answers on its phone" data-who="Teams only · 2 teams · best with 4 to 12 players" '
     'data-tip="We asked the crowd. Face-off, play or pass, three strikes and a steal. The TV is the host.">The Crowd Says</button>'
-    '<button class="btn modebtn tcbtn" id="modeTc" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" '
+    '<button class="btn modebtn tcbtn" id="modeTc" data-phones="Phones optional: in a party each team answers on its phone" data-who="Teams only · 2 teams · best with 4 to 12 players" '
     'data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button>'
-    '<button class="btn modebtn wcbtn" id="modeWc" data-phones="Phones optional: each team can guess on its own phone" data-who="2 to 6 teams · best with 2 to 12 players" '
+    '<button class="btn modebtn wcbtn" id="modeWc" data-phones="Phones optional: each team can guess on its own phone" data-who="Teams or solo · 2 to 6 teams · best with 2 to 12 players" '
     'data-tip="Guess a number nobody knows. Guesses stay hidden until every team locks in, and you score how many times off you were.">Who Is Closest?</button>'
 )
 # 10.4 (Osman): home order is Trivia Night, Hot Seat, Top Ten Clash, The Crowd Says, Bidding Wars
@@ -97,7 +97,7 @@ once("  /* 8.53 (Omar): Riddle Me This. Purple and acid green",
   modeWc:{t:["Who Is","Closest?"], ff:'"Big Shoulders Display",Impact,sans-serif', fw:900, c1:"#ffc928", c2:"#f4f1e6", k:1, ink:"#f4f1e6",
     sh:"0 .04em 0 #061a1e", tag:"Guess the number. Lock it in. See who's fewest times off.", s:["#ffc928","#0b2a30","#ffc928"],
     bg:"radial-gradient(ellipse at 50% 0%,#17525c,transparent 65%),#0b2a30", base:"#0b2a30",
-    g:{c:6,r:4,t:["2×","1.1×","5×","1×","1.45×","10×","3×"],bg:"#ffc928",ink:"#0b2a30",bd:"#d9a510",font:'"Big Shoulders Display",sans-serif',rad:"6px"}},
+    g:{c:6,r:4,t:["2×","1.1×","5×","1×","1.45×","10×","3×"],bg:"#11444c",ink:"#ffc928",bd:"#1f5f68",font:'"Big Shoulders Display",sans-serif',rad:"6px"}},
   /* 8.53 (Omar): Riddle Me This. Purple and acid green""", "TT")
 h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
 assert n == 1, "TT_GROUPS"
@@ -140,6 +140,35 @@ once("        <!-- 6.45 (Omar): Wager mode, right after Free-for-all.",
 # 6b. 10.18: party/boot.js runs before anything else on the page, so a party device (index.html?pt=CODE) gets the party's saved data, random
 #     numbers and clock before the game's own code starts (additions/party.js has the story). On a normal visit it does nothing.
 once("<head><meta charset=utf8>", "<head><meta charset=utf8><script>\n" + (HERE.parent / "party" / "boot.js").read_text(encoding="utf-8") + "\n</script>", "boot")
+
+# 6d. 10.21: words that still described the old Cloudflare phone modes, and the winner screens' own version history
+once('data-phones="Phones optional: answer by QR code or play Free-for-all"', 'data-phones="Phones optional: in a party each team locks in its answer on its phone"', "jn phones")
+h, n = re.subn(r'(id="modeHot" data-phones=")[^"]*"', r'\1Phones optional: in a party anyone can play from their phone"', h); assert n == 1, "hot phones"
+h, n = re.subn(r'(id="modeBid" data-phones=")[^"]*"', r'\1Phones optional: in a party anyone can bid from their phone"', h); assert n == 1, "bid phones"
+once("📺 The game is best played by screen mirroring a laptop to the TV, so everyone watches the board while one person runs it from the laptop.",
+     "📺 Best with this screen on the TV. Run the board from here, or press Create party on the home screen and play from your phones.", "howto")
+CHANGES = json.loads(read("changes.json"))   # 10.21: the version history on the home screen stopped at 9.47
+once('const CHANGELOG = [', 'const CHANGELOG = ' + json.dumps(CHANGES, ensure_ascii=False)[:-1] + ', ', "changelog")
+# 10.21: "Add team" after removing one from the middle could make two teams with the same name
+once('"Team " + "ABCDEF"[c.teams.length]); hsSave()', 'nextTeam(c.teams)); hsSave()', "hs add team")
+once('"Team " + "ABCDEF"[c.teams.length]); bwSave()', 'nextTeam(c.teams)); bwSave()', "bw add team")
+once("const HS = {cfg:null, st:null};", 'function nextTeam(names){ return [..."ABCDEF"].map(l => "Team " + l).find(n => !names.includes(n)) || "Team"; }\nconst HS = {cfg:null, st:null};', "nextTeam")
+# 10.21: the old phone modes need a server this site doesn't have. body.norelay hides their switches (styles.css) unless /api answers
+once('.catch(() => { RELAY = false; });', '.catch(() => { RELAY = false; }).then(() => { document.body.classList.toggle("norelay", RELAY !== true); if(RELAY !== true && S.ffa){ S.ffa = false; syncFfaOpt(); } });', "norelay")
+
+# 6e. 10.21: answers that changed since the page was built (additions/facts.json)
+FACTS = json.loads(read("facts.json"))
+for old, new, n in FACTS["swap"]:
+    assert h.count(old) == n, f"facts: expected {n}, found {h.count(old)}: {old[:60]}"
+    h = h.replace(old, new)
+i = h.index("const DATA = ") + len("const DATA = ")
+data, end = json.JSONDecoder().raw_decode(h, i)
+for cat, lvl, q, a in FACTS["add"]:
+    data[cat][lvl].append([q, a])
+h = h[:i] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + h[end:]
+
+# 6f. 10.21: a comment had swallowed the rest of this line, so after Hot Seat the app stayed in Hot Seat (its colours, and its rules in Trivia Night)
+once("closeCard(); hsUnlink();   // 9.37 Object.assign(S, S.preMode || {});", "closeCard(); hsUnlink();   /* 9.37 */ Object.assign(S, S.preMode || {});", "hsLeave")
 
 # 7. Version
 h = h.replace(">v9.47<", f">{VERSION}<").replace("· v9.47`", f"· {VERSION}`").replace('textContent = "v9.47"', f'textContent = "{VERSION}"')

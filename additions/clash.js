@@ -47,7 +47,7 @@ function tcList(){ const s = TC.st, L = s.lists[s.li]; s.t = tcTurn(L); s.own = 
   TC.phase = "play"; TC.msg = null; TC.rev = null; tcRender(); }
 const tcOut = k => TC.st.strikes[k] >= TC.cfg.strikes;
 const tcSnap = () => { const s = TC.st; TC.hist.push(JSON.stringify(Object.assign({}, s, {t:undefined, found:s.t.found, wrong:s.t.wrong}))); if(TC.hist.length > 80) TC.hist.shift(); };
-function tcUndo(){ const j = TC.hist.pop(); if(!j) return; const o = JSON.parse(j); o.t = tcTurn(o.lists[o.li], o.found); o.t.wrong = o.wrong || []; delete o.found; delete o.wrong; TC.st = o; TC.phase = "play"; TC.msg = null; tcRender(); }
+function tcUndo(){ const j = TC.hist.pop(); if(!j) return; const o = JSON.parse(j); o.t = tcTurn(o.lists[o.li], o.found); o.t.wrong = o.wrong || []; delete o.found; delete o.wrong; clearInterval(TC.rev); TC.rev = null; TC.st = o; TC.phase = "play"; TC.msg = null; tcRender(); }
 function tcPass(){ const s = TC.st, o = 1 - s.turn; if(!tcOut(o)) s.turn = o; else if(tcOut(s.turn)) tcEnd(); }
 function tcEnd(){ const s = TC.st; s.done = true; tcSnd("chime"); }
 function tcGuess(text){ const s = TC.st; if(s.done) return; const raw = String(text || "").trim(); if(!raw) return;
@@ -111,7 +111,7 @@ function tcPlay(){ const s = TC.st, L = s.lists[s.li], n = tcGoal(L), half = Mat
   let grid = ""; for(let i = 0; i < n; i++) grid += tcSlot(i);
   const ask = s.done ? `<p class="tcstep">${full ? "All ten found!" : "List over."} ${tcTeam(0)} +${s.got[0]}, ${tcTeam(1)} +${s.got[1]}</p>
       <div class="tcbar">${full || (L.any ? s.order.length >= n : s.t.found.every(Boolean)) ? "" : `<button class="tcb" data-tca="rest" ${TC.rev ? "disabled" : ""}>Show the rest</button>`}<button class="tcb go" data-tca="next">${s.li + 1 >= s.lists.length ? "Final scores" : "Next list"}</button></div>`
-    : `<div class="tcask k${s.turn}"><input id="tcIn" class="tcin" autocomplete="off" placeholder="${esc(TC.cfg.teams[s.turn])}'s answer"><button class="tcb go" data-tca="guess">Check</button><button class="tcb bad" data-tca="miss">Wrong</button><button class="tcb" data-tca="skip" title="Pass the turn with no strike. If both teams skip in a row, the list ends.">Skip</button><button class="tcb swap" data-tca="swap" title="Nobody knows this one? Put a new list in its place. Points on this list are taken back.">Swap list</button></div>`;
+    : `<div class="tcask k${s.turn}"><input id="tcIn" class="tcin" autocomplete="off" placeholder="${esc(ownerOf(TC.cfg.teams[s.turn]))} answer"><button class="tcb go" data-tca="guess">Check</button><button class="tcb bad" data-tca="miss">Wrong</button><button class="tcb" data-tca="skip" title="Pass the turn with no strike. If both teams skip in a row, the list ends.">Skip</button><button class="tcb swap" data-tca="swap" title="Nobody knows this one? Put a new list in its place. Points on this list are taken back.">Swap list</button></div>`;
   return `<div class="tchead"><small>List ${s.li + 1} of ${s.lists.length} · ${esc(L.id)}</small><h2>${esc(L.t)}</h2>${L.d ? `<p>${esc(L.d)}</p>` : ""}</div>
     <div class="tcarena">${tcSide(0)}<div class="tcgrid" style="--rows:${half}">${grid}</div>${tcSide(1)}</div>
     ${ask}${TC.msg ? `<p class="tcmsg ${TC.msg.k}">${esc(TC.msg.t)}</p>` : `<p class="tcmsg"></p>`}

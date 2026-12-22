@@ -12,6 +12,7 @@ const CR = {cfg:null, phase:"setup", st:null, hist:[], msg:null, rev:null, host:
 const CR_DEF = {teams:["Team 1", "Team 2"], rounds:4, steal:true, voice:true};
 CR.cfg = Object.assign({}, CR_DEF, store.get("sh_crCfg", {}));
 if(!Array.isArray(CR.cfg.teams) || CR.cfg.teams.length !== 2) CR.cfg.teams = CR_DEF.teams.slice();
+const ownerOf = n => n + (/s$/i.test(n) ? "'" : "'s");   // 10.21: The Falafels' answer, Team 1's answer
 const crSave = () => store.set("sh_crCfg", CR.cfg);
 const crMult = r => { const n = CR.cfg.rounds; return n >= 4 ? (r === n - 1 ? 3 : r === n - 2 ? 2 : 1) : (r === n - 1 ? 2 : 1); };
 const crOther = k => 1 - k;
@@ -57,7 +58,8 @@ function crCount(){ const s = CR.st, m = crMult(s.r), last = s.r + 1 >= s.qs.len
       crSay(crPick(["Face-off! One player from each team. Who's first?", "Face-off! First to buzz gets to answer.", "Face-off time. One from each team, step up."]), true); } };
   crLater(() => step(3), 1500); }
 const crSnap = () => { const s = CR.st; CR.hist.push(JSON.stringify(Object.assign({}, s, {t:undefined, found:s.t.found, wrong:s.t.wrong}))); if(CR.hist.length > 60) CR.hist.shift(); };
-function crUndo(){ const j = CR.hist.pop(); if(!j || CR.busy) return; const o = JSON.parse(j); o.t = crTurn(o.qs[o.r], o.found); o.t.wrong = o.wrong || []; delete o.found; delete o.wrong; CR.st = o; CR.phase = "play"; CR.msg = null; crHush(); CR.host = "Let's try that again."; crRender(); }
+function crUndo(){ const j = CR.hist.pop(); if(!j || CR.busy) return; const o = JSON.parse(j); o.t = crTurn(o.qs[o.r], o.found); o.t.wrong = o.wrong || []; delete o.found; delete o.wrong; clearInterval(CR.rev); CR.rev = null; CR.st = o; CR.phase = "play"; CR.msg = null; crHush();   // 10.21: undo also stops Show the rest
+  CR.host = "Let's try that again."; crRender(); }
 /* who answers now: in the face-off the host picks (s.ans), in play the team in control, in a steal the other team */
 const crWho = () => { const s = CR.st; return s.stage === "play" ? s.ctl : s.stage === "steal" ? crOther(s.ctl) : s.ans; };
 
@@ -117,7 +119,7 @@ function crShow(){ crEnter(); ["#titleScreen", "#setup", "#game", "#scores"].for
 const crTeam = k => esc(CR.cfg.teams[k]);
 function crSetup(){ const c = CR.cfg;
   return `<div class="crsetup"><h1 class="crlogo">The Crowd <span>Says</span></h1>
-    <p class="crlead">We asked the crowd. Can your team guess what they said? Two teams, the TV hosts, the laptop types what people say.</p>
+    <p class="crlead">We asked the crowd. Can your team guess what they said? Two teams, and the TV hosts. Type what people say here, or open a party and each team answers on its phone.</p>
     <div class="crpanel"><h3>Teams</h3>${c.teams.map((t, i) => `<input class="crin crt${i}" data-crt="${i}" value="${esc(t)}" maxlength="24" aria-label="Team ${i + 1} name">`).join("")}</div>
     <div class="crpanel"><h3>Rounds</h3><div class="crseg">${[3, 4, 5, 6].map(n => `<button data-crr="${n}" aria-pressed="${c.rounds === n}">${n}</button>`).join("")}</div>
       <p class="crnote">The last round counts triple and the one before it double${c.rounds < 4 ? " (with 3 rounds, only the last is doubled)" : ""}.</p>
@@ -146,11 +148,11 @@ function crPlay(){ const s = CR.st, who = crWho(), m = crMult(s.r), lock = CR.bu
       <div class="crseg crwho">${[0, 1].map(k => `<button data-crw="${k}" aria-pressed="${s.ans === k}" ${s.face[k] != null || lock ? "disabled" : ""}>${crTeam(k)} answers</button>`).join("")}</div>`;
   else if(s.stage === "choose") ctrl = `<p class="crstep">${crTeam(s.ctl)} won the face-off. Play or pass?</p>
       <div class="crbar"><button class="crb go" data-cra="play">Play</button><button class="crb" data-cra="pass">Pass to ${crTeam(crOther(s.ctl))}</button></div>`;
-  else if(s.stage === "play") ctrl = `<p class="crstep">${crTeam(s.ctl)} is playing. <span class="crstrikes">${[0, 1, 2].map(i => `<i class="${i < s.strikes ? "on" : ""}">✕</i>`).join("")}</span></p>`;
+  else if(s.stage === "play") ctrl = `<p class="crstep">${crTeam(s.ctl)} are playing. <span class="crstrikes">${[0, 1, 2].map(i => `<i class="${i < s.strikes ? "on" : ""}">✕</i>`).join("")}</span></p>`;
   else if(s.stage === "steal") ctrl = `<p class="crstep">${crTeam(crOther(s.ctl))}: one answer to steal ${s.bank} points.</p>`;
   else if(s.stage === "won") ctrl = `<p class="crstep crwon">${crTeam(s.win)} win${CR.cfg.teams[s.win].endsWith("s") ? "" : "s"} the round: +${s.bank}</p>
       <div class="crbar">${s.t.found.every(Boolean) ? "" : `<button class="crb" data-cra="rest" ${CR.rev ? "disabled" : ""}>Show the rest</button>`}<button class="crb go" data-cra="next">${s.r + 1 >= s.qs.length ? "Final scores" : "Next round"}</button></div>`;
-  const ask = !CR.cd && ["face", "play", "steal"].includes(s.stage) ? `<div class="crask"><input id="crIn" class="crin" autocomplete="off" placeholder="${who == null ? "Pick who answers" : "Type " + esc(CR.cfg.teams[who]) + "'s answer"}" ${who == null || lock ? "disabled" : ""}>
+  const ask = !CR.cd && ["face", "play", "steal"].includes(s.stage) ? `<div class="crask"><input id="crIn" class="crin" autocomplete="off" placeholder="${who == null ? "Pick who answers" : "Type " + esc(ownerOf(CR.cfg.teams[who])) + " answer"}" ${who == null || lock ? "disabled" : ""}>
       <button class="crb go" data-cra="guess" ${who == null || lock ? "disabled" : ""}>Check</button><button class="crb bad" data-cra="miss" ${who == null || lock ? "disabled" : ""}>Wrong</button></div>` : "";
   const msg = CR.pend ? `<p class="crmsg crsays">Survey says... <b>"${esc(CR.pend)}"</b></p>` : CR.msg ? `<p class="crmsg ${CR.msg.k}">${esc(CR.msg.t)}</p>` : `<p class="crmsg"></p>`;
   const cd = CR.cd > 0 ? `<div class="crcd"><small>${CR_NUM[s.r] || "Round " + (s.r + 1)}${m > 1 ? ` · ${m === 2 ? "Double" : "Triple"} points` : ""}</small><b id="crCdN">${CR.cd > 3 ? "" : CR.cd}</b></div>` : "";
