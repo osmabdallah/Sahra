@@ -4021,6 +4021,92 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
 .ptans span{font-size:20px;padding:8px 18px}
 .ptans span.ok{background:rgba(46,204,113,.18)}.ptans span.no{background:rgba(255,90,106,.16)}
 
+/* 10.17 Closest: Who Is Closest? A yellow measuring tape on deep petrol: the answer sits in the middle of the tape and every guess is measured from it. Big Shoulders for headings and numbers, Archivo for text. */
+#titleScreen #modeRow .modebtn.wcbtn{font:900 25px "Big Shoulders Display",Impact,sans-serif;letter-spacing:.03em;color:#0b2a30;background:repeating-linear-gradient(90deg,#0b2a30 0 2px,transparent 2px 14px) 6px 100%/100% 9px no-repeat,#ffc928;border:2.5px solid #0b2a30;border-radius:6px;box-shadow:0 0 0 2px #ffc928;text-shadow:none}
+@media (min-width:701px){#titleScreen #modeRow .modebtn.wcbtn{font-size:clamp(21px,1.8vw,30px)!important} #titleScreen #modeRow{max-width:calc(3*clamp(190px,17vw,270px) + 34px)!important}}   /* six games: three and three */
+@media (max-width:700px) and (orientation:portrait){#titleScreen #modeRow .modebtn.wcbtn{font-size:27px!important}}
+body.wcmode{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#17525c,transparent 65%) no-repeat,#0b2a30}
+body.wcmode .wrap{max-width:none;padding:0}
+#wco{--wc-tape:#ffc928;--wc-dark:#0b2a30;--wc-ink:#f4f1e6;--wc-dim:#a9c4c6;--wc-panel:#0f3840;--wc-line:#2b636c;--wc-hook:#ff5a36;--wc-num:"Big Shoulders Display",Impact,sans-serif;color:var(--wc-ink);font:600 19px/1.4 Archivo,Figtree,sans-serif;padding:0 clamp(12px,3vw,48px) 40px}
+#wco [hidden]{display:none!important}
+#wco .wctools{display:flex;gap:8px;justify-content:flex-end;padding:8px 0}
+#wco .wcb{font:800 20px Archivo,Figtree,sans-serif;padding:10px 24px;min-height:50px;border:2px solid var(--wc-ink);background:transparent;color:var(--wc-ink);cursor:pointer;border-radius:8px}
+#wco .wcb.go{background:var(--wc-tape);border-color:var(--wc-tape);color:var(--wc-dark)}
+#wco .wcb.ghost{border-color:var(--wc-line)}
+#wco .wcb.bad{border-color:var(--wc-hook);background:var(--wc-hook);color:#1d0700}
+#wco .wcb.small{font-size:16px;padding:7px 16px;min-height:44px}
+#wco button:focus-visible,#wco input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#wco .wcb:disabled,#wco .wcseg button:disabled{opacity:.4;cursor:default}
+#wco .wclogo{font:900 clamp(56px,9vw,132px)/.95 var(--wc-num);text-align:center;color:var(--wc-tape);margin:1vh 0 10px;text-wrap:balance}
+#wco .wclead{text-align:center;max-width:36em;margin:0 auto 20px;color:var(--wc-ink);font-size:20px;text-wrap:balance}
+#wco .wcpanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1080px;margin:0 auto}
+#wco .wcpanel{background:var(--wc-panel);border-radius:12px;padding:16px 20px}
+#wco .wctopics{grid-column:1/-1}
+#wco .wcpanel h3{font:800 26px/1 var(--wc-num);margin:4px 0 12px;color:var(--wc-tape)}
+#wco .wcpanel .wcseg+h3{margin-top:22px}
+#wco .wcpanel ul{margin:0;padding-left:1.1em;color:var(--wc-dim);font-size:17px}#wco .wcpanel li{margin:0 0 6px}#wco .wcpanel li b{color:var(--wc-ink)}
+#wco .wcin{font:800 22px Archivo,sans-serif;box-sizing:border-box;width:100%;min-height:52px;padding:9px 14px;margin:0 0 8px;border:2px solid var(--wc-line);border-left:10px solid var(--tc,var(--wc-line));border-radius:8px;background:#082025;color:var(--wc-ink)}
+#wco .wcseg{display:flex;gap:8px;flex-wrap:wrap}
+#wco .wcseg button{font:800 17px Archivo,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--wc-line);background:#082025;color:var(--wc-ink);cursor:pointer}
+#wco .wcseg button[aria-pressed=true]{background:var(--wc-tape);border-color:var(--wc-tape);color:var(--wc-dark)}
+#wco .wcseg button small{opacity:.65}
+#wco .wcbar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0;min-height:50px}
+#wco .wchead{text-align:center;margin:0 auto 22px;max-width:1200px}
+#wco .wchead small{font-size:18px;color:var(--wc-dim)}
+#wco .wchead h2{font:800 clamp(28px,3.7vw,62px)/1.08 Archivo,sans-serif;margin:6px 0 0;text-wrap:balance}
+#wco .wcgauge{max-width:1400px;margin:0 auto;--cols:minmax(130px,1.1fr) minmax(0,6fr) minmax(130px,1.1fr)}
+#wco .wctaperow,#wco .wcrow{display:grid;grid-template-columns:var(--cols);gap:16px;align-items:center}
+#wco .wcside{font-size:18px;color:var(--wc-dim)}#wco .wcside.lo{text-align:right}
+#wco .wctape{position:relative;height:104px;background:var(--wc-tape);color:var(--wc-dark);border-radius:4px;box-shadow:0 6px 0 #c4940a}
+#wco .wcticks i{position:absolute;top:0;width:2px;height:20px;margin-left:-1px;background:var(--wc-dark)}
+#wco .wcticks i.big{height:38px;width:4px;margin-left:-2px}
+#wco .wcticks b{position:absolute;top:42px;left:50%;transform:translateX(-50%);font:900 30px/1 var(--wc-num)}
+#wco .wcans{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;white-space:nowrap;font:900 clamp(40px,4.6vw,76px)/1 var(--wc-num);background:var(--wc-dark);color:var(--wc-tape);padding:10px 22px 12px;border-radius:8px;min-width:1.2em;text-align:center}
+#wco .wcnote{text-align:center;color:var(--wc-ink);font-size:20px;min-height:1.4em;margin:18px 0 10px;text-wrap:balance}
+#wco .wcrow{min-height:66px;border-top:2px solid var(--wc-line)}
+#wco .wcname{font:800 clamp(24px,2.1vw,34px)/1.05 var(--wc-num);overflow-wrap:anywhere;padding-left:14px;border-left:10px solid var(--tc)}
+#wco .wcname em{display:block;font:800 16px/1.3 Archivo,sans-serif;color:var(--wc-tape)}
+#wco .wctrack{position:relative;min-height:58px;display:flex;align-items:center;justify-content:center;min-width:0}
+#wco .wcgauge.show .wctrack::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--wc-tape);opacity:.6}
+#wco .wcst{color:var(--wc-dim);text-align:center;position:relative;background:transparent}#wco .wcst.ok{color:var(--wc-ink);font-weight:800}
+#wco .wcst.ok::before{content:"✓ ";color:var(--wc-tape)}
+#wco .wcrod{position:absolute;top:50%;height:12px;margin-top:-6px;background:var(--tc)}
+#wco .wcpin{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--tc);border:3px solid var(--wc-ink);box-sizing:border-box}
+#wco .wcval{position:absolute;top:0;font:800 19px/1 Archivo,sans-serif;white-space:nowrap;background:var(--wc-dark);padding:1px 4px}
+#wco .wcres b{display:block;font:900 clamp(34px,3.2vw,52px)/1 var(--wc-num)}#wco .wcres small{color:var(--wc-dim);font-size:16px}
+#wco .wcrow.best .wcres b{color:var(--wc-tape)}
+#wco .fresh .wcans{animation:wcpop .35s ease-out}
+#wco .fresh .wcrod{animation:wcgrow .8s .3s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:left}#wco .fresh .wcrod.low{transform-origin:right}
+#wco .fresh .wcpin,#wco .fresh .wcval,#wco .fresh .wcres,#wco .fresh .wcname em{animation:wcfade .35s 1s backwards}
+@keyframes wcgrow{from{transform:scaleX(0)}}@keyframes wcfade{from{opacity:0}}@keyframes wcpop{from{transform:translate(-50%,-50%) scale(.7)}}
+#wco .wcentry{max-width:760px;margin:20px auto 0;background:var(--wc-panel);border:3px solid var(--tc);border-radius:12px;padding:16px 20px}
+#wco .wcentry label{display:block;font-size:22px;font-weight:800;margin:0 0 10px}#wco .wcentry label small{color:var(--wc-dim)}
+#wco .wceline{display:flex;gap:10px;margin:0 0 10px}#wco .wceline .wcin{flex:1;min-width:0;margin:0}
+#wco [data-priv]:not(.peek){color:transparent;caret-color:transparent}#wco [data-priv]:not(.peek)::selection{background:transparent;color:transparent}
+#wco [data-priv]::placeholder{color:var(--wc-dim);opacity:1;font-weight:600;font-size:18px}
+#wco .wcerr{margin:10px 0 0;color:var(--wc-dim);font-size:17px}
+#wco .wcsh{font:800 26px/1 var(--wc-num);text-align:center;margin:26px 0 10px;color:var(--wc-tape)}#wco .wcsh small{font:600 17px Archivo,sans-serif;color:var(--wc-dim)}
+#wco .wcscores{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1400px;margin:0 auto}
+#wco .wcscores div{flex:1 1 170px;max-width:280px;background:var(--wc-panel);border-top:8px solid var(--tc);border-radius:8px;padding:10px 14px;text-align:center}
+#wco .wcscores span{display:block;font-weight:800;overflow-wrap:anywhere}#wco .wcscores b{display:block;font:900 46px/1.05 var(--wc-num)}#wco .wcscores small{color:var(--wc-dim);font-size:16px}
+#wco .wcover{text-align:center;max-width:980px;margin:0 auto;padding-top:3vh}
+#wco .wcover>small{font-size:19px;color:var(--wc-dim)}
+#wco .wcover h2{font:900 clamp(56px,8.5vw,124px)/.95 var(--wc-num);color:var(--wc-tape);margin:8px 0 22px;overflow-wrap:anywhere}
+#wco .wcfinal{list-style:none;margin:0;padding:0;text-align:left}
+#wco .wcfinal li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;background:var(--wc-panel);border-left:12px solid var(--tc);border-radius:8px;padding:12px 20px;margin:0 0 10px}
+#wco .wcfinal span{font:800 34px/1.1 var(--wc-num);overflow-wrap:anywhere}#wco .wcfinal small{grid-row:2;color:var(--wc-dim);font-size:18px}
+#wco .wcfinal b{grid-row:1/3;grid-column:2;font:900 64px/1 var(--wc-num)}#wco .wcfinal .best b{color:var(--wc-tape)}
+#wco .wcbest{color:var(--wc-ink);font-size:19px;max-width:40em;margin:20px auto 0;text-wrap:pretty}
+@media (max-width:760px){
+  #wco .wchead{margin-top:48px}#wco .wcpanels{grid-template-columns:minmax(0,1fr)}
+  #wco .wctaperow{grid-template-columns:1fr 1fr;gap:6px}#wco .wctape{grid-column:1/-1;grid-row:1;height:92px}#wco .wcside.lo{text-align:left}#wco .wcside.hi{text-align:right}
+  #wco .wcticks b{font-size:22px}#wco .wcgauge.show .wcticks i.big:not(:nth-last-child(-n+2)) b{display:none}#wco .wcnote{min-height:0}#wco .wcover{padding-top:44px}#wco .wcans{font-size:36px;padding:8px 14px 9px}
+  #wco .wcrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0}#wco .wctrack{grid-column:1/-1;grid-row:2;min-height:50px}#wco .wcres{text-align:right}
+  #wco .wcres b{font-size:32px}#wco .wceline{flex-wrap:wrap}#wco .wceline .wcin{flex:1 1 100%}#wco .wceline .wcb{flex:1}
+  #wco .wclogo{padding-top:44px}#wco .wcscores{display:block}#wco .wcscores div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;max-width:none;text-align:left;border-top:0;border-left:10px solid var(--tc);margin:0 0 8px}#wco .wcscores small{grid-row:2}#wco .wcscores b{grid-column:2;grid-row:1/3;font-size:38px}
+  #wco .wcfinal b{font-size:46px}#wco .wcfinal span{font-size:28px}#wco .wcfinal small{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#wco .fresh *{animation:none!important}}
+
 </style>
 
 <div id="ttWall" aria-hidden="true"></div><div id="offOk" role="status" hidden>Offline ✓</div>
@@ -4073,11 +4159,11 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
       <div class="row ttopts" style="justify-content:center"><button class="btn small" id="partyBtn" title="Start a party on this screen. Each team joins on a phone">Create party</button><button class="btn small" id="ptJoinBtn" title="Join a party on this phone">Join party</button><button class="btn small" id="storeBtn" title="Browse the games like an app store">Game Store</button><button class="btn small sndbtn" aria-pressed="true">Sound on</button><button class="btn small" id="grpBtn" hidden aria-pressed="false" title="Show the games in groups: Trivia, Party, Cards &amp; tables">Groups off</button><button class="btn small" id="joinBtn" hidden>Join a game</button><button class="btn small" id="offBtn" hidden>Offline</button><button class="btn small" id="appBtn">Get the app</button></div>
       </div>
       <!-- 6.48: game modes. 6.49: Bidding Wars on the left of Category Bingo. 6.84: Trivia Night is the first one. -->
-      <div class="row modes" id="modeRow"><button class="btn modebtn jnbtn" id="modeJn" data-phones="Phones optional: answer by QR code or play Free-for-all" data-who="Teams or solo · 1 to 6 teams · best with 4 to 12 players" data-tip="The classic board: pick a tile from 100 to 500, answer the clue, highest score wins. Football mode and Wager are in its setup.">Trivia Night</button><button class="btn modebtn hsbtn" id="modeHot" data-phones="Phones optional: turn on Board on phones in setup" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="One team sits in the hot seat on a streak of clues. The pot doubles with every right answer: bank it or risk it all.">Hot Seat</button><button class="btn modebtn tcbtn" id="modeTc" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button><button class="btn modebtn crbtn" id="modeCr" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" data-tip="We asked the crowd. Face-off, play or pass, three strikes and a steal. The TV is the host.">The Crowd Says</button><button class="btn modebtn bidbtn" id="modeBid" data-phones="Phones optional: turn on phone bidding in setup" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Teams bid points for the right to answer a clue they only know by its category and tier. Win the bid, then win or lose what you bid.">Bidding Wars</button></div>
+      <div class="row modes" id="modeRow"><button class="btn modebtn jnbtn" id="modeJn" data-phones="Phones optional: answer by QR code or play Free-for-all" data-who="Teams or solo · 1 to 6 teams · best with 4 to 12 players" data-tip="The classic board: pick a tile from 100 to 500, answer the clue, highest score wins. Football mode and Wager are in its setup.">Trivia Night</button><button class="btn modebtn hsbtn" id="modeHot" data-phones="Phones optional: turn on Board on phones in setup" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="One team sits in the hot seat on a streak of clues. The pot doubles with every right answer: bank it or risk it all.">Hot Seat</button><button class="btn modebtn tcbtn" id="modeTc" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button><button class="btn modebtn crbtn" id="modeCr" data-phones="No phones needed" data-who="Teams only · 2 teams · best with 4 to 12 players" data-tip="We asked the crowd. Face-off, play or pass, three strikes and a steal. The TV is the host.">The Crowd Says</button><button class="btn modebtn bidbtn" id="modeBid" data-phones="Phones optional: turn on phone bidding in setup" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Teams bid points for the right to answer a clue they only know by its category and tier. Win the bid, then win or lose what you bid.">Bidding Wars</button><button class="btn modebtn wcbtn" id="modeWc" data-phones="Phones optional: each team can guess on its own phone" data-who="2 to 6 teams · best with 2 to 12 players" data-tip="Guess a number nobody knows. Guesses stay hidden until every team locks in, and you score how many times off you were.">Who Is Closest?</button></div>
       <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->
       <div id="oldModes" hidden><button class="btn modebtn bingobtn" id="modeBingo" data-phones="No phones needed" data-who="Teams or solo · 2 to 4 teams · best with 4 to 10 players" data-tip="Teams claim squares on a 7x7 board of categories. Answer right to claim one, and the first to five in a row wins.">Category Bingo</button><button class="btn modebtn survbtn" id="modeSurv" data-phones="No phones needed" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Every team starts with lives and loses one for each wrong clue. Eight rounds that get harder; the last team standing wins.">Survival</button><button class="btn modebtn tenbtn" id="modeTen" data-phones="No phones needed" data-who="Solo · 1 to 8 players taking turns · best with 1 to 6" data-tip="Name all ten on a top-ten list, in any order, before your lives run out. TenaBall is the football edition, with famous lineups too.">Tenable</button><button class="btn modebtn tabbtn" id="modeTb" data-phones="Phones required, one per player" data-who="Teams only · 2 to 4 teams · 4 or more players, best with 6 to 12" data-tip="Describe the word without the banned ones. Your team guesses, the other team buzzes.">Taboo</button><button class="btn modebtn impbtn" id="modeImp" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="Everyone gets a card on their phone, but one or two players get a different one. Talk it out and find the imposter.">Imposter</button><button class="btn modebtn psybtn" id="modePsy" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="A true, obscure fact with a blank. Everyone types a believable fake on their phone, then votes for the one they think is real.">Psych</button><button class="btn modebtn cnbtn" id="modeCn" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 10" data-tip="Two teams, 25 words. Your spymaster gives one word and a number; find your agents, dodge the assassin.">Codenames</button><button class="btn modebtn decbtn" id="modeDec" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 8" data-tip="Two teams, four secret words: give clues your team gets and the other team can't crack.">Decrypto</button><button class="btn modebtn salebtn" id="modeSale" data-phones="Phones required, one per player" data-who="Solo · 3 to 6 players · best with 4 to 6" data-tip="Bid for Cairo properties, then flip them for cash. Richest tycoon wins.">For Sale?</button><button class="btn modebtn fabbtn" id="modeFa" data-phones="Phones required, one per player" data-who="Solo · 4 to 10 players · best with 5 to 8" data-tip="Everyone draws the secret word one line at a time on their phone, except the fake artist, who has no idea what it is.">Fake Artist</button><button class="btn modebtn hcbbtn" id="modeHc" data-phones="Phones required, one per player" data-who="Solo · 3 to 10 players · best with 5 to 8" data-tip="Find the secret shade: one player gives a word, everyone taps their guess on a 660-colour board.">Hues and Cues</button><button class="btn modebtn estbtn" id="modeEst" data-phones="Phones required, one per player" data-who="Solo · exactly 4 players" data-tip="Four players, 13 cards each: call your tricks exactly or pay for it.">Estimation</button><button class="btn modebtn tnbtn" id="modeTn" data-phones="Phones required, one per player" data-who="Teams only · exactly 4 players, 2 teams of 2" data-tip="Two teams, 13 tricks, your hand on your phone. Call it with a suit, first to 31 wins.">Tarneeb</button><button class="btn modebtn holdbtn" id="modeHold" data-phones="Phones required, one per player" data-who="Solo · 2 to 9 players · best with 4 to 8" data-tip="No-limit poker for 2 to 9 players with play chips. Your two cards are on your phone, the table, the pot and whose turn it is are on the TV. Last player with chips wins.">Texas Hold'em</button><button class="btn modebtn liarbtn" id="modeLb" data-phones="Phones required, one per player" data-who="Solo · 3 to 8 players · best with 4 to 6" data-tip="Bluff your cards onto the table, call out the liars, and survive the roulette. Last one standing wins.">Liar's Bar</button><button class="btn modebtn tfmbtn" id="modeTf" data-phones="Phones required, one per player" data-who="Solo · exactly 3 players" data-tip="Three players, 16 tricks: the dealer needs 8, the next player 5, the last 3. Cards on your phone, table on the TV.">3-5-8</button><button class="btn modebtn stbtn" id="modeSp" data-phones="Phones required, one per player" data-who="Solo · 2 to 4 players · best with 3 or 4" data-tip="Phones are buzzers. Buzz first, answer fast, don't get it wrong.">Speed Trivia</button><button class="btn modebtn rdmbtn" id="modeRd" data-phones="No phones needed" data-who="Anyone · the whole room reads together" data-tip="Pick a riddle from the list and read it on the TV. No scoring and no answers on screen: just work it out together.">Riddle Me This</button></div>
       <!-- 6.84: the categories and version line moved from the top of the title screen to under the modes -->
-      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.16</button>
+      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.17</button>
     </div>
   </section>
   <!-- 6.49: Bidding Wars (src/bidding.js). To remove: delete these two sections, the 6.49 CSS block, the two mode buttons above and the S.mode === "bidding" lines in src/app.js -->
@@ -4165,6 +4251,11 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
     <div class="mtools tctools"><button class="tcb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="tcb ghost small" id="tcHome">Main menu</button></div>
     <div id="tcBody"></div>
   </section>
+  <!-- 10.17: Who Is Closest? (additions/closest.js) -->
+  <section id="wco" hidden>
+    <div class="mtools wctools"><button class="wcb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="wcb ghost small" id="wcHome">Main menu</button></div>
+    <div id="wcBody"></div>
+  </section>
   <!-- 7.82: Tenable (src/tenable.js). To remove: delete this section, the 7.82 CSS block and the Tenable button -->
   <section id="teo" hidden>
     <div class="mtools tetools"><button class="tebtn ghost small" id="teSkip" hidden>Next</button><button class="tebtn ghost small" id="teListsBtn">Lists</button><button class="tebtn ghost small" id="teHome">Main menu</button></div>
@@ -4194,7 +4285,7 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
        (#setupBar: Main menu, Forget played clues, the summary chips, Football mode, Start game). See NOTES 9.28 to undo. -->
   <section id="setup" hidden>
     <div class="suhead">
-      <div class="eyebrow verlabel">v10.16</div>
+      <div class="eyebrow verlabel">v10.17</div>
       <h1>Trivia <span>Night</span></h1>
       <p class="sub">Pick your categories and teams. Every tile pulls a random clue from its pool, so you can replay without repeats.</p>
       <p class="sub howto">📺 The game is best played by screen mirroring a laptop to the TV, so everyone watches the board while one person runs it from the laptop.</p>  <!-- 4.97 (Omar). To remove: delete this line and the .howto rule -->
@@ -4686,6 +4777,7 @@ const MODE_STATS = {
   modeRd: () => `${RID.length} riddles`,
   modeCr: () => `${CRQ.length} survey questions`,
   modeTc: () => `${TEN.n.length + TEN.f.length + TC_ANY.length} lists in ${TC_TOPICS.length} topics`,
+  modeWc: () => `${WCQ.length} questions in ${WC_TOPICS.length} topics`,
 };
 function modeStatsHTML(){
   const cards = [...document.querySelectorAll("#modeRow .modebtn")].map(b => {
@@ -4706,8 +4798,8 @@ function verCounts(){ const n = PICK.filter(c => c.id !== "tvmix").reduce((a,c) 
   const nc = PICK.filter(c => c.type !== "mix" && c.id !== "tvmix").length;   // 6.36 (Omar): mixes (and TV Show Mix) reuse other categories' clues, so they aren't counted (6.20-6.35: PICK.length)
   return {n, nc}; }
 function verLabel(){ const {n, nc} = verCounts();
-  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.16`);
-  $("#verBtn").textContent = "v10.16"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
+  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.17`);
+  $("#verBtn").textContent = "v10.17"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
 
 /* ---------- setup ---------- */
 const CAT_GROUPS = [
@@ -7636,7 +7728,7 @@ if(window.__WORLD_JSON) initWorld(); else window.__worldReady = initWorld;
 S.cats = S.cats.filter(id => catById(id));
 renderChips(); renderTeamInputs(); renderPrep(); histNote(); verLabel(); syncFfaOpt();
 $("#titleScreen .ghost").innerHTML = Array.from({length:30},(_,i)=>`<i>${[100,200,300,400,500][Math.floor(i/6)]}</i>`).join("");
-function showHome(){ bingoLeave(); bidLeave(); hsLeave(); survLeave(); impLeave(); psyLeave(); estLeave(); tnLeave(); hdLeave(); cnLeave(); decLeave(); slLeave(); lbLeave(); tfLeave(); tbLeave(); faLeave(); hcLeave(); spLeave(); teLeave(); rdLeave(); crLeave(); tcLeave(); setFootball(false); closeCard(); hideWinner(); showResume(); ttHome(); $("#titleScreen").hidden = false; $("#setup").hidden = true; $("#game").hidden = true; $("#scores").hidden = true; const t=$("#titleScreen .bigtitle"); if(t){ t.style.animation="none"; void t.offsetWidth; t.style.animation=""; } window.scrollTo(0,0); }
+function showHome(){ bingoLeave(); bidLeave(); hsLeave(); survLeave(); impLeave(); psyLeave(); estLeave(); tnLeave(); hdLeave(); cnLeave(); decLeave(); slLeave(); lbLeave(); tfLeave(); tbLeave(); faLeave(); hcLeave(); spLeave(); teLeave(); rdLeave(); crLeave(); tcLeave(); wcLeave(); setFootball(false); closeCard(); hideWinner(); showResume(); ttHome(); $("#titleScreen").hidden = false; $("#setup").hidden = true; $("#game").hidden = true; $("#scores").hidden = true; const t=$("#titleScreen .bigtitle"); if(t){ t.style.animation="none"; void t.offsetWidth; t.style.animation=""; } window.scrollTo(0,0); }
 /* 6.79 (Omar): the shared card kit for the card modes (Estimation first; Tarneeb, 3-5-8 and Texas Hold'em are meant to reuse it). It is plain JavaScript with no
    dependencies, so build.js splices it into index.html (before the mode files) AND copies it to cards.js at the repo root, which the phone page cards.html loads.
    What's in it: card codes ("14S" = ace of spades, "10H" = ten of hearts), the deck, shuffle, sort, the trick winner, the card faces (drawn with CSS, no image files),
@@ -13339,6 +13431,307 @@ $("#tco").addEventListener("input", e => { const t = e.target.closest("[data-tct
 $("#tco").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "tcIn"){ e.preventDefault(); const v = e.target.value; e.target.value = ""; tcGuess(v); } });
 $("#modeTc").onclick = tcShow;
 
+/* 10.17: reading and writing big numbers, shared by the TV (additions/closest.js) and the phones (join.html).
+   numRead("2.5 million"), numRead("10k"), numRead("1,200"), numRead("٢٥٠٠") -> a number, or null when it can't be read.
+   unit: the question's unit, so "828m" in a question about metres is 828, not 828 million. numShow(2500000) -> "2.5 million". */
+const NUM_WORDS = {k:1e3, thousand:1e3, thousands:1e3, "ألف":1e3, "الف":1e3, m:1e6, mn:1e6, mil:1e6, million:1e6, millions:1e6, "مليون":1e6,
+  b:1e9, bn:1e9, billion:1e9, billions:1e9, "مليار":1e9, t:1e12, tn:1e12, trillion:1e12, trillions:1e12};
+function numRead(text, unit){
+  let s = String(text == null ? "" : text).toLowerCase().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0)
+    .replace(/٫/g, ".").replace(/[٬،_'’]/g, ",").replace(/[$€£~≈+]/g, " ").trim();
+  if(!s || /^[-−]/.test(s)) return null;
+  s = s.replace(/(\d)[ \u00a0](?=\d{3}(?!\d))/g, "$1");                       // 1 200 000
+  let sum = 0, n = 0; const re = /(\d[\d.,]*|\.\d+)\s*([a-z\u0600-\u06ff²³°%]*)/g; let m;
+  while((m = re.exec(s))){ let d = m[1].replace(/[.,]+$/, "");
+    const dots = (d.match(/\./g) || []).length, commas = (d.match(/,/g) || []).length;
+    if(dots > 1 && !commas) d = d.replace(/\./g, "");                          // 1.200.000
+    else if(commas === 1 && !dots && !/,\d{3}$/.test(d)) d = d.replace(",", "."); // 2,5
+    else d = d.replace(/,/g, "");
+    const v = parseFloat(d); if(!isFinite(v)) return null;
+    const w = m[2], u = String(unit || "").toLowerCase(), own = w && u.split(/[\s/]/)[0] === w;
+    sum += v * (own ? 1 : NUM_WORDS[w] || 1); n++; }
+  return n && isFinite(sum) && sum > 0 ? sum : null; }
+function numShow(v){ if(v == null) return ""; const cut = (x, d) => String(+x.toFixed(d));
+  for(const [k, w] of [[1e15, "quadrillion"], [1e12, "trillion"], [1e9, "billion"], [1e6, "million"]]) if(v >= k) return (v / k >= 1000 ? Math.round(v / k).toLocaleString("en-US") : cut(v / k, 2)) + " " + w;
+  return v >= 100 ? Math.round(v * 10) / 10 >= 1000 ? Math.round(v).toLocaleString("en-US") : cut(v, 1) : v >= 0.01 ? cut(v, 2) : String(+v.toPrecision(2)); }
+
+/* 10.17: the questions of Who Is Closest? [topic, question, answer, unit, note]. The note shows with the answer.
+   Rules for a good one: the answer is above zero, nobody knows it by heart, and guesses can be several times off. No years ("1969" against "1972" is
+   1.00×), no percentages, no temperatures, no tiny counts. Write money and millions in full (222000000, not 222 "million €").
+   Facts come from the Closest Wins and Price Is Right clues already in Trivia Night, from pages checked in December 2026 (named in the note
+   where the figure is somebody's count), or from arithmetic, which the note shows. */
+const WC_TOPICS = [["egy", "Egypt & Arab world"], ["world", "Places & big things"], ["sci", "Body, animals & space"], ["pop", "Film, TV, books & music"], ["sport", "Sport & records"], ["money", "Money"], ["odd", "Silly sums"]];
+const WCQ = [
+  ["egy", "How many stone blocks make up the Great Pyramid?", 2300000, "blocks", "A long-standing estimate. Nobody has counted."],
+  ["egy", "How many objects were found in Tutankhamun's tomb?", 5398, "objects", "Howard Carter's team took ten years to clear it."],
+  ["egy", "How many ships went through the Suez Canal in 2023, its record year?", 26434, "ships", "About 72 a day."],
+  ["egy", "How many people filled the streets for Umm Kulthum's funeral in 1975?", 4000000, "people", "The usual estimate is over 4 million."],
+  ["egy", "How many babies were born in Egypt on an average day in 2024?", 5400, "babies", "1.968 million in the year, so almost four a minute."],
+  ["egy", "How long is Cairo's 6th of October Bridge, in kilometres?", 20.5, "km", "19 to 22, depending on which ramps you count."],
+  ["egy", "What is Egypt's total area, in square kilometres?", 1001450, "km²", "Around 95% of it is desert."],
+  ["egy", "How long is Egypt's coastline, in kilometres?", 2450, "km", "Mediterranean and Red Sea together, roughly."],
+  ["egy", "For how many years did Ramesses II reign?", 66, "years", ""],
+  ["egy", "How tall is the Cairo Tower, in metres?", 187, "m", "It's taller than the Great Pyramid."],
+  ["egy", "How many people visited the Dubai Mall in 2024?", 111000000, "people", "More than the whole population of Egypt."],
+  ["egy", "How long is the Ever Given, the ship that blocked the Suez Canal, in metres?", 400, "m", "Longer than the Eiffel Tower is tall. It was stuck for six days."],
+  ["egy", "How long is the straight-line flight from Cairo to New York, in kilometres?", 9020, "km", "Airport to airport."],
+  ["egy", "How long is the straight-line flight from Cairo to Dubai, in kilometres?", 2415, "km", "Airport to airport."],
+  ["egy", "How far below sea level is the lowest point of the Qattara Depression, in metres?", 133, "m", ""],
+  ["egy", "How big is Lake Nasser, in square kilometres?", 5250, "km²", "Roughly."],
+  ["egy", "How tall was the Great Pyramid when it was built, in metres?", 146.6, "m", "It has lost about 8 metres since."],
+  ["egy", "How tall is the Aswan High Dam, in metres?", 111, "m", ""],
+  ["egy", "How tall is Mount Catherine, Egypt's highest mountain, in metres?", 2629, "m", ""],
+  ["egy", "How long is Cairo Metro Line 1, from Helwan to El Marg, in kilometres?", 44, "km", "About 44.3."],
+  ["egy", "How big is the Sinai Peninsula, in square kilometres?", 60000, "km²", "Roughly."],
+
+  ["world", "How many rivets hold the Eiffel Tower together?", 2500000, "rivets", ""],
+  ["world", "How much does the Eiffel Tower weigh, in tonnes?", 10100, "tonnes", "The iron frame alone is 7,300."],
+  ["world", "How many people visit the Eiffel Tower each year?", 6500000, "people", ""],
+  ["world", "How many steps go from the ground to the top of the Eiffel Tower?", 1665, "steps", "The public can only climb part of the way."],
+  ["world", "How long is the Great Wall of China with all its branches, in kilometres?", 21196, "km", "Half the way round the Earth."],
+  ["world", "How many people live in Vatican City?", 800, "people", "Roughly."],
+  ["world", "How many languages are spoken in the world today?", 7000, "languages", "Roughly. About 840 of them are in Papua New Guinea."],
+  ["world", "How many islands does Indonesia have?", 17000, "islands", "Roughly."],
+  ["world", "How many islands does Japan have, by its 2023 count?", 14125, "islands", ""],
+  ["world", "How long is the London Underground, in kilometres?", 402, "km", ""],
+  ["world", "How many rooms does Buckingham Palace have?", 775, "rooms", ""],
+  ["world", "How many people visited the Louvre in 2024?", 8700000, "people", ""],
+  ["world", "How many passengers used Atlanta airport, the world's busiest, in 2024?", 108100000, "passengers", "About 295,000 a day."],
+  ["world", "How long is the Trans-Siberian Railway, in kilometres?", 9289, "km", ""],
+  ["world", "How many litres of fuel fit in an Airbus A380?", 320000, "litres", ""],
+  ["world", "How much does a fully loaded Airbus A380 weigh at take-off, in tonnes?", 575, "tonnes", "The most it's allowed to weigh."],
+  ["world", "How many parts are in an Airbus A380?", 4000000, "parts", "Airbus says about 4 million."],
+  ["world", "How much does the Statue of Liberty weigh, in tonnes?", 225, "tonnes", "Roughly."],
+  ["world", "How many people died when the Titanic sank?", 1500, "people", "Roughly."],
+  ["world", "How long is the Great Barrier Reef, in kilometres?", 2300, "km", "Roughly."],
+  ["world", "How tall is Angel Falls, the world's highest waterfall, in metres?", 979, "m", ""],
+
+  ["sci", "How many times does your heart beat in a day?", 100000, "beats", "Roughly."],
+  ["sci", "How many hairs are on a human head?", 100000, "hairs", "Roughly."],
+  ["sci", "How many times do you blink in a day?", 17000, "blinks", "Between about 14,400 and 19,200."],
+  ["sci", "Laid end to end, how long are the blood vessels in one body, in kilometres?", 100000, "km", "The figure usually given. It would go round the Earth twice."],
+  ["sci", "How many Earths would fit inside the Sun?", 1300000, "Earths", "By volume."],
+  ["sci", "How many Earths would fit inside Jupiter?", 1300, "Earths", "By volume."],
+  ["sci", "How far away is the Moon, in kilometres?", 384400, "km", "On average."],
+  ["sci", "How far is it round the Earth at the equator, in kilometres?", 40075, "km", ""],
+  ["sci", "How many flowers do bees visit to make one pound (454 g) of honey?", 2000000, "flowers", "National Honey Board."],
+  ["sci", "How many bees' whole lives of work go into one teaspoon of honey?", 12, "bees", "Each worker makes about a twelfth of a teaspoon."],
+  ["sci", "How deep is the deepest point in the ocean, in metres?", 10900, "m", "Roughly. Everest would disappear in it."],
+  ["sci", "How much does a male African elephant weigh, in kilograms?", 6000, "kg", "Roughly."],
+  ["sci", "How many species of snake are there?", 4000, "species", "Roughly."],
+  ["sci", "How many times can a hummingbird's heart beat in a minute?", 1200, "beats", "Roughly, at its fastest."],
+  ["sci", "How many bones does a newborn baby have?", 300, "bones", "Roughly. Many join up, and adults have 206."],
+  ["sci", "How many Earth days does Mars take to go round the Sun?", 687, "days", ""],
+  ["sci", "How deep is the deepest hole ever drilled, in metres?", 12262, "m", "The Kola Superdeep Borehole in Russia."],
+  ["sci", "How fast does the International Space Station travel, in km/h?", 28000, "km/h", "Roughly. It goes round the Earth about 16 times a day."],
+  ["sci", "How fast does the Earth move round the Sun, in km/h?", 107000, "km/h", "Roughly."],
+  ["sci", "How many minutes does sunlight take to reach us?", 8.3, "minutes", ""],
+
+  ["pop", "How many words are in all seven Harry Potter books together?", 1084170, "words", "Order of the Phoenix is the longest."],
+  ["pop", "How many hours would it take to read all of Harry Potter out loud?", 120, "hours", "1,084,170 words at 150 words a minute. Five days without sleep."],
+  ["pop", "How many episodes of Friends were made?", 236, "episodes", ""],
+  ["pop", "How many episodes of The Office (US) were made?", 201, "episodes", ""],
+  ["pop", "How many episodes of Breaking Bad are there?", 62, "episodes", ""],
+  ["pop", "How many players start the first Squid Game?", 456, "players", ""],
+  ["pop", "How long is Avengers: Endgame, in minutes?", 181, "minutes", ""],
+  ["pop", "How many pieces are in the LEGO Eiffel Tower?", 10001, "pieces", "It stands 1.49 metres tall."],
+  ["pop", "How many strings are inside a piano?", 230, "strings", "About, for 88 keys. Most notes have three."],
+  ["pop", "How many squares are on a Scrabble board?", 225, "squares", "15 by 15."],
+  ["pop", "How many M&M's are made in the US every day?", 400000000, "M&M's", "An estimate from press reports."],
+  ["pop", "How many Google searches are made every second?", 158500, "searches", "Google says 5 trillion a year."],
+
+  ["sport", "How many hot dogs did Joey Chestnut eat in 10 minutes for his 2021 contest record?", 76, "hot dogs", "Buns included."],
+  ["sport", "How many tennis balls does Wimbledon use each year?", 55000, "balls", "Roughly."],
+  ["sport", "How many strawberries are eaten at Wimbledon each year?", 2500000, "strawberries", "Roughly."],
+  ["sport", "How long was the longest tennis match ever, in minutes?", 665, "minutes", "Isner v Mahut, Wimbledon 2010. Over three days."],
+  ["sport", "What was the official crowd at the 1950 World Cup decider in the Maracanã?", 199854, "people", ""],
+  ["sport", "How many seats does Old Trafford have?", 74000, "seats", "Roughly."],
+  ["sport", "How far do the riders go in a Tour de France, in kilometres?", 3500, "km", "Roughly. The route changes every year."],
+  ["sport", "How fast did the Bugatti Chiron go in its 2019 record run, in km/h?", 490, "km/h", ""],
+  ["sport", "What's the men's record for pull-ups in 24 hours?", 12345, "pull-ups", "Really. Guinness World Records, listed in 2026."],
+  ["sport", "What's the men's record for holding a plank, in minutes?", 578, "minutes", "9 hours 38 minutes. Guinness World Records, listed in 2026."],
+  ["sport", "What's the record for holding your breath underwater, in minutes?", 29, "minutes", "29 minutes 3 seconds. Guinness World Records, listed in 2026."],
+  ["sport", "What's the most children one woman is recorded as having?", 69, "children", "Mrs Vassilyev, in 18th-century Russia, says Guinness."],
+  ["sport", "How long were the longest fingernails ever on a woman, all ten added up, in centimetres?", 1307, "cm", "Diana Armstrong, 2022. That's over 13 metres."],
+
+  ["money", "How much did PSG pay for Neymar in 2017, in euros?", 222000000, "€", "Still the record transfer when this was written."],
+  ["money", "How much did Liverpool pay Roma for Mohamed Salah, in euros?", 42000000, "€", "About. It was 2017."],
+  ["money", "How much did Elon Musk pay for Twitter, in US dollars?", 44000000000, "$", "In 2022."],
+  ["money", "How much did Facebook pay for WhatsApp, in US dollars?", 19000000000, "$", "In 2014. About 19.3 by the time it closed."],
+  ["money", "How much did Facebook pay for Instagram, in US dollars?", 1000000000, "$", "In 2012."],
+  ["money", "How much did Avatar (2009) make at cinemas worldwide, in US dollars?", 2920000000, "$", "The highest of any film."],
+  ["money", "How much did the very first iPhone cost, in US dollars?", 499, "$", "The 4 GB model, 2007."],
+  ["money", "What's the prize in the first Squid Game, in Korean won?", 45600000000, "won", "100 million for each of the 456 players."],
+  ["money", "How much did Disney pay for Marvel, in US dollars?", 4000000000, "$", "In 2009. About 4 to 4.24."],
+  ["money", "What price did Tesla announce for the Model 3 in 2016, in US dollars?", 35000, "$", ""],
+  ["money", "How high is a stack of one million $1 bills, in metres?", 109, "m", "A bill is 0.109 mm thick. Taller than the Statue of Liberty."],
+
+  ["odd", "How many seconds are in a year?", 31536000, "seconds", "365 × 24 × 60 × 60."],
+  ["odd", "How many days is a million seconds?", 11.6, "days", "A billion seconds is 31.7 years."],
+  ["odd", "How many years is a billion seconds?", 31.7, "years", "A million seconds is only 11.6 days."],
+  ["odd", "How many Burj Khalifas would you stack to reach the Moon?", 464000, "towers", "384,400 km ÷ 828 m."],
+  ["odd", "How many days would it take to drive to the Moon at 100 km/h, without stopping?", 160, "days", "384,400 km ÷ 100 ÷ 24."],
+  ["odd", "How many days would it take to walk round the Earth at 5 km/h, without stopping?", 334, "days", "40,075 km ÷ 5 ÷ 24."],
+  ["odd", "How many football pitches would cover Egypt?", 140000000, "pitches", "1,001,450 km² ÷ 7,140 m² each."],
+  ["odd", "How many litres of water fill an Olympic swimming pool?", 2500000, "litres", "50 × 25 × 2 metres."],
+  ["odd", "How many cans of Pepsi (330 ml) would fill an Olympic swimming pool?", 7580000, "cans", "2.5 million litres ÷ 0.33."],
+  ["odd", "How many LEGO Eiffel Towers would you stack to match the real one?", 221, "sets", "330 m ÷ 1.49 m."],
+  ["odd", "How many sheets of paper would you stack to match the Eiffel Tower?", 3300000, "sheets", "330 m ÷ 0.1 mm."],
+  ["odd", "How many grams of sugar are in one 330 ml can of Coca-Cola?", 35, "g", "About 7 teaspoons."],
+  ["odd", "How many minutes are in a week?", 10080, "minutes", "7 × 24 × 60."],
+  ["odd", "How many feet are in a mile?", 5280, "feet", ""],
+  ["odd", "How many times does the minute hand pass the hour hand in 24 hours?", 22, "times", "Not 24: the hour hand keeps moving away."]
+];
+
+/* 10.17 (Osman: "a new game 'who is closest' ... not to show the answers before they are locked in ... like Fermi.gg ... multipliers for each round
+   and an average in the end, the score will be the average multiple + each round won ... if something is smaller it's still a multiple, not 0.9x"):
+   Who Is Closest? Every question is a number nobody knows. 2 to 6 teams guess in secret, and nothing about a guess shows until every team has locked in.
+   - The multiple: how many times off, in either direction. Half the answer and double the answer are both 2×; spot on is 1×.
+   - One round counts as 10× at most (WC_CAP), and so does no answer, so one wild guess can't sink the whole game.
+   - The closest multiple wins the round. A tie gives it to both.
+   - Final score: the average multiple, minus 1/rounds for each round won (0.1 each in a 10-round game), so winning every round takes off exactly 1
+     and a perfect game is 0. Lowest score wins. Change wcScore() to weigh it differently.
+   Secrecy: guesses live in WC.st.g only. The TV never draws them, the entry box hides what's typed (even how long it is), party phones get only their
+   own team's guess, and the copy of the TV sent to the phones leaves the box empty (data-priv, see ptSnap in party.js).
+   Questions: additions/closest-data.js. Reading "2.5 million": party/num.js. Setup is saved in sh_wcCfg, questions played in sh_wcSeen.
+   To remove: delete this file, closest-data.js, party/num.js, the #wco section, the 10.17 CSS, the button and wcLeave() in showHome. */
+const WC_CAP = 10;
+const WC = {cfg:null, phase:"setup", st:null, open:null, typed:"", peek:false, err:"", tick:null, fresh:false, sig:""};
+const WC_DEF = {teams:["Team 1", "Team 2"], rounds:10, topics:WC_TOPICS.map(t => t[0])};
+WC.cfg = Object.assign({}, WC_DEF, store.get("sh_wcCfg", {}));
+if(!Array.isArray(WC.cfg.teams) || WC.cfg.teams.length < 2) WC.cfg.teams = WC_DEF.teams.slice();
+WC.cfg.topics = (Array.isArray(WC.cfg.topics) ? WC.cfg.topics : []).filter(k => WC_TOPICS.some(t => t[0] === k)); if(!WC.cfg.topics.length) WC.cfg.topics = WC_DEF.topics.slice();
+const wcSave = () => store.set("sh_wcCfg", WC.cfg);
+const wcSnd = k => { try{ Snd[k](); }catch(e){} };
+const wcNames = () => WC.cfg.teams.map((n, i) => String(n).trim() || "Team " + (i + 1));
+const wcCol = k => PT_COLORS[k % 6];
+
+/* ---------- the sums ---------- */
+const wcMult = (g, a) => g >= a ? g / a : a / g;
+const wcX = m => m >= 100 ? numShow(Math.round(m)) + "×" : m === 1 ? "1×" : (m < 1.005 ? "1.00" : m.toFixed(m >= 10 ? 1 : 2)) + "×";
+const wcUnit = (v, u) => u === "$" || u === "€" ? u + numShow(v) : `${numShow(v)}${u ? " " + u : ""}`;
+const wcWins = k => WC.st.hist.filter(h => h.win.includes(k)).length;
+const wcAvg = k => { const h = WC.st.hist; return h.length ? h.reduce((s, r) => s + r.count[k], 0) / h.length : null; };
+const wcBonus = () => 1 / WC.st.n;
+const wcScore = k => { const a = wcAvg(k); return a == null ? null : Math.max(0, Math.round((a - wcWins(k) * wcBonus()) * 100) / 100); };
+const wcNum = v => v == null ? "–" : v.toFixed(2);
+const wcRank = () => wcNames().map((_, k) => k).sort((a, b) => wcScore(a) - wcScore(b));
+
+/* ---------- the flow ---------- */
+const wcPool = () => { const on = new Set(WC.cfg.topics); return WCQ.map((q, i) => i).filter(i => on.has(WCQ[i][0])); };
+function wcPick(avoid){ let seen = new Set(store.get("sh_wcSeen", [])); const pool = wcPool().filter(i => !avoid.includes(i));
+  let fresh = pool.filter(i => !seen.has(WCQ[i][1])); if(!fresh.length){ pool.forEach(i => seen.delete(WCQ[i][1])); fresh = pool; } if(!fresh.length) fresh = WCQ.map((_, i) => i).filter(i => !avoid.includes(i));
+  const i = fresh[Math.floor(Math.random() * fresh.length)]; seen.add(WCQ[i][1]); store.set("sh_wcSeen", [...seen]); return i; }
+function wcStart(){ WC.cfg.teams = wcNames(); wcSave(); stopSiu(); try{ Snd.unlock(); }catch(e){}
+  WC.st = {n:WC.cfg.rounds, r:0, used:[], hist:[], g:[], stage:"ask"}; WC.phase = "play"; wcAsk(); }
+function wcAsk(){ const s = WC.st; clearInterval(WC.tick); s.q = wcPick(s.used); s.used.push(s.q); s.g = WC.cfg.teams.map(() => null); s.in = s.g.map(() => false); s.stage = "ask"; s.sure = false; WC.open = null; WC.typed = ""; WC.err = ""; wcRender(); }
+const wcQ = () => WCQ[WC.st.q];
+/* lock a team's guess in. Returns what went wrong, or "" */
+function wcLock(k, text){ const s = WC.st; if(!s || WC.phase !== "play" || s.stage !== "ask") return "Too late, this round is closed."; const v = numRead(text, wcQ()[3]);
+  if(v == null) return "Type a number above zero, like 1200 or 2.5 million.";
+  s.g[k] = v; wcIn(k); if(s.g.every(g => g != null)) wcCount(); else wcRender(); return ""; }
+function wcIn(k){ const s = WC.st; s.in[k] = true; s.sure = false; if(WC.open === k){ WC.open = null; WC.typed = ""; WC.err = ""; WC.peek = false; } wcSnd("blip"); }
+function wcChange(k){ const s = WC.st; if(!s || s.stage !== "ask") return; s.g[k] = null; s.in[k] = false; wcRender(); }
+/* For devices that share one game by replaying the same actions, where a guess must not be part of an action until everyone is in:
+   wcLockHidden(k) marks a team as locked in without its number, and wcSetGuesses({team: text}) then fills in every number at once and starts the
+   3-2-1. A team that is missing, or whose text isn't a number, counts as no guess. */
+function wcLockHidden(k){ const s = WC.st; if(!s || WC.phase !== "play" || s.stage !== "ask" || !(k in s.in)) return; wcIn(k); wcRender(); }
+function wcSetGuesses(all){ const s = WC.st; if(!s || WC.phase !== "play" || s.stage !== "ask") return; const u = wcQ()[3], g = s.g.map((v, k) => all[k] != null ? numRead(all[k], u) : v);
+  if(g.every(v => v == null)) return; s.g = g; s.in = g.map(v => v != null); wcCount(); }
+function wcCount(){ const s = WC.st; WC.open = null; WC.typed = ""; WC.err = ""; s.stage = "count"; s.cd = 3; wcSnd("tap"); wcRender(); clearInterval(WC.tick);
+  WC.tick = setInterval(() => { s.cd--; if(s.cd > 0){ wcSnd("tap"); wcRender(); return; } clearInterval(WC.tick); wcReveal(); }, 800); }
+function wcReveal(){ const s = WC.st, a = wcQ()[2], mult = s.g.map(g => g == null ? null : wcMult(g, a)), best = Math.min(...mult.filter(m => m != null));
+  s.hist.push({q:s.q, g:s.g.slice(), mult, count:mult.map(m => m == null ? WC_CAP : Math.min(m, WC_CAP)), win:mult.map((m, k) => m != null && m - best < 1e-9 ? k : -1).filter(k => k >= 0)});
+  s.stage = "show"; WC.fresh = true; wcSnd(best < 1.1 ? "rise" : "chime"); wcRender(); }
+function wcNext(){ const s = WC.st; if(s.stage !== "show") return; if(s.r + 1 >= s.n){ WC.phase = "over"; confetti(); playWinSiu(); wcRender(); window.scrollTo(0, 0); return; } s.r++; wcAsk(); }
+
+/* ---------- screens ---------- */
+function wcEnter(){ if(S.mode === "closest") return; S.mode = "closest"; document.body.classList.add("wcmode"); }
+function wcLeave(){ if(S.mode !== "closest") return; clearInterval(WC.tick); stopSiu(); try{ stopConfetti(); }catch(e){} WC.phase = "setup"; WC.st = null; S.mode = null; document.body.classList.remove("wcmode"); $("#wco").hidden = true; }
+function wcShow(){ wcEnter(); ["#titleScreen", "#setup", "#game", "#scores"].forEach(s => { const e = $(s); if(e) e.hidden = true; });
+  WC.phase = "setup"; $("#wco").hidden = false; wcRender(); window.scrollTo(0, 0); }
+/* the tape: a log ruler with the answer in the middle. 10 times off sits near either end */
+const wcPos = r => 50 + 46 * Math.max(-1, Math.min(1, Math.log10(r)));
+const WC_TAPE = (() => { let t = ""; const add = (r, c, l) => { t += `<i class="${c}" style="left:${wcPos(r).toFixed(2)}%">${l ? `<b>${l}</b>` : ""}</i>`; };
+  [1.2, 1.4, 1.6, 1.8, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(v => { const big = v === 2 || v === 5 || v === 10; [1 / v, v].forEach(r => add(r, big ? "big" : "", big ? v + "×" : "")); }); return t; })();
+const wcTape = mid => `<div class="wctape"><span class="wcticks" aria-hidden="true">${WC_TAPE}</span>${mid}</div>`;
+function wcSetup(){ const c = WC.cfg, n = {}; WCQ.forEach(q => n[q[0]] = (n[q[0]] || 0) + 1); const b = 1 / c.rounds;
+  return `<div class="wcsetup"><h1 class="wclogo">Who Is Closest?</h1>
+    <p class="wclead">Every answer is a number nobody knows. Teams guess in secret, and the guesses only show once everyone has locked in.</p>
+    <div class="wcpanels">
+      <div class="wcpanel wcteams"><h3>Teams</h3>${c.teams.map((t, i) => `<input class="wcin" style="--tc:${wcCol(i)}" data-wct="${i}" value="${esc(t)}" maxlength="20" aria-label="Team ${i + 1} name">`).join("")}
+        <div class="wcseg"><button data-wca="rmteam" ${c.teams.length <= 2 ? "disabled" : ""}>Remove team</button><button data-wca="addteam" ${c.teams.length >= 6 ? "disabled" : ""}>Add team</button></div></div>
+      <div class="wcpanel wchow"><h3>Rounds</h3><div class="wcseg">${[5, 10, 15, 20].map(v => `<button data-wcr="${v}" aria-pressed="${c.rounds === v}">${v}</button>`).join("")}</div>
+        <h3>Scoring</h3><ul><li>Each guess scores how many times off it is. Half or double the answer are both <b>2×</b>. Spot on is <b>1×</b>.</li>
+        <li>Your score is your average, and each round you win takes <b>${+b.toFixed(3)}</b> off it.</li><li>The lowest score wins. One round counts as ${WC_CAP}× at most.</li></ul></div>
+      <div class="wcpanel wctopics"><h3>Topics</h3><div class="wcseg">${WC_TOPICS.map(([k, t]) => `<button data-wctp="${k}" aria-pressed="${c.topics.includes(k)}">${esc(t)} <small>${n[k] || 0}</small></button>`).join("")}</div></div></div>
+    <div class="wcbar"><button class="wcb ghost" data-wca="home">Main menu</button><button class="wcb go" data-wca="start">Start</button></div></div>`; }
+function wcRow(k){ const s = WC.st, nm = esc(wcNames()[k]), a = wcQ()[2], u = wcQ()[3], locked = s.in[k]; let mid, res = "";
+  if(s.stage === "show"){ const h = s.hist[s.hist.length - 1], m = h.mult[k], win = h.win.includes(k);
+    if(m == null){ mid = `<span class="wcst">No guess</span>`; res = `<b>${WC_CAP}×</b><small>no guess</small>`; }
+    else { const p = wcPos(h.g[k] / a), low = h.g[k] < a, w = Math.abs(p - 50);
+      mid = `<span class="wcrod${low ? " low" : ""}" style="left:${Math.min(p, 50).toFixed(2)}%;width:${w.toFixed(2)}%"></span><span class="wcpin" style="left:${p.toFixed(2)}%"></span><span class="wcval${p > 50 ? " r" : ""}" style="${p > 50 ? `right:${(100 - p).toFixed(2)}%` : `left:${p.toFixed(2)}%`}">${esc(wcUnit(h.g[k], u))}</span>`;
+      res = `<b>${wcX(m)}</b><small>${m === 1 ? "spot on" : low ? "too low" : "too high"}${m > WC_CAP ? `, counts as ${WC_CAP}×` : ""}</small>`; }
+    return `<div class="wcrow${win ? " best" : ""}" style="--tc:${wcCol(k)}"><span class="wcname">${nm}${win ? "<em>Closest</em>" : ""}</span><span class="wctrack">${mid}</span><span class="wcres">${res}</span></div>`; }
+  const cap = ptOnCap(k), cls = locked ? " in" : "";
+  if(locked) mid = `<span class="wcst ok">Locked in</span>`;
+  else if(WC.open === k) mid = `<span class="wcst">Typing. Everyone else, look away.</span>`;
+  else if(cap) mid = `<span class="wcst">${esc(cap)} is guessing on their phone</span>`;
+  else mid = `<button class="wcb small" data-wco="${k}">Type a guess</button>`;
+  if(locked && s.stage === "ask") res = `<button class="wcb ghost small" data-wcc="${k}">Change</button>`;
+  return `<div class="wcrow${cls}" style="--tc:${wcCol(k)}"><span class="wcname">${nm}</span><span class="wctrack">${mid}</span><span class="wcres">${res}</span></div>`; }
+const ptOnCap = k => { const c = typeof PT !== "undefined" && PT.on ? ptCapOf(k) : null; return c ? c.name : ""; };
+function wcEntry(){ const k = WC.open; if(k == null) return ""; const u = wcQ()[3], v = numRead(WC.typed, u);
+  return `<div class="wcentry" style="--tc:${wcCol(k)}"><label for="wcIn">${esc(wcNames()[k])}, your guess${u ? ` <small>in ${esc(u)}</small>` : ""}</label>
+    <div class="wceline"><input id="wcIn" class="wcin${WC.peek ? " peek" : ""}" data-priv autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" value="${esc(WC.typed)}" placeholder="Hidden while you type"><button class="wcb go" data-wca="lock">Lock in</button></div>
+    <div class="wcseg"><button data-wca="peek" aria-pressed="${WC.peek}">${WC.peek ? "Hide it" : "Show it"}</button><button data-wca="close">Cancel</button></div>
+    <p class="wcerr" role="status">${WC.err ? esc(WC.err) : WC.peek && v != null ? `That's ${esc(wcUnit(v, u))}` : "You can type 1200, 10k or 2.5 million."}</p></div>`; }
+function wcBoard(end){ const s = WC.st, last = s.hist.length;
+  return `<div class="wcscores">${wcNames().map((n, k) => `<div style="--tc:${wcCol(k)}"><span>${esc(n)}</span><b>${last ? wcNum(wcScore(k)) : "–"}</b><small>${last ? `average ${wcNum(wcAvg(k))}× · won ${wcWins(k)}` : "no rounds yet"}</small></div>`).join("")}</div>`; }
+function wcPlay(){ const s = WC.st, q = wcQ(), show = s.stage === "show", left = s.in.filter(x => !x).length, any = left > 0 && left < s.in.length;
+  const mid = show ? `<strong class="wcans">${esc(wcUnit(q[2], q[3]))}</strong>` : s.stage === "count" ? `<strong class="wcans cd">${s.cd}</strong>` : `<strong class="wcans">?</strong>`;
+  const bar = show ? `<button class="wcb go" data-wca="next">${s.r + 1 >= s.n ? "Final scores" : "Next question"}</button>`
+    : s.stage === "ask" ? `${any && WC.open == null ? `<button class="wcb${s.sure ? " bad" : ""}" data-wca="force">${s.sure ? `Tap again: no guess counts as ${WC_CAP}×` : `Go without the ${left === 1 ? "last team" : `other ${left} teams`}`}</button>` : ""}<button class="wcb ghost" data-wca="swap" title="Put a new question in place of this one">Swap question</button>` : "";
+  return `<div class="wchead"><small>Question ${s.r + 1} of ${s.n}</small><h2>${esc(q[1])}</h2></div>
+    <div class="wcgauge${show ? " show" : ""}${WC.fresh ? " fresh" : ""}">
+      <div class="wctaperow"><span class="wcside lo">Too low</span>${wcTape(mid)}<span class="wcside hi">Too high</span></div>
+      <p class="wcnote">${show ? esc(q[4]) : ""}</p>
+      <div class="wcrows">${wcNames().map((_, k) => wcRow(k)).join("")}</div></div>
+    ${wcEntry()}<div class="wcbar">${bar}</div>
+    <h3 class="wcsh">Score so far <small>lowest wins</small></h3>${wcBoard()}`; }
+function wcOver(){ const s = WC.st, r = wcRank(), top = wcScore(r[0]), w = r.filter(k => wcScore(k) === top), nm = wcNames();
+  let best = null; s.hist.forEach(h => h.mult.forEach((m, k) => { if(m != null && (!best || m < best.m)) best = {m, k, h}; }));
+  return `<div class="wcover"><small>Final scores, lowest wins</small><h2>${w.length > 1 ? "It's a tie!" : `${esc(nm[w[0]])} win!`}</h2>
+    <ol class="wcfinal">${r.map(k => `<li style="--tc:${wcCol(k)}" class="${w.includes(k) ? "best" : ""}"><span>${esc(nm[k])}</span><small>average ${wcNum(wcAvg(k))}×, ${wcWins(k) ? `minus ${wcNum(wcWins(k) * wcBonus())} for ${wcWins(k)} ${wcWins(k) === 1 ? "round" : "rounds"} won` : "no rounds won"}</small><b>${wcNum(wcScore(k))}</b></li>`).join("")}</ol>
+    ${best ? `<p class="wcbest">Best guess of the game: ${esc(nm[best.k])}, ${wcX(best.m)}, on "${esc(WCQ[best.h.q][1])}" They said ${esc(wcUnit(best.h.g[best.k], WCQ[best.h.q][3]))}. It's ${esc(wcUnit(WCQ[best.h.q][2], WCQ[best.h.q][3]))}.</p>` : ""}
+    <div class="wcbar"><button class="wcb go" data-wca="again">Play again</button><button class="wcb" data-wca="setup">New setup</button><button class="wcb ghost" data-wca="home">Main menu</button></div></div>`; }
+function wcRender(){ const b = $("#wcBody"); if(!b) return; b.innerHTML = WC.phase === "setup" ? wcSetup() : WC.phase === "over" ? wcOver() : wcPlay(); WC.fresh = false;
+  const i = $("#wcIn"); if(i){ i.focus({preventScroll:true}); i.setSelectionRange(i.value.length, i.value.length); } }
+
+$("#wco").addEventListener("click", e => { const t = e.target, s = WC.st;
+  const tp = t.closest("[data-wctp]"); if(tp){ const on = new Set(WC.cfg.topics), k = tp.dataset.wctp; on.has(k) ? on.delete(k) : on.add(k); if(on.size) WC.cfg.topics = WC_TOPICS.map(x => x[0]).filter(x => on.has(x)); wcSave(); wcRender(); return; }
+  const rd = t.closest("[data-wcr]"); if(rd){ WC.cfg.rounds = +rd.dataset.wcr; wcSave(); wcRender(); return; }
+  const o = t.closest("[data-wco]"); if(o && s && s.stage === "ask"){ WC.open = +o.dataset.wco; WC.typed = ""; WC.err = ""; WC.peek = false; wcRender(); const i = $("#wcIn"); if(i) i.scrollIntoView({block:"nearest"}); return; }
+  const c = t.closest("[data-wcc]"); if(c){ wcChange(+c.dataset.wcc); return; }
+  if(t.closest("#wcHome")){ leaveAsk(WC.phase === "play", "Who Is Closest?"); return; }
+  const a = t.closest("[data-wca]"); if(!a || a.disabled) return; const k = a.dataset.wca;
+  if(k === "start" || k === "again"){ stopSiu(); try{ stopConfetti(); }catch(x){} wcStart(); window.scrollTo(0, 0); }
+  else if(k === "home") $("#wcHome").click();
+  else if(k === "setup"){ stopSiu(); try{ stopConfetti(); }catch(x){} WC.phase = "setup"; wcRender(); }
+  else if(k === "addteam" && WC.cfg.teams.length < 6){ WC.cfg.teams.push("Team " + (WC.cfg.teams.length + 1)); wcSave(); wcRender(); }
+  else if(k === "rmteam" && WC.cfg.teams.length > 2){ WC.cfg.teams.pop(); wcSave(); wcRender(); }
+  else if(k === "lock") wcTry();
+  else if(k === "peek"){ if(e.isTrusted){ WC.peek = !WC.peek; wcRender(); } }   // only a real press on this screen, not a party phone's
+  else if(k === "close"){ WC.open = null; WC.typed = ""; WC.err = ""; WC.peek = false; wcRender(); }
+  else if(k === "swap" && s.stage === "ask") wcAsk();
+  else if(k === "force" && s.stage === "ask"){ if(s.sure) wcCount(); else { s.sure = true; wcRender(); } }
+  else if(k === "next") wcNext(); });
+function wcTry(){ if(WC.open == null) return; const err = wcLock(WC.open, WC.typed); if(err){ WC.err = err; wcRender(); } }
+$("#wco").addEventListener("input", e => { const t = e.target.closest("[data-wct]"); if(t){ WC.cfg.teams[+t.dataset.wct] = t.value; wcSave(); return; }
+  if(e.target.id === "wcIn"){ WC.typed = e.target.value; WC.err = ""; const p = $("#wco .wcerr"), v = numRead(WC.typed, wcQ()[3]); if(p) p.textContent = WC.peek && v != null ? `That's ${wcUnit(v, wcQ()[3])}` : "You can type 1200, 10k or 2.5 million."; } });
+$("#wco").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "wcIn"){ e.preventDefault(); WC.typed = e.target.value; wcTry(); } });
+$("#modeWc").onclick = wcShow;
+
 /* 10.3 (Osman: "people who click on games for the first time and the first time only get a guide that highlights a certain section then another"):
    first-time tours. The first time a game's setup or play screen opens on this device, the screen dims and a spotlight walks through its parts
    one at a time, with a short note and Back, Next and Skip (arrow keys and Esc work too). Seen tours are saved in sh_tours. The round "?" button
@@ -13388,7 +13781,18 @@ const TOURS = {
     {el:"#tco .tcgrid", t:"The slots", d:"Right answers fill in with the team's colour. Tap a hidden slot to count an answer said out loud that the game didn't catch."},
     {el:"#tco .tcside.now", t:"Whose turn", d:"The glowing side is up. The X marks are strikes. Run out and your team sits out the rest of the list."},
     {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."},
-    {el:"#tco .tcask .swap", t:"Swap list", d:"Nobody knows this list? Swap list puts a new one in its place. Any points on this list are taken back."}]
+    {el:"#tco .tcask .swap", t:"Swap list", d:"Nobody knows this list? Swap list puts a new one in its place. Any points on this list are taken back."}],
+  "wc-setup": [
+    {t:"Welcome to Who Is Closest?", d:"Every answer is a number nobody knows by heart. All teams guess in secret, then the guesses are shown together. The fewest times off wins."},
+    {el:"#wco .wcteams", t:"Your teams", d:"Two to six teams. A team can be one person."},
+    {el:"#wco .wchow", t:"Rounds and scoring", d:"Guess 50 when the answer is 100 and you're 2× off. Guess 200 and you're 2× off too. Your score is your average, with a little taken off for each round you win. Lowest wins."},
+    {el:"#wco .wctopics", t:"Topics", d:"Questions only come from the topics you leave on."},
+    {el:"#wco .wcbar .go", t:"Start", d:"With a party open, each team guesses on its own phone. Without phones, teams take turns typing here."}],
+  "wc-play": [
+    {el:"#wco .wchead", t:"The question", d:"Talk it over and work out a rough number. Being in the right area is what counts."},
+    {el:"#wco .wcrows", t:"Guess in secret", d:"Type a guess here (it stays hidden) or on your team's phone. Nobody sees a number until every team has locked in. You can still change yours until then."},
+    {el:"#wco .wctape", t:"The tape", d:"The answer lands in the middle. Every guess is measured by how many times too low or too high it was."},
+    {el:"#wco .wcscores", t:"Scores", d:"Your average so far, with the rounds you've won taken off. Lowest wins."}]
 };
 const TR = {key:null, steps:[], i:0, seen:store.get("sh_tours", {})};
 const trVis = s => { const e = typeof s === "string" ? $(s) : s; if(!e || e.hidden || !e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
@@ -13400,6 +13804,7 @@ function trContext(){
   if(trVis("#hsSetup")) return "hs-setup";
   if(trVis("#cro")){ if($("#cro .crsetup")) return "cr-setup"; if($("#cro .crhead") && !CR.cd && CR.phase === "play") return "cr-play"; return null; }
   if(trVis("#tco")){ if($("#tco .tcsetup")) return "tc-setup"; if($("#tco .tchead") && TC.phase === "play") return "tc-play"; return null; }
+  if(trVis("#wco")){ if($("#wco .wcsetup")) return "wc-setup"; if(WC.phase === "play" && WC.st.stage === "ask") return "wc-play"; return null; }
   return null; }
 function trEl(st){ if(!st.el) return null; try{ const e = typeof st.el === "function" ? st.el() : $(st.el); return e && trVis(e) ? e : null; }catch(e){ return null; } }
 function trStart(key){ const steps = (TOURS[key] || []).filter(st => !st.el || trEl(st)); if(!steps.length) return;
@@ -13435,7 +13840,7 @@ function trHelp(){ let b = $("#tourHelp"); const k = trContext();
     b.onclick = () => { const k2 = trContext(); if(k2) trStart(k2); }; }
   b.hidden = !k || trOn(); if(b.hidden) return;
   /* sit above any bar pinned to the bottom (setup bars, the score bar) so it never covers Main menu */
-  let lift = 0; document.querySelectorAll(".sbbar, #scores, .crbar, .tcbar").forEach(e => { if(!trVis(e)) return; const r = e.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.left < 80) lift = Math.max(lift, innerHeight - r.top); });
+  let lift = 0; document.querySelectorAll(".sbbar, #scores, .crbar, .tcbar, .wcbar").forEach(e => { if(!trVis(e)) return; const r = e.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.left < 80) lift = Math.max(lift, innerHeight - r.top); });
   b.style.bottom = lift ? `${Math.round(lift + 10)}px` : ""; }
 new MutationObserver(trCheck).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]});
 addEventListener("resize", () => { trPlace(); trHelp(); }); addEventListener("scroll", trPlace, true);
@@ -13461,6 +13866,8 @@ const SG = [
    news:[["10.1", "Skip passes the turn with no strike. If every team skips, the list ends."], ["10.0", "New game: two teams race down the same top-ten list."]]},
   {id:"modeCr", key:"cr", tour:"cr", cat:"Party", isNew:1, ic:{bg:"radial-gradient(ellipse at 50% 0%,#6b2483,#2a0f3d 75%)", ink:"#2a0f3d", t:"38", font:'"Bebas Neue",Impact,sans-serif', sz:.4, chip:"#ff8a1f"},
    news:[["10.1", "The host talks, every round opens with a 3, 2, 1 countdown, and Survey says... gets a drumroll."], ["10.0", "New game: guess what the crowd said, face-offs, steals and all."]]},
+  {id:"modeWc", key:"wc", tour:"wc", cat:"Trivia", isNew:1, ic:{bg:"linear-gradient(180deg,#0b2a30 0 24%,#ffc928 24% 76%,#0b2a30 76%)", ink:"#0b2a30", t:"1.2×", font:'"Big Shoulders Display",Impact,sans-serif', sz:.4},
+   news:[["10.17", "New game: guess the number in secret, and score how many times off you were."]]},
   {id:"modeBid", key:"bid", tour:"bid", cat:"Strategy", ic:{bg:"radial-gradient(circle at 50% 40%,#1a1d24,#07090c 70%)", ink:"#ffd21a", t:"$", font:'"Share Tech Mono",monospace', sz:.6, sh:"0 0 .12em #ffb300"},
    news:[["10.3", "A first-time guide explains tiers, bids and the rules."]]},
 ];
@@ -13492,7 +13899,7 @@ function stToday(){ const g = stDayGame(), f = stFacts(g), date = new Date().toL
       <div class="stcardbar">${stIcon(g, 48)}<span class="strtxt"><b>${esc(stName(g))}</b><small>${esc(g.cat)} · ${esc(f.players)} players</small></span>${stPlayBtn(g, "light")}</div></article>`
   + `<article class="stcard stlist"><div class="stcardtop dark"><small>Tonight's pick</small><h2>No phones? No problem.</h2><p>Everything runs on the TV. Just gather the group.</p></div>
       ${noPh.map(x => stRow(x)).join("")}</article>`
-  + (fresh.length ? `<article class="stcard stnew"><div class="stcardtop dark"><small>New in Sahra</small><h2>Two new ways to play</h2><p>Team against team, answer against answer.</p></div>
+  + (fresh.length ? `<article class="stcard stnew"><div class="stcardtop dark"><small>New in Sahra</small><h2>${["", "A new way", "Two new ways", "Three new ways"][fresh.length] || "New ways"} to play</h2><p>Team against team, answer against answer.</p></div>
       <div class="stduo">${fresh.map(x => `<div class="stduoi" data-open="${x.id}" tabindex="0" role="button"><img src="store/${x.key}-0.jpg" alt="" loading="lazy">
       <div class="stduob">${stIcon(x, 40)}<span class="strtxt"><b>${esc(stName(x))}</b><small>${esc(x.cat)}</small></span>${stPlayBtn(x)}</div></div>`).join("")}</div></article>` : ""); }
 
@@ -13616,6 +14023,7 @@ const Relay = (() => {
      on the TV with your team's answer and a tick or a cross (the host still gives the points). Other teams' phones wait (10.11).
    - The Crowd Says: buzz in for the face-off, type answers, choose Play or Pass, and answer the steal.
    - Top Ten Clash: on your turn, type an answer, Skip, or Swap list.
+   - Who Is Closest? (10.17): every team types its guess in secret, at the same time.
    Hot Seat and Bidding Wars don't use the captains' phones yet: the phones say so and wait.
    Messages go through a free public MQTT broker (party/relay.js), so phones join from any network, mobile data included, with no server of
    Sahra's own. Topics: sahra/v1/<code>/tv (the TV's presence, kept by the broker and cleared when the TV goes), /up (phones to TV) and
@@ -13692,6 +14100,7 @@ function ptSync(){ if(!PT.on) return; const g = ptGame(), now = Date.now();
 const PT_GAMES = {};
 function ptGame(){ const vis = s => { const e = $(s); return e && !e.hidden; };
   if(S.mode === "clash" && vis("#tco")) return PT_GAMES.tc;
+  if(S.mode === "closest" && vis("#wco")) return PT_GAMES.wc;
   if(S.mode === "crowd" && vis("#cro")) return PT_GAMES.cr;
   if(!S.mode && (vis("#game") || vis("#setup"))) return PT_GAMES.jn;
   if(S.mode === "bidding" || S.mode === "hotseat") return PT_GAMES.wait;
@@ -13719,6 +14128,24 @@ PT_GAMES.tc = {name:"Top Ten Clash", teams:() => TC.cfg.teams.map((n, i) => Stri
     return {h:L.t, sub:`List ${s.li + 1} of ${s.lists.length}`, tone:k, blocks:bl}; },
   act(k, a, v){ const s = TC.st; if(TC.phase !== "play" || !s || s.done || s.turn !== k) return;
     if(a === "ans" && v.trim()) tcGuess(v); else if(a === "skip") tcSkip(); else if(a === "swap" && typeof tcSwap === "function") tcSwap(); }};
+
+/* 10.17: Who Is Closest?: every team guesses on its own phone at the same time. A phone only ever hears its own team's guess until the reveal */
+PT_GAMES.wc = {name:"Who Is Closest?", teams:() => wcNames(),
+  adopt(names){ if(WC.phase !== "setup") return; WC.cfg.teams = names.slice(0, 6); wcSave(); wcRender(); },
+  view(k){ const s = WC.st, names = this.teams(), bl = [];
+    if(WC.phase === "setup" || !s) return {h:this.name, sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. Anyone can press Start."}]};
+    if(WC.phase === "over") return {h:"Final scores", tone:k, blocks:[]};
+    const q = wcQ(), u = q[3];
+    if(s.stage === "ask" && !s.in[k]) bl.push({b:"big", t:"Your guess" + (u ? ` in ${u}` : "") + "?", hot:true}, {b:"in", a:"ans", ph:"A number", num:true, big:u || " ", go:"Lock in"});
+    else if(s.stage === "ask") bl.push({b:"msg", t:`Locked in${s.g[k] != null ? `: ${wcUnit(s.g[k], u)}` : ""}. Waiting for ${names.filter((_, i) => !s.in[i]).join(", ")}.`, k:"ok"}, {b:"btns", items:[["change", "Change my guess", "ghost"]]});
+    else if(s.stage === "show"){ const h = s.hist[s.hist.length - 1], m = h.mult[k], win = h.win.includes(k);
+      bl.push({b:"msg", t:m == null ? `No guess, so this round counts as ${WC_CAP}×.` : `${wcX(m)} ${m === 1 ? "Spot on!" : h.g[k] < q[2] ? "too low." : "too high."}${win ? h.win.length > 1 ? " You tie for closest!" : " You're closest!" : ""}`, k:win ? "ok" : ""},
+        {b:"btns", items:[["next", s.r + 1 >= s.n ? "Final scores" : "Next question", "go"]]}); }
+    return {h:q[1], sub:`Question ${s.r + 1} of ${s.n}`, tone:k, blocks:bl}; },
+  act(k, a, v){ const s = WC.st; if(WC.phase !== "play" || !s) return;
+    if(a === "ans"){ if(s.in[k]) return; const err = wcLock(k, v); if(err && PT.cap[k]) ptSend(PT.cap[k], {t:"note", msg:err}); }
+    else if(a === "change") wcChange(k); else if(a === "next") wcNext(); },
+  paint(){ if(WC.phase !== "play") return; const sig = wcNames().map((_, k) => ptOnCap(k)).join("|"); if(sig !== WC.sig){ WC.sig = sig; if(WC.st.stage === "ask") wcRender(); } }};
 
 /* The Crowd Says: buzz in the face-off, answer, play or pass, steal */
 PT_GAMES.cr = {name:"The Crowd Says", teams:() => CR.cfg.teams.map((n, i) => String(n).trim() || "Team " + (i + 1)),
@@ -13823,7 +14250,7 @@ function ptSnap(){ const nodes = [], scr = [];
       if(!svg && ch.offsetParent === null && ch.getElementsByTagName("*").length > 25 && getComputedStyle(ch).display === "none" && getComputedStyle(ch).position !== "fixed") continue;
       const c = ch.cloneNode(false); nodes.push(ch); const n = nodes.length - 1;
       for(const a of [...c.attributes]) if(/^on/i.test(a.name)) c.removeAttribute(a.name);
-      if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.value); }
+      if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.dataset.priv != null ? "" : ch.value); }   // 10.17: a secret guess being typed on the TV never leaves it
       else if(ch.tagName === "TEXTAREA") c.textContent = ch.value;
       else if(ch.tagName === "SELECT") c.setAttribute("data-v", ch.value);
       if(ch.disabled) c.setAttribute("disabled", "");
@@ -14011,6 +14438,11 @@ const TT = {
     sh:".04em .04em 0 #000", x:"text-transform:uppercase;letter-spacing:.03em;", tag:"Two teams. One list. Name them before they do.", s:["#ffd23f","#10121f","#ffd23f"],
     bg:"linear-gradient(100deg,rgba(215,38,61,.35),transparent 40%,transparent 60%,rgba(31,95,214,.38)),repeating-linear-gradient(-45deg,#10121f 0 14px,#0d0f1a 14px 28px)", base:"#0d0f1a",
     g:{c:6,r:4,f:(r,c)=>[(r*6+c)%10+1,"#fff",c<3?"#a3142a":"#123f99"],font:'Anton,sans-serif',rad:"6px"}},
+  /* 10.17: Who Is Closest? */
+  modeWc:{t:["Who Is","Closest?"], ff:'"Big Shoulders Display",Impact,sans-serif', fw:900, c1:"#ffc928", c2:"#f4f1e6", k:1, ink:"#f4f1e6",
+    sh:"0 .04em 0 #061a1e", tag:"Guess the number. Lock it in. See who's fewest times off.", s:["#ffc928","#0b2a30","#ffc928"],
+    bg:"radial-gradient(ellipse at 50% 0%,#17525c,transparent 65%),#0b2a30", base:"#0b2a30",
+    g:{c:6,r:4,t:["2×","1.1×","5×","1×","1.45×","10×","3×"],bg:"#ffc928",ink:"#0b2a30",bd:"#d9a510",font:'"Big Shoulders Display",sans-serif',rad:"6px"}},
   /* 8.53 (Omar): Riddle Me This. Purple and acid green, Riddler style; the wall is question marks (8.54, Omar: only ? and ??; 8.53 also had R#) */
   modeRd:{t:["Riddle","Me This"], ff:'"Limelight","Playfair Display",Georgia,serif', fw:400, c1:"#8dff5f", c2:"#f1ebff", k:.8, ink:"#f1ebff",
     sh:"0 0 .22em rgba(141,255,95,.45)", tag:"Pick a riddle. Read it out. Work it out together.", s:["#8dff5f","#170b2c","#8dff5f"],
@@ -14294,7 +14726,7 @@ setInterval(pgBand, 1000);
 addEventListener("scroll", function pgScroll(){ if(scrollY && document.documentElement.classList.contains("pgtall") && document.body.scrollHeight <= innerHeight + 1) scrollTo(0, 0); }, {passive: true});
 /* 8.99 (Omar): the Groups button on Sahra home (upright phones). On, the tiles are sorted under Trivia, Party and Cards & tables headings (CSS in the
    8.99 home-tiles block of head.html); off, they go back to their usual order. Since the later 8.99 pass laptops and TVs have the button too, with the same headings and even tiles. */
-const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */
+const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */
 let ttOrder = null;
 const ttGrpWant = () => { try { return localStorage.getItem("jn_groups") === "1"; } catch(e){ return false; } };
 /* 9.10 (Omar: "on phones we dont have to show all modes at once"): on an upright phone the home screen shows 7 games at a time (View: Pages, the new
@@ -14303,7 +14735,7 @@ const ttGrpWant = () => { try { return localStorage.getItem("jn_groups") === "1"
    Pages, All (the 8.99 rows) and Groups, saved per device in jn_view. Laptops, TVs and sideways phones keep the Groups on/off button (jn_groups).
    Omar took Claude's split: TT_PAGES. To undo: delete TT_PAGES down to ttPgGo, the ttPgShow line in ttApply, the ttpages lines in ttGroups, ttRows,
    ttSwipe and the #grpBtn click, and the 9.10 CSS block in head.html (or take ttGroups back from the 9.9 commit). */
-const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid"]];
+const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]];
 const ttPhoneUp = () => matchMedia("(max-width:700px) and (orientation:portrait)").matches;
 /* 9.15 (Omar: "why is there no pages view [in landscape], add in"): a phone held sideways has the same View: Pages / All / Groups button as an upright one. To undo: use ttPhoneUp again in ttGroups and the #grpBtn click, and delete the second listener */
 const ttPhoneV = () => ttPhoneUp() || matchMedia("(max-height:500px) and (orientation:landscape)").matches;
@@ -14357,7 +14789,7 @@ function ttGroups(){
 /* 8.99 (Omar): with Groups off, an upright phone shows the tiles in rows of 2, 2, 3, 3, 3, 3, 3, 2 (his pattern: twos at the top and bottom, threes between;
    it adds up to the 21 tiles). A .phbrk break goes after each row. If the widest row is wider than the phone, the whole block is shrunk to
    fit (one zoom for every row, so all tiles stay the same size as each other). */
-const TT_PHROWS = [3, 2];   /* 10.0: five games. Was [2, 2, 3, 3, 3, 3, 3, 2] */   // Omar's pattern (first try was 2, 3, 3, 3, 2, 3, 3, 2)
+const TT_PHROWS = [3, 3];   /* 10.17: six games. Was [2, 2, 3, 3, 3, 3, 3, 2] */   // Omar's pattern (first try was 2, 3, 3, 3, 2, 3, 3, 2)
 function ttRows(){
   const r = $("#modeRow"); if(!r) return;
   r.querySelectorAll(".phbrk").forEach(x => x.remove()); if(r.dataset.phz){ r.style.zoom = ""; delete r.dataset.phz; }   // only undo its own zoom (ttFit sets the laptop one)

@@ -47,7 +47,18 @@ const TOURS = {
     {el:"#tco .tcgrid", t:"The slots", d:"Right answers fill in with the team's colour. Tap a hidden slot to count an answer said out loud that the game didn't catch."},
     {el:"#tco .tcside.now", t:"Whose turn", d:"The glowing side is up. The X marks are strikes. Run out and your team sits out the rest of the list."},
     {el:"#tco .tcask", t:"Answer, Wrong or Skip", d:"Type the answer and press Check. Wrong is a strike. Skip passes with no strike, and if both teams skip, the list ends."},
-    {el:"#tco .tcask .swap", t:"Swap list", d:"Nobody knows this list? Swap list puts a new one in its place. Any points on this list are taken back."}]
+    {el:"#tco .tcask .swap", t:"Swap list", d:"Nobody knows this list? Swap list puts a new one in its place. Any points on this list are taken back."}],
+  "wc-setup": [
+    {t:"Welcome to Who Is Closest?", d:"Every answer is a number nobody knows by heart. All teams guess in secret, then the guesses are shown together. The fewest times off wins."},
+    {el:"#wco .wcteams", t:"Your teams", d:"Two to six teams. A team can be one person."},
+    {el:"#wco .wchow", t:"Rounds and scoring", d:"Guess 50 when the answer is 100 and you're 2× off. Guess 200 and you're 2× off too. Your score is your average, with a little taken off for each round you win. Lowest wins."},
+    {el:"#wco .wctopics", t:"Topics", d:"Questions only come from the topics you leave on."},
+    {el:"#wco .wcbar .go", t:"Start", d:"With a party open, each team guesses on its own phone. Without phones, teams take turns typing here."}],
+  "wc-play": [
+    {el:"#wco .wchead", t:"The question", d:"Talk it over and work out a rough number. Being in the right area is what counts."},
+    {el:"#wco .wcrows", t:"Guess in secret", d:"Type a guess here (it stays hidden) or on your team's phone. Nobody sees a number until every team has locked in. You can still change yours until then."},
+    {el:"#wco .wctape", t:"The tape", d:"The answer lands in the middle. Every guess is measured by how many times too low or too high it was."},
+    {el:"#wco .wcscores", t:"Scores", d:"Your average so far, with the rounds you've won taken off. Lowest wins."}]
 };
 const TR = {key:null, steps:[], i:0, seen:store.get("sh_tours", {})};
 const trVis = s => { const e = typeof s === "string" ? $(s) : s; if(!e || e.hidden || !e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
@@ -59,6 +70,7 @@ function trContext(){
   if(trVis("#hsSetup")) return "hs-setup";
   if(trVis("#cro")){ if($("#cro .crsetup")) return "cr-setup"; if($("#cro .crhead") && !CR.cd && CR.phase === "play") return "cr-play"; return null; }
   if(trVis("#tco")){ if($("#tco .tcsetup")) return "tc-setup"; if($("#tco .tchead") && TC.phase === "play") return "tc-play"; return null; }
+  if(trVis("#wco")){ if($("#wco .wcsetup")) return "wc-setup"; if(WC.phase === "play" && WC.st.stage === "ask") return "wc-play"; return null; }
   return null; }
 function trEl(st){ if(!st.el) return null; try{ const e = typeof st.el === "function" ? st.el() : $(st.el); return e && trVis(e) ? e : null; }catch(e){ return null; } }
 function trStart(key){ const steps = (TOURS[key] || []).filter(st => !st.el || trEl(st)); if(!steps.length) return;
@@ -94,7 +106,7 @@ function trHelp(){ let b = $("#tourHelp"); const k = trContext();
     b.onclick = () => { const k2 = trContext(); if(k2) trStart(k2); }; }
   b.hidden = !k || trOn(); if(b.hidden) return;
   /* sit above any bar pinned to the bottom (setup bars, the score bar) so it never covers Main menu */
-  let lift = 0; document.querySelectorAll(".sbbar, #scores, .crbar, .tcbar").forEach(e => { if(!trVis(e)) return; const r = e.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.left < 80) lift = Math.max(lift, innerHeight - r.top); });
+  let lift = 0; document.querySelectorAll(".sbbar, #scores, .crbar, .tcbar, .wcbar").forEach(e => { if(!trVis(e)) return; const r = e.getBoundingClientRect(); if(r.bottom >= innerHeight - 4 && r.left < 80) lift = Math.max(lift, innerHeight - r.top); });
   b.style.bottom = lift ? `${Math.round(lift + 10)}px` : ""; }
 new MutationObserver(trCheck).observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]});
 addEventListener("resize", () => { trPlace(); trHelp(); }); addEventListener("scroll", trPlace, true);
