@@ -50,7 +50,7 @@
   // animation frames only draw, and how many there are differs from device to device, so their chance comes from the device's own generator
   function frames(){ if(!rafs.length) return; const list = rafs.splice(0); const ts = clock() - (boot.t0 || 0); Math.random = N.rand;
     try{ list.forEach(r => { if(!r.dead) try{ r.fn(ts); }catch(e){ console.error(e); } }); } finally{ Math.random = rnd; } }
-  function pump(){ pumpT = null; if(!live) return; runTo(clock()); frames(); plan(); }
+  function pump(){ pumpT = null; if(!live) return; runTo(clock()); plan(); }   // timers only: frames are drawn once per screen refresh, below
   function plan(){ if(!live) return; let next = Infinity; q2.forEach(t => { if(t.at < next) next = t.at; });
     if(pumpT) N.ct(pumpT); pumpT = N.st(pump, next === Infinity ? 1000 : Math.max(0, Math.min(1000, next - clock()))); }
   // a timer set from inside a timer waits at least 4 ms, as in browsers (so a "check again soon" loop moves the clock on)
@@ -58,7 +58,7 @@
   W.setTimeout = (fn, ms, ...a) => add(fn, ms, a, false);
   W.setInterval = (fn, ms, ...a) => add(fn, ms, a, true);
   W.clearTimeout = W.clearInterval = id => { q2.delete(id); };
-  let rid = 0, rafOn = false; W.requestAnimationFrame = fn => { const r = {id:++rid, fn}; rafs.push(r); if(live && !rafOn){ rafOn = true; N.raf(() => { rafOn = false; pump(); }); } return r.id; };
+  let rid = 0, rafOn = false; W.requestAnimationFrame = fn => { const r = {id:++rid, fn}; rafs.push(r); if(live && !rafOn){ rafOn = true; N.raf(() => { rafOn = false; if(!live) return; runTo(clock()); frames(); plan(); }); } return r.id; };
   W.cancelAnimationFrame = id => { const r = rafs.find(x => x.id === id); if(r) r.dead = true; };
   const D = N.Date;
   function PD(...a){ if(!(this instanceof PD)) return new D(clock()).toString(); return a.length ? new D(...a) : new D(clock()); }

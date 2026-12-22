@@ -109,3 +109,14 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - party/num.js reads and writes big numbers ("2.5 million", "10k", Arabic digits) for the TV and join.html.
 - 113 questions in 7 topics. Add more to WCQ; the rules for a good one are at the top of the file.
 - Home screen: six games, three and three.
+
+## v10.18 (2026-12-22): every device runs the game itself
+- Osman: 10.16 was "laggy and not syncing well", and asked that each device be connected to the game on its own, that Join without a team open the same party screen as the TV, and that Pick a game move every screen on together.
+- Now the TV and every phone each run the whole game (index.html?pt=CODE) in their own layout. A tap or typed answer on any device becomes an action. The TV gives each action a number, a time and a random seed and sends it through the relay to every phone; every device plays the actions in that order, so they all show the same game. Nothing is copied screen by screen any more, so a tap reaches the other screens after one trip through the relay (about 10 ms on a local test relay, was 200 to 450 ms).
+- party/boot.js runs first on a party page and makes the game repeatable on every device: the TV's saved data (in memory on phones, so a phone's own Sahra data isn't touched), a seeded Math.random, and a party clock for timers and Date. A phone that joins late or reloads gets the starting copy and the actions so far from the TV (gzipped) and plays them quickly. Phones are silent; the TV's voice ending a line is itself an action.
+- The party screen is the same on every device: phones see the teams, can Join a team or just play along, and Pick a game closes it everywhere. A phone has a bar at the bottom (party, name, team, Team, Leave) and its team's panel above it when it has a move (Lock in, Buzz, an answer).
+- Rules unchanged: only the team on turn answers, and only the team on turn can Reveal answer ("Only <team> can reveal the answer.").
+- Who Is Closest?: a guess goes only to the TV, which keeps it; other devices only hear that the team is in, until every team is in (or "Go without" is pressed twice) and one action carries all guesses (wcLockHidden / wcSetGuesses in closest.js).
+- join.html is now just code + name; it starts downloading the game while it finds the party, and installs the offline copy so the next join opens from the phone.
+- The TV still orders the actions. A fully server-side game would need a hosted service (for example a Cloudflare Worker with a Durable Object) running the game logic.
+- tv-styles.css (10.15 to 10.16) is gone.

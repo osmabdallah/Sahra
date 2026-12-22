@@ -67,6 +67,10 @@ const ME = ls.get("sh_ptId", null) || (() => { const id = Math.random().toString
 const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8), name:ls.get("sh_ptName", ""), rl:null, found:false, ask:null, miss:null};
 function show(v){ ["#vJoin", "#vWait"].forEach(s => $(s).hidden = s !== v); }
 function wait(t, hint){ show("#vWait"); $("#wTxt").textContent = t; $("#wHint").textContent = hint || ""; }
+/* 10.18: the game (index.html, about 1.6 MB to download) starts loading now, while this page finds the party, so it opens at once after.
+   The offline copy (sw.js) also keeps it on the phone for the next party. */
+try{ fetch("index.html", {credentials:"same-origin"}).catch(() => {}); }catch(e){}
+if("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#code").value = P.code; $("#name").value = P.name;
 if(qs.get("ended")){ wait("The party is over. Thanks for playing!"); $("#wBack").textContent = "Join another party"; }
 else if(P.code && P.name) join(); else { show("#vJoin"); (P.code ? $("#name") : $("#code")).focus(); }

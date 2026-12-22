@@ -486,4 +486,4 @@ function ptBegin(){ const b = PTX.boot; PT.teams = (b.init && b.init.teams || ["
     const g = ptGame(); if(g && g.paint) try{ g.paint(); }catch(e){}
     ptPaint(); }, 300);
   document.addEventListener("visibilitychange", () => { if(!document.hidden && !PT.host){ ptHello(); ptResend(); } }); }
-if(PT.on) window.ptDebug = {PT, S, clueParts, get TC(){ return TC; }, get CR(){ return CR; }, ptGame, ptPath, ptFind};   // for checking a party from the browser console
+if(PT.on) window.ptDebug = {PT, S, clueParts, ptDo, get WC(){ return WC; }, get TC(){ return TC; }, get CR(){ return CR; }, ptGame, ptPath, ptFind};   // for checking a party from the browser console
