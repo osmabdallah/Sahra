@@ -1,8 +1,10 @@
 /* 10.9: the party relay. A tiny MQTT 3.1.1 client over a secure WebSocket (about 3 KB, instead of a 350 KB library), used by the TV (party.js)
    and the phones (join.html). Messages go through a free public MQTT broker, so a phone on mobile data and a TV on home Wi-Fi reach each other
    with no server of Sahra's own. QoS 0 only; the TV re-sends each phone's whole screen on every hello, so a lost message heals itself.
-   If the first broker can't be reached, it tries the next one; the TV and the phones try them in the same order.
-   For testing, ?relay=ws://127.0.0.1:8883 on the TV page uses a local broker and is passed on to the phones.
+   10.18: every device connects to both brokers at once and sends everything through both, so the TV and a phone always share at least one
+   even when one broker is slow or blocked on someone's network (before, a phone whose first try was slow moved to the second broker and
+   could no longer find the TV: "the code does not exist"). Each message carries a random id (_r), so one that arrives twice is used once.
+   For testing, ?relay=ws://127.0.0.1:8883 (or two, comma-separated) on the TV page uses local brokers and is passed on to the phones.
    Relay.open({subs, will, onUp, onDown, onMsg}) -> {pub(topic, obj, retain), close()} */
 const Relay = (() => {
   const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
@@ -13,12 +15,21 @@ const Relay = (() => {
   // 10.18: in a party the game's clock and chance are shared between devices (party/boot.js), so the relay uses the browser's own
   const T = window.PTB ? {st:PTB.nativeTimeout, ct:PTB.nativeClear} : {st:(f, ms) => setTimeout(f, ms), ct:id => clearTimeout(id)};
   const rid = () => { try{ return [...crypto.getRandomValues(new Uint32Array(2))].map(x => x.toString(36)).join(""); }catch(e){ return Math.random().toString(36).slice(2, 12); } };
-  const urls = () => { const r = new URLSearchParams(location.search).get("relay"); return r ? [r] : BROKERS; };
-  function open(o){
+  const urls = () => { const r = new URLSearchParams(location.search).get("relay"); return r ? r.split(",") : BROKERS; };
+  function open(o){ const seen = new Set(), order = [], list = urls();
+    const one = list.map(url => openOne(url, {subs:o.subs, will:o.will,
+      onUp(){ if(o.onUp) o.onUp(); },
+      onDown(){ if(!one.some(c => c.up) && o.onDown) o.onDown(); },
+      onMsg(topic, msg, ret){ if(msg && typeof msg === "object" && msg._r){ const k = topic + "|" + msg._r; if(seen.has(k)) return; seen.add(k); order.push(k); if(order.length > 3000) seen.delete(order.shift()); }
+        if(o.onMsg) o.onMsg(topic, msg, ret); }}));
+    return {pub(topic, obj, retain){ const m = obj && typeof obj === "object" && !Array.isArray(obj) ? Object.assign({_r:rid()}, obj) : obj; let ok = false; one.forEach(c => { if(c.pub(topic, m, retain)) ok = true; }); return ok; },
+      get up(){ return one.some(c => c.up); },
+      close(){ one.forEach(c => c.close()); }}; }
+  function openOne(URL1, o){
     let ws = null, live = false, closed = false, bi = 0, tries = 0, buf = new Uint8Array(0), ping = null, pid = 1, ever = false;
     const id = "sahra-" + rid();
     const send = a => { try{ if(ws && ws.readyState === 1) ws.send(a); }catch(e){} };
-    function go(){ if(closed) return; const list = urls(), url = list[bi % list.length];
+    function go(){ if(closed) return; const url = URL1;
       try{ ws = new WebSocket(url, "mqtt"); }catch(e){ return later(); }
       ws.binaryType = "arraybuffer"; const me = ws; buf = new Uint8Array(0);
       const dead = T.st(() => { if(me === ws && !live) try{ me.close(); }catch(e){} }, 6000);
@@ -27,7 +38,7 @@ const Relay = (() => {
         send(pkt(0x10, body)); };
       ws.onmessage = e => { if(me !== ws) return; const d = new Uint8Array(e.data), n = new Uint8Array(buf.length + d.length); n.set(buf); n.set(d, buf.length); buf = n; eat(); };
       ws.onclose = ws.onerror = () => { T.ct(dead); if(me !== ws) return; ws = null; const was = live; live = false; T.ct(ping);
-        if(was && o.onDown) o.onDown(); if(!was && !ever) bi++; later(); }; }
+        if(was && o.onDown) o.onDown(); later(); }; }
     function later(){ if(closed) return; tries++; T.st(go, Math.min(500 * tries, 4000)); }
     function eat(){ for(;;){ if(buf.length < 2) return; let n = 0, m = 1, i = 1, b;
         do { if(i >= buf.length) return; b = buf[i++]; n += (b & 127) * m; m *= 128; } while(b & 128);
