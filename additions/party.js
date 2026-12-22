@@ -106,6 +106,7 @@ function ptFromPhone(c, op){ if(!op || typeof op !== "object") return; const k =
   else if(op.k === "key" && r) ptSeq({k:"key", r, key:String(op.key || "").slice(0, 20), code:String(op.code || "").slice(0, 20), kc:+op.kc || 0});
   else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, c.id);
   else if(op.k === "wcforce") ptWcForce();
+  else if(op.k === "jl") ptSeq({k:"jl", v:String(op.v == null ? "" : op.v).slice(0, 80)});
   else if(op.k === "act"){ if(k == null) return; if(ptGame() === PT_GAMES.wc && op.a === "ans"){ ptWcPrivate(k, op.v, c.id); return; }
     ptSeq({k:"act", team:k, a:String(op.a || "").slice(0, 20), v:op.v == null ? "" : String(op.v).slice(0, 80)}); }
   else if(op.k === "party") ptPartyOp(op); }
@@ -156,6 +157,7 @@ function ptRun(op){ const el = op.r ? ptFind(op.r) : null;
     case "act": { const g = ptGame(); if(g && g.act && op.team < g.teams().length) g.act(op.team, String(op.a || ""), op.v == null ? "" : String(op.v)); return; }
     case "party": if(op.a === "teams"){ PT.teams = op.teams.slice(); if(PT.host) store.set("sh_ptTeams", PT.teams); } else if(op.a === "lobby"){ PT.lobby = !!op.on; } ptLobbyShow(); return;
     case "speech": PTX.speechEnd(op.n); return;
+    case "jl": jlLock(op.v); return;
     case "wc": if(op.a === "hide") wcLockHidden(+op.team); else if(op.a === "all") wcSetGuesses(op.g || {}); return; } }
 
 /* Who Is Closest? (10.17): a guess goes only to the TV, which keeps it. The other devices just hear that the team is in. When every team is in
@@ -194,6 +196,7 @@ if(PT.on){
   addEventListener("click", e => { if(PT.applying || !e.isTrusted) return; const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el || ptMineUI(el)) return;
     if(ptTyping(el) || el.tagName === "SELECT" || el.tagName === "OPTION") return;   // focusing a box stays here
     const wa = el.closest("#wco [data-wca]");
+    if(el.closest("#clue [data-jlock]")){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#jlIn"); ptDo({k:"jl", v:i ? i.value : ""}); return; }
     if(wa && wa.dataset.wca === "peek") return;   // Show it / Hide it is only for this screen
     if(wa && wa.dataset.wca === "lock"){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#wcIn"); ptDo({k:"wcpriv", team:WC.open, v:i ? i.value : ""}); return; }
     if(wa && wa.dataset.wca === "force" && WC.st && WC.st.sure){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcforce"}); return; }
@@ -208,7 +211,8 @@ if(PT.on){
   addEventListener("change", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target) || ptPriv(e.target)) return; const el = e.target; e.stopImmediatePropagation();
     if(ptTyping(el)) ptFlush(el); else ptDo({k:"set", r:ptPath(el), v:el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value}); }, true);
   addEventListener("keydown", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target)) return; const el = e.target;
-    if(ptPriv(el)){ if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); } return; }
+    if(ptPriv(el)){ if(e.key === "Enter" && el.id === "jlIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"jl", v:el.value}); return; }
+      if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); } return; }
     if(/^(Tab|Shift|Control|Alt|Meta|CapsLock|Arrow\w+|PageUp|PageDown|Home|End)$/.test(e.key)) return;   // moving around stays here
     if(ptTyping(el)){ if(e.key !== "Enter" && e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); ptFlush(el); }
     else { if((e.key === "Enter" || e.key === " ") && el.matches && el.matches("button,a,[role=button],summary,label")) return;   // turns into a click
@@ -311,12 +315,14 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   adopt(names){ if($("#setup").hidden || S.ffa) return; S.teams = names.map((n, i) => Object.assign(S.teams[i] || {score:0}, {name:n})); renderTeamInputs(); },
   view(k){ const names = this.teams(), sc = S.teams.map(t => t.score || 0), c = S.cur;
     if($("#game").hidden) return {h:"Trivia Night", sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. The host starts the game on the TV."}]};
-    if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.ptAns && c.ptAns[k], bl = [];
+    if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.lockAns != null && c.lockBy === k ? c.lockAns : c.ptAns && c.ptAns[k], bl = [];
       if(c.wagerStage) bl.push({b:"big", t:"Bets are being placed on the TV."});
       else if(!c.revealed && (S.turn || 0) !== k) bl.push({b:"q", t:p.q || ""}, {b:"big", t:names[S.turn || 0] + " are answering."});
       else if(!c.revealed && PT_FREE.has(c.type)) bl.push({b:"q", t:p.q || ""}, {b:"big", t:"This one is played on the TV. Reveal when you're done.", hot:true}, {b:"btns", items:[["reveal", "Reveal answer", "go"]]});
-      else if(!c.revealed) bl.push({b:"q", t:p.q || ""}, {b:"big", t:"Your turn to answer!", hot:true},
-        {b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:"Lock in"});
+      else if(!c.revealed && jlOn(c) && c.lockAns != null) bl.push({b:"msg", t:`Locked in: "${c.lockAns}". It shows when the answer is revealed.`, k:"ok"}, {b:"btns", items:[["unlock", "Change", "ghost"], ["reveal", "Reveal answer", "go"]]});
+      else if(!c.revealed && jlOn(c)) bl.push({b:"big", t:"Your turn! Lock in an answer, or just reveal.", hot:true},
+        {b:"in", a:"ans", ph:"Your answer", go:"Lock in"}, {b:"btns", items:[["reveal", "Reveal answer", "ghost"]]});
+      else if(!c.revealed) bl.push({b:"big", t:"Your turn to answer!", hot:true}, {b:"btns", items:[["reveal", "Reveal answer", "go"]]});
       else { const ok = mine != null && ptJnOk(c, p, mine), mineTurn = (S.turn || 0) === k;
         if(mine != null) bl.push({b:"big", t:ok ? `Correct! +${awardPts(c, k, 1)}` : "Not quite.", hot:ok}, {b:"msg", t:`You said "${mine}"`, k:ok ? "ok" : "bad"});
         bl.push({b:"q", t:"Answer: " + String(p.a).split("\n")[0]});
@@ -336,19 +342,12 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
        answer"): Lock in now reveals the answer on the TV, checks it (ptJnOk) and gives the team the points if it's right (the clue's own +
        button, so the host can still change it). Next clue on the phone closes the tile like Close tile on the TV. */
     const turn = c && !c.preview && !c.wagerStage && (S.turn || 0) === k;
-    if(a === "ans" && turn && !c.revealed && !PT_FREE.has(c.type) && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim();
-      const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click();
-      if(ptJnOk(c, clueParts(), v.trim())){ const aw = $(`#clue [data-aw="${k}"][data-v="1"]`); if(aw && !aw.classList.contains("on")) aw.click(); } }
+    /* 10.20 (Osman: lock in, then reveal shows it and marks it, and it's optional): Lock in only saves the answer (lockin.js) */
+    if(a === "ans" && turn && !c.revealed && v.trim()) jlLock(v);
+    else if(a === "unlock" && turn && !c.revealed && c.lockAns != null){ c.lockAns = null; c.lockBy = null; renderClue(); }
     else if(a === "reveal" && turn && !c.revealed){ const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click(); }
     else if(a === "next" && turn && c.revealed){ const d = $('#clue [data-act="done"]'); if(d) d.click(); } },
-  paint(){ const c = S.cur, box = $("#clue"); if(!box) return; let el = $("#ptAns");
-    const on = c && !c.preview && c.ptAns && Object.keys(c.ptAns).length && !$("#card").hidden;
-    if(!on){ if(el) el.remove(); return; }
-    const names = this.teams(), p = clueParts();
-    const html = `<b>Answer from the phone</b>` + Object.keys(c.ptAns).sort().map(k => { const v = c.ptAns[k], ok = ptJnOk(c, p, v);
-      return `<span class="${c.revealed ? ok ? "ok" : "no" : ""}" style="--tc:${PT_COLORS[k % 6]}">${esc(names[k] || "")}${c.revealed ? `: "${esc(v)}" <i class="${ok ? "ok" : "no"}">${ok ? "✓ Correct" : "✕ Not quite"}</i>` : " <i>locked in</i>"}</span>`; }).join("");
-    if(!el || el.parentNode !== box){ el = document.createElement("div"); el.id = "ptAns"; el.className = "ptans"; box.appendChild(el); }
-    if(el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; } }};
+  paint(){ const el = $("#ptAns"); if(el) el.remove(); }};   // 10.20: the locked-in answer is on the card itself (lockin.js)
 function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).replace(/[^\d.]/g, "")); if(!isFinite(g)) return false;
     return c.type === "within" ? g >= p.lo && g <= p.hi : Math.abs(g - p.num) <= Math.max(1, p.num * 0.1); }
   try{ return ansMatch(v, p.a); }catch(e){ return false; } }
