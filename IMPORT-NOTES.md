@@ -142,4 +142,5 @@ Osman: "Go through all the games and do trial runs on them. Ensure that everythi
 - The Crowd Says and Top Ten Clash: Undo also stops Show the rest.
 - `body.norelay` hides the old phone switches unless `/api` answers.
 - Facts: `additions/facts.json`, checked 22 December 2026. Film lists say "before Avengers: Doomsday"; refresh them when its run ends.
+- Photo clues, backup pictures from Wikipedia (photofix.js): flags, maps and logos are skipped unless it is a logo clue, and the picture is asked for at 960 px, a standard Wikipedia width.
 - Phones: the "?" sits next to Menu. TV: bigger clue card. New Store pictures, guides and version history.
