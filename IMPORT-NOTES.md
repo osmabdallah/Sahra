@@ -125,3 +125,9 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - Osman, right after 10.18: "It says the code does not exist, even when you scan the QR code". The relay used one public broker and moved to the other only when the first was slow to answer. A TV on the first and a phone that moved (more likely in 10.18, which started downloading the game while the phone was still connecting) never met.
 - party/relay.js now connects every device to both brokers at once and sends every message through both; each message carries a random id (_r) so a copy that arrives twice is used once. A device that can reach only one broker still meets the TV there.
 - join.html asks the TV for the game as soon as it's connected, starts the game download only after that (or after 3 s), and says "Still looking for party" instead of "No party" while it keeps trying.
+
+## v10.20 (2026-12-22): Lock in, then Reveal (Trivia Night)
+- Osman: "put in lock-in and then when you reveal answer you also reveal the locked-in answer and autoselect whether it was right or wrong but it can be changed then. Also let this be an option".
+- additions/lockin.js: the clue card has a box for the team on turn. Lock in hides the answer ("🔒 Team 1 locked in an answer", Change undoes it). Reveal answer shows "Team 1 said ..." with ✓ Correct or ✕ Not quite and ticks the points for a right answer; the host can change the tick. A wrong answer gets no tick (nothing taken off unless the host picks −).
+- Optional twice over: any clue can go straight to Reveal answer, and "Lock in answers" in Trivia Night setup (on by default) turns the box off.
+- In a party the box is on every device's card and on the team's phone panel; what's typed stays on that device until Lock in. This replaces 10.14, where Lock in on the phone revealed the answer at once.

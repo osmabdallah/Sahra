@@ -4235,6 +4235,16 @@ body.wcmode .wrap{max-width:none;padding:0}
 @media (prefers-reduced-motion:reduce){#wco .fresh *{animation:none!important}}
 .ptsheet .echo{margin:0 0 6px;font-size:15px;color:#a3add9;text-align:center}.ptsheet .echo.ok{color:#fff;font-weight:700}
 .ptsheet .mul{display:flex;gap:8px;margin:0 0 6px}.ptsheet .mul button{flex:1;min-height:40px;font-size:15px;padding:6px;background:transparent;color:#eef1ff;border:2px solid rgba(255,255,255,.25)}
+/* 10.20: Lock in on the Trivia Night clue card (additions/lockin.js) */
+#clue .jlock{margin:12px 0;padding:10px 14px;border:1.5px dashed rgba(255,255,255,.25);border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#clue .jlock label{flex:1 1 100%;font-weight:700}#clue .jlock label small{font-weight:500;opacity:.7}
+#clue .jlrow{display:flex;gap:8px;flex:1 1 100%}
+#clue .jlrow input{flex:1;min-width:0;font:600 18px Figtree,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 12px;outline:none}
+#clue .jlrow input:focus{border-color:#ffd84d}
+#clue .jlin span{flex:1;font-weight:700}
+#clue .jlres{border-style:solid;font-size:20px}#clue .jlres b{font-weight:800}#clue .jlres i{font-style:normal;font-weight:800;margin-left:auto}
+#clue .jlres.ok{border-color:#2ecc71;background:rgba(46,204,113,.15)}#clue .jlres.ok i{color:#2ecc71}
+#clue .jlres.no{border-color:#ff5a6a;background:rgba(255,90,106,.12)}#clue .jlres.no i{color:#ff5a6a}
 
 </style>
 
@@ -4292,7 +4302,7 @@ body.wcmode .wrap{max-width:none;padding:0}
       <!-- 10.0: retired modes. Their code still runs at load and binds these buttons, so they wait here, hidden. -->
       <div id="oldModes" hidden><button class="btn modebtn bingobtn" id="modeBingo" data-phones="No phones needed" data-who="Teams or solo · 2 to 4 teams · best with 4 to 10 players" data-tip="Teams claim squares on a 7x7 board of categories. Answer right to claim one, and the first to five in a row wins.">Category Bingo</button><button class="btn modebtn survbtn" id="modeSurv" data-phones="No phones needed" data-who="Teams or solo · 2 to 6 teams · best with 4 to 12 players" data-tip="Every team starts with lives and loses one for each wrong clue. Eight rounds that get harder; the last team standing wins.">Survival</button><button class="btn modebtn tenbtn" id="modeTen" data-phones="No phones needed" data-who="Solo · 1 to 8 players taking turns · best with 1 to 6" data-tip="Name all ten on a top-ten list, in any order, before your lives run out. TenaBall is the football edition, with famous lineups too.">Tenable</button><button class="btn modebtn tabbtn" id="modeTb" data-phones="Phones required, one per player" data-who="Teams only · 2 to 4 teams · 4 or more players, best with 6 to 12" data-tip="Describe the word without the banned ones. Your team guesses, the other team buzzes.">Taboo</button><button class="btn modebtn impbtn" id="modeImp" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="Everyone gets a card on their phone, but one or two players get a different one. Talk it out and find the imposter.">Imposter</button><button class="btn modebtn psybtn" id="modePsy" data-phones="Phones required, one per player" data-who="Solo · 3 or more players · best with 5 to 10" data-tip="A true, obscure fact with a blank. Everyone types a believable fake on their phone, then votes for the one they think is real.">Psych</button><button class="btn modebtn cnbtn" id="modeCn" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 10" data-tip="Two teams, 25 words. Your spymaster gives one word and a number; find your agents, dodge the assassin.">Codenames</button><button class="btn modebtn decbtn" id="modeDec" data-phones="Phones required, one per player" data-who="Teams only · 2 teams · 4 or more players, best with 6 to 8" data-tip="Two teams, four secret words: give clues your team gets and the other team can't crack.">Decrypto</button><button class="btn modebtn salebtn" id="modeSale" data-phones="Phones required, one per player" data-who="Solo · 3 to 6 players · best with 4 to 6" data-tip="Bid for Cairo properties, then flip them for cash. Richest tycoon wins.">For Sale?</button><button class="btn modebtn fabbtn" id="modeFa" data-phones="Phones required, one per player" data-who="Solo · 4 to 10 players · best with 5 to 8" data-tip="Everyone draws the secret word one line at a time on their phone, except the fake artist, who has no idea what it is.">Fake Artist</button><button class="btn modebtn hcbbtn" id="modeHc" data-phones="Phones required, one per player" data-who="Solo · 3 to 10 players · best with 5 to 8" data-tip="Find the secret shade: one player gives a word, everyone taps their guess on a 660-colour board.">Hues and Cues</button><button class="btn modebtn estbtn" id="modeEst" data-phones="Phones required, one per player" data-who="Solo · exactly 4 players" data-tip="Four players, 13 cards each: call your tricks exactly or pay for it.">Estimation</button><button class="btn modebtn tnbtn" id="modeTn" data-phones="Phones required, one per player" data-who="Teams only · exactly 4 players, 2 teams of 2" data-tip="Two teams, 13 tricks, your hand on your phone. Call it with a suit, first to 31 wins.">Tarneeb</button><button class="btn modebtn holdbtn" id="modeHold" data-phones="Phones required, one per player" data-who="Solo · 2 to 9 players · best with 4 to 8" data-tip="No-limit poker for 2 to 9 players with play chips. Your two cards are on your phone, the table, the pot and whose turn it is are on the TV. Last player with chips wins.">Texas Hold'em</button><button class="btn modebtn liarbtn" id="modeLb" data-phones="Phones required, one per player" data-who="Solo · 3 to 8 players · best with 4 to 6" data-tip="Bluff your cards onto the table, call out the liars, and survive the roulette. Last one standing wins.">Liar's Bar</button><button class="btn modebtn tfmbtn" id="modeTf" data-phones="Phones required, one per player" data-who="Solo · exactly 3 players" data-tip="Three players, 16 tricks: the dealer needs 8, the next player 5, the last 3. Cards on your phone, table on the TV.">3-5-8</button><button class="btn modebtn stbtn" id="modeSp" data-phones="Phones required, one per player" data-who="Solo · 2 to 4 players · best with 3 or 4" data-tip="Phones are buzzers. Buzz first, answer fast, don't get it wrong.">Speed Trivia</button><button class="btn modebtn rdmbtn" id="modeRd" data-phones="No phones needed" data-who="Anyone · the whole room reads together" data-tip="Pick a riddle from the list and read it on the TV. No scoring and no answers on screen: just work it out together.">Riddle Me This</button></div>
       <!-- 6.84: the categories and version line moved from the top of the title screen to under the modes -->
-      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.19</button>
+      <button class="eyebrow verbtn" id="verBtn" aria-haspopup="dialog" title="Version history">v10.20</button>
     </div>
   </section>
   <!-- 6.49: Bidding Wars (src/bidding.js). To remove: delete these two sections, the 6.49 CSS block, the two mode buttons above and the S.mode === "bidding" lines in src/app.js -->
@@ -4414,7 +4424,7 @@ body.wcmode .wrap{max-width:none;padding:0}
        (#setupBar: Main menu, Forget played clues, the summary chips, Football mode, Start game). See NOTES 9.28 to undo. -->
   <section id="setup" hidden>
     <div class="suhead">
-      <div class="eyebrow verlabel">v10.19</div>
+      <div class="eyebrow verlabel">v10.20</div>
       <h1>Trivia <span>Night</span></h1>
       <p class="sub">Pick your categories and teams. Every tile pulls a random clue from its pool, so you can replay without repeats.</p>
       <p class="sub howto">📺 The game is best played by screen mirroring a laptop to the TV, so everyone watches the board while one person runs it from the laptop.</p>  <!-- 4.97 (Omar). To remove: delete this line and the .howto rule -->
@@ -4443,6 +4453,7 @@ body.wcmode .wrap{max-width:none;padding:0}
         <button class="opt" id="optBoard" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span><b>Board on phones</b><small>On: no TV needed. Every phone that joins shows the board, the clue and the scores, and the team whose turn it is picks the tile from its phone. The host reveals answers and gives points on their own phone or laptop. Needs the Cloudflare link. Off: only the host has the board, on the TV, laptop or the host&#39;s own phone (pass it round or hold it up); other phones only get answer and steal boxes.</small></span></button>
         <!-- 5.26 (Omar): Free-for-all; 5.32 (Omar): moved here, next to Steals from phones (was its own "Play mode" panel at the bottom of setup). To remove it: delete this button, #lobby, #ffaJoin and the 5.26 block in src/app.js -->
         <button class="opt" id="optFfa" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span><b>Free-for-all</b><small>No teams: everyone plays alone on their own phone, scanning one code at the start. Everyone who's right scores; nobody loses points. Team-only categories, power-ups and steals are left out. Works on the Cloudflare link.</small></span></button>
+        <button class="opt" id="optLock" aria-pressed="true"><span class="sw" aria-hidden="true"></span><span><b>Lock in answers</b><small>The team on turn can type its answer and lock it in. Reveal answer then shows it and ticks it if it's right; you can still change the tick. Locking in is never required.</small></span></button>
         <!-- 6.45 (Omar): Wager mode, right after Free-for-all. To remove it: delete this button and the 6.45 lines in src/app.js -->
         <button class="opt" id="optWager" aria-pressed="false"><span class="sw" aria-hidden="true"></span><span><b>Wager mode</b><small>The team that picks a tile bets half to double its value before seeing the clue. Right adds the bet, wrong takes it away, and scores can go below zero. On Closest Wins and Price Is Right every team bets.</small></span></button>
         <!-- 7.67 (Omar): Final Question, right after Wager mode. To remove it: delete this button and the 7.67 Final Question lines in src/app.js -->
@@ -4927,8 +4938,8 @@ function verCounts(){ const n = PICK.filter(c => c.id !== "tvmix").reduce((a,c) 
   const nc = PICK.filter(c => c.type !== "mix" && c.id !== "tvmix").length;   // 6.36 (Omar): mixes (and TV Show Mix) reuse other categories' clues, so they aren't counted (6.20-6.35: PICK.length)
   return {n, nc}; }
 function verLabel(){ const {n, nc} = verCounts();
-  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.19`);
-  $("#verBtn").textContent = "v10.19"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
+  document.querySelectorAll(".verlabel").forEach(el => el.textContent = `${nc} Categories · ${n.toLocaleString("en-US")} Clues · v10.20`);
+  $("#verBtn").textContent = "v10.20"; }   // 7.14 (Omar): the title screen shows only the version; the counts moved into the version panel
 
 /* ---------- setup ---------- */
 const CAT_GROUPS = [
@@ -14263,6 +14274,7 @@ function ptFromPhone(c, op){ if(!op || typeof op !== "object") return; const k =
   else if(op.k === "key" && r) ptSeq({k:"key", r, key:String(op.key || "").slice(0, 20), code:String(op.code || "").slice(0, 20), kc:+op.kc || 0});
   else if(op.k === "wcpriv") ptWcPrivate(+op.team, op.v, c.id);
   else if(op.k === "wcforce") ptWcForce();
+  else if(op.k === "jl") ptSeq({k:"jl", v:String(op.v == null ? "" : op.v).slice(0, 80)});
   else if(op.k === "act"){ if(k == null) return; if(ptGame() === PT_GAMES.wc && op.a === "ans"){ ptWcPrivate(k, op.v, c.id); return; }
     ptSeq({k:"act", team:k, a:String(op.a || "").slice(0, 20), v:op.v == null ? "" : String(op.v).slice(0, 80)}); }
   else if(op.k === "party") ptPartyOp(op); }
@@ -14313,6 +14325,7 @@ function ptRun(op){ const el = op.r ? ptFind(op.r) : null;
     case "act": { const g = ptGame(); if(g && g.act && op.team < g.teams().length) g.act(op.team, String(op.a || ""), op.v == null ? "" : String(op.v)); return; }
     case "party": if(op.a === "teams"){ PT.teams = op.teams.slice(); if(PT.host) store.set("sh_ptTeams", PT.teams); } else if(op.a === "lobby"){ PT.lobby = !!op.on; } ptLobbyShow(); return;
     case "speech": PTX.speechEnd(op.n); return;
+    case "jl": jlLock(op.v); return;
     case "wc": if(op.a === "hide") wcLockHidden(+op.team); else if(op.a === "all") wcSetGuesses(op.g || {}); return; } }
 
 /* Who Is Closest? (10.17): a guess goes only to the TV, which keeps it. The other devices just hear that the team is in. When every team is in
@@ -14351,6 +14364,7 @@ if(PT.on){
   addEventListener("click", e => { if(PT.applying || !e.isTrusted) return; const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el || ptMineUI(el)) return;
     if(ptTyping(el) || el.tagName === "SELECT" || el.tagName === "OPTION") return;   // focusing a box stays here
     const wa = el.closest("#wco [data-wca]");
+    if(el.closest("#clue [data-jlock]")){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#jlIn"); ptDo({k:"jl", v:i ? i.value : ""}); return; }
     if(wa && wa.dataset.wca === "peek") return;   // Show it / Hide it is only for this screen
     if(wa && wa.dataset.wca === "lock"){ e.preventDefault(); e.stopImmediatePropagation(); const i = $("#wcIn"); ptDo({k:"wcpriv", team:WC.open, v:i ? i.value : ""}); return; }
     if(wa && wa.dataset.wca === "force" && WC.st && WC.st.sure){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcforce"}); return; }
@@ -14365,7 +14379,8 @@ if(PT.on){
   addEventListener("change", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target) || ptPriv(e.target)) return; const el = e.target; e.stopImmediatePropagation();
     if(ptTyping(el)) ptFlush(el); else ptDo({k:"set", r:ptPath(el), v:el.type === "checkbox" || el.type === "radio" ? (el.checked ? "1" : "0") : el.value}); }, true);
   addEventListener("keydown", e => { if(PT.applying || !e.isTrusted || ptMineUI(e.target)) return; const el = e.target;
-    if(ptPriv(el)){ if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); } return; }
+    if(ptPriv(el)){ if(e.key === "Enter" && el.id === "jlIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"jl", v:el.value}); return; }
+      if(e.key === "Enter" && el.id === "wcIn"){ e.preventDefault(); e.stopImmediatePropagation(); ptDo({k:"wcpriv", team:WC.open, v:el.value}); } return; }
     if(/^(Tab|Shift|Control|Alt|Meta|CapsLock|Arrow\w+|PageUp|PageDown|Home|End)$/.test(e.key)) return;   // moving around stays here
     if(ptTyping(el)){ if(e.key !== "Enter" && e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); ptFlush(el); }
     else { if((e.key === "Enter" || e.key === " ") && el.matches && el.matches("button,a,[role=button],summary,label")) return;   // turns into a click
@@ -14468,12 +14483,14 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
   adopt(names){ if($("#setup").hidden || S.ffa) return; S.teams = names.map((n, i) => Object.assign(S.teams[i] || {score:0}, {name:n})); renderTeamInputs(); },
   view(k){ const names = this.teams(), sc = S.teams.map(t => t.score || 0), c = S.cur;
     if($("#game").hidden) return {h:"Trivia Night", sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. The host starts the game on the TV."}]};
-    if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.ptAns && c.ptAns[k], bl = [];
+    if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.lockAns != null && c.lockBy === k ? c.lockAns : c.ptAns && c.ptAns[k], bl = [];
       if(c.wagerStage) bl.push({b:"big", t:"Bets are being placed on the TV."});
       else if(!c.revealed && (S.turn || 0) !== k) bl.push({b:"q", t:p.q || ""}, {b:"big", t:names[S.turn || 0] + " are answering."});
       else if(!c.revealed && PT_FREE.has(c.type)) bl.push({b:"q", t:p.q || ""}, {b:"big", t:"This one is played on the TV. Reveal when you're done.", hot:true}, {b:"btns", items:[["reveal", "Reveal answer", "go"]]});
-      else if(!c.revealed) bl.push({b:"q", t:p.q || ""}, {b:"big", t:"Your turn to answer!", hot:true},
-        {b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:"Lock in"});
+      else if(!c.revealed && jlOn(c) && c.lockAns != null) bl.push({b:"msg", t:`Locked in: "${c.lockAns}". It shows when the answer is revealed.`, k:"ok"}, {b:"btns", items:[["unlock", "Change", "ghost"], ["reveal", "Reveal answer", "go"]]});
+      else if(!c.revealed && jlOn(c)) bl.push({b:"big", t:"Your turn! Lock in an answer, or just reveal.", hot:true},
+        {b:"in", a:"ans", ph:"Your answer", go:"Lock in"}, {b:"btns", items:[["reveal", "Reveal answer", "ghost"]]});
+      else if(!c.revealed) bl.push({b:"big", t:"Your turn to answer!", hot:true}, {b:"btns", items:[["reveal", "Reveal answer", "go"]]});
       else { const ok = mine != null && ptJnOk(c, p, mine), mineTurn = (S.turn || 0) === k;
         if(mine != null) bl.push({b:"big", t:ok ? `Correct! +${awardPts(c, k, 1)}` : "Not quite.", hot:ok}, {b:"msg", t:`You said "${mine}"`, k:ok ? "ok" : "bad"});
         bl.push({b:"q", t:"Answer: " + String(p.a).split("\n")[0]});
@@ -14493,19 +14510,12 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
        answer"): Lock in now reveals the answer on the TV, checks it (ptJnOk) and gives the team the points if it's right (the clue's own +
        button, so the host can still change it). Next clue on the phone closes the tile like Close tile on the TV. */
     const turn = c && !c.preview && !c.wagerStage && (S.turn || 0) === k;
-    if(a === "ans" && turn && !c.revealed && !PT_FREE.has(c.type) && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim();
-      const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click();
-      if(ptJnOk(c, clueParts(), v.trim())){ const aw = $(`#clue [data-aw="${k}"][data-v="1"]`); if(aw && !aw.classList.contains("on")) aw.click(); } }
+    /* 10.20 (Osman: lock in, then reveal shows it and marks it, and it's optional): Lock in only saves the answer (lockin.js) */
+    if(a === "ans" && turn && !c.revealed && v.trim()) jlLock(v);
+    else if(a === "unlock" && turn && !c.revealed && c.lockAns != null){ c.lockAns = null; c.lockBy = null; renderClue(); }
     else if(a === "reveal" && turn && !c.revealed){ const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click(); }
     else if(a === "next" && turn && c.revealed){ const d = $('#clue [data-act="done"]'); if(d) d.click(); } },
-  paint(){ const c = S.cur, box = $("#clue"); if(!box) return; let el = $("#ptAns");
-    const on = c && !c.preview && c.ptAns && Object.keys(c.ptAns).length && !$("#card").hidden;
-    if(!on){ if(el) el.remove(); return; }
-    const names = this.teams(), p = clueParts();
-    const html = `<b>Answer from the phone</b>` + Object.keys(c.ptAns).sort().map(k => { const v = c.ptAns[k], ok = ptJnOk(c, p, v);
-      return `<span class="${c.revealed ? ok ? "ok" : "no" : ""}" style="--tc:${PT_COLORS[k % 6]}">${esc(names[k] || "")}${c.revealed ? `: "${esc(v)}" <i class="${ok ? "ok" : "no"}">${ok ? "✓ Correct" : "✕ Not quite"}</i>` : " <i>locked in</i>"}</span>`; }).join("");
-    if(!el || el.parentNode !== box){ el = document.createElement("div"); el.id = "ptAns"; el.className = "ptans"; box.appendChild(el); }
-    if(el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; } }};
+  paint(){ const el = $("#ptAns"); if(el) el.remove(); }};   // 10.20: the locked-in answer is on the card itself (lockin.js)
 function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).replace(/[^\d.]/g, "")); if(!isFinite(g)) return false;
     return c.type === "within" ? g >= p.lo && g <= p.hi : Math.abs(g - p.num) <= Math.max(1, p.num * 0.1); }
   try{ return ansMatch(v, p.a); }catch(e){ return false; } }
@@ -14644,6 +14654,41 @@ function ptBegin(){ const b = PTX.boot; PT.teams = (b.init && b.init.teams || ["
     ptPaint(); }, 300);
   document.addEventListener("visibilitychange", () => { if(!document.hidden && !PT.host){ ptHello(); ptResend(); } }); }
 if(PT.on) window.ptDebug = {PT, S, clueParts, ptDo, get WC(){ return WC; }, get TC(){ return TC; }, get CR(){ return CR; }, ptGame, ptPath, ptFind};   // for checking a party from the browser console
+
+/* 10.20 Lock in, Trivia Night (Osman: "put in lock-in and then when you reveal answer you also reveal the locked-in answer and autoselect
+   whether it was right or wrong but it can be changed then. Also let this be an option not something that is a must").
+   - With "Lock in answers" on (Trivia Night setup, on by default), the clue card has a box for the team on turn. Lock in hides the answer
+     ("Team 1 locked in") until Reveal answer. Then the card shows what the team said with ✓ Correct or ✕ Not quite, and a right answer gets
+     its points ticked (the host can change the tick as always). A wrong answer gets no tick, so nothing is taken off unless the host chooses -.
+   - Locking in is never needed: Reveal answer works the same with or without it, and the switch turns the box off.
+   - In a party the box is the same on every device and the team's phone has it at the bottom too (party.js). What's typed stays on the
+     device until Lock in.
+   - Answers are checked by ptJnOk in party.js (loose spelling for words, ±10% or the range for numbers).
+   To remove: delete this file, its line in apply.py and the Lock in lines in styles.css. */
+const JL = {on:store.get("jn_lockin", true)};
+const JL_SKIP = new Set(["act", "impostor", "password", "order", "closest", "within"]);   // played out loud, by dragging, or guessed by every team
+const jlOn = c => !!(JL.on && c && !c.preview && !S.mode && !S.ffa && !c.wagerStage && !JL_SKIP.has(c.type) && !ansMode(c));
+const jlTeam = () => S.teams[S.turn || 0] ? S.turn || 0 : 0;
+function jlLock(v){ const c = S.cur; v = String(v == null ? "" : v).trim().slice(0, 80); if(!jlOn(c) || c.revealed || !v) return;
+  c.lockAns = v; c.lockBy = jlTeam(); try{ Snd.blip(); }catch(e){} renderClue(); }
+function jlHtml(c){ const k = c.lockBy != null ? c.lockBy : jlTeam(), t = S.teams[k] || {name:"Team"}, name = esc(String(t.name || "Team " + (k + 1)));
+  if(c.revealed){ if(c.lockAns == null) return ""; const ok = ptJnOk(c, clueParts(), c.lockAns);
+    return `<div class="jlock jlres ${ok ? "ok" : "no"}"><span>${name} said</span><b>"${esc(c.lockAns)}"</b><i>${ok ? "✓ Correct" : "✕ Not quite"}</i></div>`; }
+  if(c.lockAns != null) return `<div class="jlock jlin"><span>🔒 ${name} locked in an answer</span><button class="btn small" data-jlchg>Change</button></div>`;
+  return `<div class="jlock"><label for="jlIn">${name}, lock in your answer <small>(optional)</small></label><div class="jlrow"><input id="jlIn" data-priv autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="Type it, then Lock in"><button class="btn primary" data-jlock>Lock in</button></div></div>`; }
+/* after the card is drawn: add the box, and on the first draw after Reveal answer tick a right answer */
+const jlRender0 = renderClue;
+renderClue = function(){ jlRender0.apply(this, arguments); const c = S.cur, box = $("#clue"); if(!c || !box) return;
+  if(c.revealed && c.lockAns != null && !c.lockJudged){ c.lockJudged = true; const k = c.lockBy != null ? c.lockBy : jlTeam();
+    if(ptJnOk(c, clueParts(), c.lockAns) && c.awards[k] == null){ c.awards[k] = 1; jlRender0(); } }   // draw again with the tick on
+  if(!jlOn(c) && !(c.revealed && c.lockAns != null)) return;
+  const html = jlHtml(c); if(!html) return; const at = c.revealed ? box.querySelector(".answer") : box.querySelector(".row");
+  if(at) at.insertAdjacentHTML(c.revealed ? "afterend" : "beforebegin", html); };
+$("#clue").addEventListener("click", e => { if(e.target.closest("[data-jlock]")){ const i = $("#jlIn"); jlLock(i ? i.value : ""); return; }
+  if(e.target.closest("[data-jlchg]")){ const c = S.cur; if(c && !c.revealed){ c.lockAns = null; c.lockBy = null; renderClue(); const i = $("#jlIn"); if(i && !(typeof PT !== "undefined" && PT.on)) i.focus(); } } });
+$("#clue").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "jlIn"){ e.preventDefault(); jlLock(e.target.value); } });
+/* the switch in Trivia Night setup */
+{ const b = $("#optLock"); if(b){ b.setAttribute("aria-pressed", JL.on); b.onclick = () => { JL.on = !JL.on; store.set("jn_lockin", JL.on); b.setAttribute("aria-pressed", JL.on); }; } }
 
 /* 7.10 (Omar): a drawn background for every mode but Trivia Night. Generated by v4work/tools/titlebg-gen.py. Do not edit by hand. */
 const TTBG = {

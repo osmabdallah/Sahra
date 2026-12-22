@@ -10,7 +10,7 @@ import pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.19"
+VERSION = "v10.20"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -72,7 +72,7 @@ once("  <!-- 7.82: Tenable (src/tenable.js).",
 
 # 4. The game code, after Riddle Me This and before the title backgrounds
 once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
-     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n"
+     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n" + read("lockin.js") + "\n"
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
 once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave(); wcLeave();", "showHome")
 
@@ -131,6 +131,11 @@ once("  modeRd: () => `${RID.length} riddles`,",
      "  modeCr: () => `${CRQ.length} survey questions`,\n"
      "  modeTc: () => `${TEN.n.length + TEN.f.length + TC_ANY.length} lists in ${TC_TOPICS.length} topics`,\n"
      "  modeWc: () => `${WCQ.length} questions in ${WC_TOPICS.length} topics`,", "MODE_STATS")
+
+# 6c. 10.20: "Lock in answers" switch in Trivia Night setup, after Free-for-all (additions/lockin.js)
+once("        <!-- 6.45 (Omar): Wager mode, right after Free-for-all.",
+     '        <button class="opt" id="optLock" aria-pressed="true"><span class="sw" aria-hidden="true"></span><span><b>Lock in answers</b><small>The team on turn can type its answer and lock it in. Reveal answer then shows it and ticks it if it\'s right; you can still change the tick. Locking in is never required.</small></span></button>\n'
+     "        <!-- 6.45 (Omar): Wager mode, right after Free-for-all.", "optLock")
 
 # 6b. 10.18: party/boot.js runs before anything else on the page, so a party device (index.html?pt=CODE) gets the party's saved data, random
 #     numbers and clock before the game's own code starts (additions/party.js has the story). On a normal visit it does nothing.
