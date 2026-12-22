@@ -65,8 +65,15 @@ button.go{background:var(--tc);color:#0b1030}
 .score div.me{outline:2px solid var(--c)}
 .score span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .score b{font-size:22px}
-.foot{display:flex;gap:10px;margin-top:22px}
-.foot button{font-size:15px;min-height:44px}
+.foot{display:flex;gap:8px;margin-top:22px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
+.rgrid button{margin:0;min-height:50px;font-size:16px;font-weight:600;background:#151c4d;color:var(--ink);border:1.5px solid var(--line);padding:8px 10px;line-height:1.2}
+.rgrid button.main{background:var(--tc);color:#0b1030;border-color:transparent}
+.rgrid button.on{border-color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
+.btns button.off{opacity:.35}
+#pRemote{margin-top:16px}
+.rh{margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.foot button{font-size:14px;min-height:44px;flex:1;width:auto;padding:6px 8px;margin:0}
 .note{color:var(--dim);font-size:14px;text-align:center}
 </style>
 </head>
@@ -87,9 +94,9 @@ button.go{background:var(--tc);color:#0b1030}
 
   <section id="vGame" hidden>
     <h1 id="gH"></h1><p class="sub" id="gSub"></p>
-    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div></div>
+    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div><button class="ghost" id="pRemote">No team, just use TV remote</button></div>
     <div id="blocks"></div>
-    <div class="foot"><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
+    <div class="foot"><button class="ghost" id="fRemote">📺 TV remote</button><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
   </section>
 </main>
 <script src="party/relay.js"></script>
@@ -131,14 +138,20 @@ function join(){ stop(); P.want = true; P.found = false; P.st = null; $("#tCode"
 function hello(){ send({t:"hello", name:P.name}); }
 function stop(){ P.want = false; clearInterval(P.hi); clearTimeout(P.miss); if(P.rl) P.rl.close(); P.rl = null; }
 function send(m){ return !!(P.rl && P.rl.pub(topic("up"), Object.assign({id:ME}, m))); }
-function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){} send({t:"act", a, v}); }
+function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
+  const r = /^(rclick|rset|rscroll):(.*)$/.exec(a);   // TV remote: press a button, fill a text box or scroll on the TV
+  if(r) send(r[1] === "rset" ? {t:"rset", el:r[2], v} : r[1] === "rclick" ? {t:"rclick", el:r[2]} : {t:"rscroll", v:r[2]}); else send({t:"act", a, v}); }
+function remote(on){ send({t:"remote", on}); P.picking = false; }
+$("#fRemote").onclick = () => remote(!(P.st && P.st.remote));
+$("#pRemote").onclick = () => remote(true);
 
 /* ---------- drawing what the TV sends ---------- */
 function paint(){ const s = P.st; if(!s) return; show("#vGame");
   const me = s.k != null ? s.teams[s.k] : null; document.documentElement.style.setProperty("--tc", me ? me.c : "#ffd84d");
   $("#tMe").hidden = false; $("#tName").textContent = P.name + (me ? " · " + me.n : "");
-  const pick = s.k == null || P.picking;
-  $("#pick").hidden = !pick; $("#fTeam").hidden = pick;
+  const pick = (s.k == null && !s.remote) || P.picking;
+  $("#pick").hidden = !pick; $("#fTeam").hidden = pick || s.remote;
+  $("#fRemote").textContent = s.remote ? (s.k != null ? "Back to my team" : "Pick a team") : "📺 TV remote"; $("#fRemote").hidden = pick;
   if(pick){ $("#teams").innerHTML = s.teams.map((t, i) => `<button data-k="${i}" style="--c:${esc(t.c)}" aria-pressed="${t.me}" ${t.by && !t.me ? "disabled" : ""}>${esc(t.n)}<small>${t.me ? "You" : t.by ? esc(t.by) + " has it" : "Free"}</small></button>`).join(""); }
   const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "You're in!") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
   blocks(pick ? [] : (v.blocks || [])); }
@@ -163,6 +176,8 @@ function draw(b){ switch(b.b){
   case "grid": { const n = b.heads.length; return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${b.heads.map(h => `<div class="h">${esc(h)}</div>`).join("")}${b.items.map(it => `<button data-a="${esc(it.a)}" data-v="${esc(it.v)}" ${it.off ? "disabled" : ""}>${esc(it.t)}</button>`).join("")}</div>`; }
   case "list": return b.items.length ? `<ul class="list">${b.items.map(([n, t, c]) => `<li style="--c:${esc(c || "#555")}"><i>${esc(n)}</i>${esc(t)}</li>`).join("")}</ul>` : "";
   case "strikes": return `<p class="strikes">${Array.from({length:b.of}, (_, i) => `<span class="${i < b.n ? "on" : ""}">✕</span>`).join("")}</p>`;
+  case "rh": return `<p class="rh">${esc(b.t)}</p>`;
+  case "remote": return `<div class="rgrid">${b.items.map(([id, t, on, off, main]) => `<button class="${on ? "on " : ""}${main ? "main" : ""}" data-a="rclick:${esc(id)}" ${off ? "disabled" : ""}>${esc(t)}</button>`).join("")}</div>`;
   case "score": return `<div class="score">${b.items.map(([n, v, me, c]) => `<div class="${me ? "me" : ""}" style="--c:${esc(c)}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
   default: return ""; } }
 $("#blocks").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; act(b.dataset.a, b.dataset.v); });

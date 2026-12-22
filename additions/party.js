@@ -58,6 +58,8 @@ function ptUp(m){ if(!m || typeof m !== "object") return; const id = String(m.id
     if(!c) c = PT.cl[id] = {id}; c.name = name; c.seen = Date.now(); c.gone = false; c.last = ""; ptPaint(); return; }
   if(!c) return; c.seen = Date.now(); c.gone = false;
   if(m.t === "team") ptTeam(c, m.k);
+  else if(m.t === "remote"){ c.remote = !!m.on; c.last = ""; }
+  else if(m.t === "rclick" || m.t === "rset" || m.t === "rscroll") ptRemoteDo(m);
   else if(m.t === "act"){ const k = ptMine(c.id), g = ptGame(); if(k != null && g && g.act && k < g.teams().length) try{ g.act(k, String(m.a || ""), m.v == null ? "" : String(m.v).slice(0, 80)); }catch(e){ console.warn("party", e); } } }
 const ptMine = id => { for(const k in PT.cap) if(PT.cap[k] === id) return +k; return null; };
 function ptFree(id){ for(const k in PT.cap) if(PT.cap[k] === id) delete PT.cap[k]; }
@@ -70,10 +72,10 @@ function ptSync(){ if(!PT.on) return; const g = ptGame(), now = Date.now();
   if(g !== PT.gPrev){ PT.gPrev = g; if(g && g.adopt) try{ g.adopt(PT.teams); }catch(e){} ptPaint(); }   // a game opened: it takes the party's teams
   const teams = ptTeams();
   Object.values(PT.cl).forEach(c => { if(!c.gone && now - c.seen > 25000){ c.gone = true; ptPaint(); } if(c.gone || !PT.up) return; const k = ptMine(c.id);
-    let view; try{ view = !g ? {h:k == null ? "You're in!" : "You're in, " + PT.teams[k] + "!", blocks:[{b:"big", t:k == null ? "Pick your team below." : "Waiting for the host to pick a game."}]}
+    let view; try{ view = c.remote || (g === PT_GAMES.wait && k != null) ? ptRemote() : !g ? {h:k == null ? "You're in!" : "You're in, " + PT.teams[k] + "!", blocks:[{b:"big", t:k == null ? "Pick your team below." : "Waiting for a game. Anyone can pick one on the TV or with TV remote below."}]}
       : k == null ? {h:g.name, blocks:[{b:"big", t:"Pick your team below."}]} : k >= teams.length ? {h:g.name, blocks:[{b:"big", t:`This game has ${teams.length} teams. Watch the TV.`}]} : g.view(k); }
     catch(e){ view = {h:g ? g.name : "", blocks:[{b:"big", t:"Look at the TV."}]}; }
-    const msg = {t:"state", code:PT.code, name:c.name, k, game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
+    const msg = {t:"state", code:PT.code, name:c.name, k, remote:!!c.remote, game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
     const j = JSON.stringify(msg); if(j === c.last) return; c.last = j; ptSend(c.id, msg); });
   if(g && g.paint) try{ g.paint(); }catch(e){}
   ptChip(); }
@@ -89,7 +91,7 @@ function ptGame(){ const vis = s => { const e = $(s); return e && !e.hidden; };
 const ptTeams = () => { const g = ptGame(); return g ? g.teams() : PT.teams; };
 const ptScores = (names, sc, k) => ({b:"score", items:names.map((n, i) => [n, sc[i], i === k, PT_COLORS[i % 6]])});
 PT_GAMES.wait = {name:"This game", teams:() => (S.mode === "bidding" && typeof BW !== "undefined" && BW.st ? BW.st.teams.map(t => t.name) : S.teams.map(t => t.name)),
-  view:() => ({h:S.mode === "bidding" ? "Bidding Wars" : "Hot Seat", blocks:[{b:"big", t:"This game is played on the TV for now. Your phone wakes up again in Trivia Night, The Crowd Says or Top Ten Clash."}]})};
+  view:() => ptRemote()};   // 10.14: these two are played with TV remote on the phone
 
 /* Top Ten Clash: the team on turn types an answer or skips */
 const ptTwo = (names, def) => [0, 1].map(i => names[i] || def[i]);
@@ -140,19 +142,21 @@ PT_GAMES.cr = {name:"The Crowd Says", teams:() => CR.cfg.teams.map((n, i) => Str
     else if((a === "play" || a === "pass") && s.stage === "choose" && s.ctl === k) crChoose(a === "play"); }};
 
 /* Trivia Night: pick the clue on your turn, then every team can lock in an answer */
-const PT_FREE = new Set(["act", "impostor", "password"]);   // played out loud with their own codes, so no typed answer
+const PT_FREE = new Set(["act", "impostor", "password", "order"]);   // played out loud or by dragging on the TV, so no typed answer
 PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.name || "").trim() || "Team " + (i + 1)),
   adopt(names){ if($("#setup").hidden || S.ffa) return; S.teams = names.map((n, i) => Object.assign(S.teams[i] || {score:0}, {name:n})); renderTeamInputs(); },
   view(k){ const names = this.teams(), sc = S.teams.map(t => t.score || 0), c = S.cur;
     if($("#game").hidden) return {h:"Trivia Night", sub:"Captain of " + names[k], tone:k, blocks:[{b:"big", t:"Get ready. The host starts the game on the TV."}]};
     if(c && !c.preview){ const p = clueParts(), cat = catById(c.cat), mine = c.ptAns && c.ptAns[k], bl = [];
       if(c.wagerStage) bl.push({b:"big", t:"Bets are being placed on the TV."});
-      else if(PT_FREE.has(c.type)) bl.push({b:"big", t:"This one is played out loud. Watch the TV."});
       else if(!c.revealed && (S.turn || 0) !== k) bl.push({b:"q", t:p.q || ""}, {b:"big", t:names[S.turn || 0] + " are answering."});
-      else if(!c.revealed){ bl.push({b:"q", t:p.q || ""}, mine != null ? {b:"msg", t:`Locked in: "${mine}"`, k:"ok"} : {b:"big", t:"Your turn to answer!", hot:true});
-        bl.push({b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:mine != null ? "Change" : "Lock in"},
-          {b:"btns", items:[["reveal", "Reveal answer", mine != null ? "go" : "ghost"]]}); }
-      else { bl.push({b:"big", t:"Answer: " + String(p.a).split("\n")[0]}); if(mine != null) bl.push({b:"msg", t:`You said "${mine}"`, k:ptJnOk(c, p, mine) ? "ok" : "bad"}); }
+      else if(!c.revealed && PT_FREE.has(c.type)) bl.push({b:"q", t:p.q || ""}, {b:"big", t:"This one is played on the TV. Reveal when you're done.", hot:true}, {b:"btns", items:[["reveal", "Reveal answer", "go"]]});
+      else if(!c.revealed) bl.push({b:"q", t:p.q || ""}, {b:"big", t:"Your turn to answer!", hot:true},
+        {b:"in", a:"ans", ph:["closest", "within"].includes(c.type) ? "A number" + (p.unit ? " in " + p.unit : "") : "Your answer", num:["closest", "within"].includes(c.type), go:"Lock in"});
+      else { const ok = mine != null && ptJnOk(c, p, mine), mineTurn = (S.turn || 0) === k;
+        if(mine != null) bl.push({b:"big", t:ok ? `Correct! +${awardPts(c, k, 1)}` : "Not quite.", hot:ok}, {b:"msg", t:`You said "${mine}"`, k:ok ? "ok" : "bad"});
+        bl.push({b:"q", t:"Answer: " + String(p.a).split("\n")[0]});
+        if(mineTurn) bl.push({b:"btns", items:[["next", "Next clue", "go"]]}); else bl.push({b:"big", t:"Waiting for " + names[S.turn || 0] + " to go on."}); }
       bl.push(ptScores(names, sc, k));
       return {h:`${cat ? cat.name : ""} · ${c.lvl}`, sub:S.turn === k ? "Your pick" : names[S.turn || 0] + "'s pick", tone:k, blocks:bl}; }
     if(S.ended || !$("#winBox").hidden) return {h:"Game over", tone:k, blocks:[ptScores(names, sc, k)]};
@@ -164,21 +168,80 @@ PT_GAMES.jn = {name:"Trivia Night", teams:() => S.teams.map((t, i) => String(t.n
       if(!S.cats.includes(id) || !LV.includes(+l) || S.done[`${id}-${l}`]) return; openClue(id, +l); return; }
     /* 10.11 (Osman: "when it's not the team's turn I should not have the option to answer" and "two buttons, one lock it in and one reveal
        answer"): only the team whose turn it is answers. Lock in shows the answer is in on the TV; Reveal answer opens the answer on the TV. */
-    const mineNow = c && !c.preview && !c.revealed && !c.wagerStage && !PT_FREE.has(c.type) && (S.turn || 0) === k;
-    if(a === "ans" && mineNow && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim(); try{ Snd.tap(); }catch(e){} }
-    else if(a === "reveal" && mineNow){ const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click(); } },
+    /* 10.14 (Osman, after playing on a TV: locking in "did not automatically check whether it was correct or not, or even reveal the written
+       answer"): Lock in now reveals the answer on the TV, checks it (ptJnOk) and gives the team the points if it's right (the clue's own +
+       button, so the host can still change it). Next clue on the phone closes the tile like Close tile on the TV. */
+    const turn = c && !c.preview && !c.wagerStage && (S.turn || 0) === k;
+    if(a === "ans" && turn && !c.revealed && !PT_FREE.has(c.type) && v.trim()){ (c.ptAns || (c.ptAns = {}))[k] = v.trim();
+      const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click();
+      if(ptJnOk(c, clueParts(), v.trim())){ const aw = $(`#clue [data-aw="${k}"][data-v="1"]`); if(aw && !aw.classList.contains("on")) aw.click(); } }
+    else if(a === "reveal" && turn && !c.revealed){ const rb = $('#clue [data-act="reveal"]'); if(rb) rb.click(); }
+    else if(a === "next" && turn && c.revealed){ const d = $('#clue [data-act="done"]'); if(d) d.click(); } },
   paint(){ const c = S.cur, box = $("#clue"); if(!box) return; let el = $("#ptAns");
     const on = c && !c.preview && c.ptAns && Object.keys(c.ptAns).length && !$("#card").hidden;
     if(!on){ if(el) el.remove(); return; }
     const names = this.teams(), p = clueParts();
-    const html = `<b>Phones</b>` + Object.keys(c.ptAns).sort().map(k => { const v = c.ptAns[k], ok = ptJnOk(c, p, v);
-      return `<span style="--tc:${PT_COLORS[k % 6]}">${esc(names[k] || "")}${c.revealed ? `: "${esc(v)}" <i class="${ok ? "ok" : "no"}">${ok ? "✓" : "✕"}</i>` : " <i>locked in</i>"}</span>`; }).join("");
+    const html = `<b>Answer from the phone</b>` + Object.keys(c.ptAns).sort().map(k => { const v = c.ptAns[k], ok = ptJnOk(c, p, v);
+      return `<span class="${c.revealed ? ok ? "ok" : "no" : ""}" style="--tc:${PT_COLORS[k % 6]}">${esc(names[k] || "")}${c.revealed ? `: "${esc(v)}" <i class="${ok ? "ok" : "no"}">${ok ? "✓ Correct" : "✕ Not quite"}</i>` : " <i>locked in</i>"}</span>`; }).join("");
     if(!el || el.parentNode !== box){ el = document.createElement("div"); el.id = "ptAns"; el.className = "ptans"; box.appendChild(el); }
     if(el.dataset.h !== html){ el.innerHTML = html; el.dataset.h = html; } }};
 function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).replace(/[^\d.]/g, "")); if(!isFinite(g)) return false;
     return c.type === "within" ? g >= p.lo && g <= p.hi : Math.abs(g - p.num) <= Math.max(1, p.num * 0.1); }
   try{ return ansMatch(v, p.a); }catch(e){ return false; } }
 
+
+/* ---------- TV remote ----------
+   10.14 (Osman: "I want each game to actually be controllable by phone or by the main screen ... it was annoying having to steer everything
+   with the controller"): any phone in the party can open TV remote. It lists every button and text box the TV shows right now, in the order
+   on the screen, and a tap on the phone presses that button on the TV. So every screen of every game (home, setup, play, the end) can be
+   run from a phone without new code per game, and the TV keeps working on its own. What counts as shown: inside the window, not covered by
+   anything (a dialog on top hides what's under it). Scroll up and down move the TV screen for the rest. Ids are per element and stay while
+   the element lives. The team captain screens above still do the team's own moves; TV remote is for the host's buttons. */
+const PT_RSEL = 'button, [role=button], a.btn, input[type=text], input:not([type]), input[type=search], input[type=number]';
+const PT_RIDS = new WeakMap(); let ptRid = 0; PT.rmap = new Map(); PT.rscan = null; PT.rat = 0;
+const ptRidOf = el => { let i = PT_RIDS.get(el); if(!i){ i = ++ptRid; PT_RIDS.set(el, i); } return i; };
+/* the screen on top (a dialog, else the game's own screen): buttons scrolled out of sight still count when they belong to it, so Start at the
+   bottom of a long setup shows on the phone, and a tap scrolls the TV to it first */
+function ptLayer(){ let el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); while(el && el.parentElement && el.parentElement !== document.body) el = el.parentElement; return el; }
+function ptShown(el, layer){ const r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4 || getComputedStyle(el).visibility === "hidden") return false;
+  const x = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 2), y = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 2);
+  if(r.bottom < 2 || r.top > innerHeight - 2 || r.right < 2 || r.left > innerWidth - 2) return !!layer && layer.contains(el);
+  const hit = document.elementFromPoint(x, y); return !!hit && (hit === el || el.contains(hit) || (hit.closest("label") && hit.closest("label").contains(el))); }
+const ptLabel = el => String(el.getAttribute("aria-label") || (el.matches("input") ? el.placeholder || el.getAttribute("aria-label") || "Text" : el.innerText || el.textContent) || el.title || "").replace(/\s+/g, " ").trim().slice(0, 44);
+/* the heading a button sits under on the TV ("Turns per team" above 3 4 5 6 7 8), so the phone can group them: the nearest earlier
+   sibling, a few levels up, that has short text and no buttons of its own */
+function ptGroup(el){ let n = el;
+  for(let up = 0; up < 5 && n.parentElement && n.parentElement !== document.body; up++){ const p = n.parentElement;
+    for(let s = n.previousElementSibling; s; s = s.previousElementSibling){ if(s.matches(PT_RSEL) || s.querySelector(PT_RSEL)) continue;
+      const t = (s.innerText || "").replace(/\s+/g, " ").trim(); if(t.length >= 2 && t.length <= 40 && !/[.!?]$/.test(t)) return t; if(t.length > 40) continue; }
+    n = p; }
+  return ""; }
+function ptScanTV(){ const now = Date.now(); if(PT.rscan && now - PT.rat < 400) return PT.rscan; PT.rat = now; PT.rmap = new Map();
+  const items = [], layer = ptLayer();
+  document.querySelectorAll(PT_RSEL).forEach(el => { if(el.closest("#ptJoinBtn") || el.id === "ptJoinBtn") return; if(el.closest("[hidden]") || !ptShown(el, layer)) return;
+    const t = ptLabel(el); if(!t) return; const id = ptRidOf(el); PT.rmap.set(id, el); const gr = ptGroup(el);
+    if(el.matches("input")) items.push({b:"in", a:"rset:" + id, ph:t + (el.value && el.value !== t ? " (now " + el.value.slice(0, 20) + ")" : ""), go:"Send", gr});
+    else items.push([id, t, el.getAttribute("aria-pressed") === "true" || el.classList.contains("on") ? 1 : 0, el.disabled ? 1 : 0, el.matches(".primary,.go,.btn.big,#modeGo") ? 1 : 0, gr]); });
+  const sc = ptScroller(); PT.rscan = {items, up:sc.up, down:sc.down}; return PT.rscan; }
+function ptScroller(){ const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2); let el = hit;
+  while(el && el !== document.body){ const st = getComputedStyle(el); if(/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 4) break; el = el.parentElement; }
+  if(!el || el === document.body) el = document.scrollingElement;
+  return {el, up:el.scrollTop > 4, down:el.scrollTop + el.clientHeight < el.scrollHeight - 4}; }
+function ptRemote(){ const s = ptScanTV(), bl = [], run = [];
+  const flush = () => { if(run.length) bl.push({b:"remote", items:run.splice(0).map(x => x.slice(0, 5))}); }; let gr = null;
+  s.items.forEach(it => { const g = Array.isArray(it) ? it[5] : it.gr; if(g !== gr){ flush(); gr = g; if(g) bl.push({b:"rh", t:g}); }
+    if(Array.isArray(it)) run.push(it); else { flush(); const {gr:_, ...b} = it; bl.push(b); } }); flush();
+  if(s.up || s.down) bl.push({b:"btns", items:[["rscroll:-1", "▲ Scroll up", s.up ? "ghost" : "ghost off"], ["rscroll:1", "▼ Scroll down", s.down ? "ghost" : "ghost off"]]});
+  if(!bl.length) bl.push({b:"big", t:"Nothing to press on the TV right now."});
+  const g = ptGame(); return {h:"TV remote", sub:(g ? g.name : $("#titleScreen") && !$("#titleScreen").hidden ? "Home screen" : "Sahra") + " · tap a button to press it on the TV", blocks:bl}; }
+function ptRemoteDo(m){ try{
+  if(m.t === "rscroll"){ const sc = ptScroller(); sc.el.scrollBy({top:(+m.v > 0 ? 1 : -1) * sc.el.clientHeight * .7, behavior:"smooth"}); PT.rscan = null; return; }
+  const el = PT.rmap.get(+m.el); if(!el || !el.isConnected || el.disabled || !ptShown(el, ptLayer())) return;
+  const r = el.getBoundingClientRect(); if(r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({block:"center", behavior:"smooth"});
+  if(m.t === "rclick"){ el.click(); }
+  else if(m.t === "rset" && el.matches("input")){ el.value = String(m.v == null ? "" : m.v).slice(0, 80); el.dispatchEvent(new Event("input", {bubbles:true})); el.dispatchEvent(new Event("change", {bubbles:true}));
+    el.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter", code:"Enter", bubbles:true, cancelable:true})); }
+  PT.rscan = null; }catch(e){ console.warn("party remote", e); } }
 
 /* ---------- the TV: party screen, chip and home buttons ---------- */
 function ptPaint(){ ptChip(); ptHome(); if(PT.lobby) ptLobby(); }
