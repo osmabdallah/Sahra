@@ -8,8 +8,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/sahra-round-32.png">
 <link rel="icon" type="image/svg+xml" href="icons/sahra-round.svg">
 <link rel="apple-touch-icon" href="icons/sahra-180.png">
-<!-- 10.7: the phone side of a party (additions/party.js has the TV side and the whole story). The TV sends this page what to show as a list
-     of blocks; this page draws them and sends taps and answers back through the party relay (party/relay.js). -->
+<!-- 10.7: the phone side of a party (additions/party.js has the whole story). Since 10.18 this page only asks for the code and a name, gets
+     the game's starting copy and every action so far from the TV through the party relay (party/relay.js), and then opens the game itself
+     (index.html?pt=CODE), which runs on this phone and stays in step with the TV. -->
 <style>
 :root{--bg:#070a24;--card:#121842;--line:#26306a;--ink:#eef1ff;--dim:#a3add9;--tc:#ffd84d;--ok:#2ecc71;--bad:#ff5a6a}
 *{box-sizing:border-box}
@@ -37,66 +38,17 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line
 button.go{background:var(--tc);color:#0b1030}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
-.teams{display:grid;gap:10px}
-.teams button{display:flex;justify-content:space-between;align-items:center;background:#0b1030;color:var(--ink);border:2px solid var(--c);text-align:left;margin:0}
-.teams button small{color:var(--dim);font-weight:500;font-size:14px}
-.teams button[aria-pressed=true]{background:var(--c);color:#0b1030}
-.teams button[aria-pressed=true] small{color:#0b1030}
-.big{font-size:21px;font-weight:700;text-align:center;margin:18px 0;color:var(--ink)}
-.big.hot{color:var(--tc)}
-.q{font-size:18px;background:var(--card);border-radius:14px;padding:12px 14px;margin:10px 0}
-.msg{border-radius:12px;padding:10px 14px;margin:10px 0;background:rgba(255,255,255,.06);font-size:16px}
-.msg.ok{background:rgba(46,204,113,.15);color:#bff5d4}.msg.bad{background:rgba(255,90,106,.15);color:#ffd0d5}
-.in{display:flex;gap:8px;margin:10px 0}.in input{flex:1}.in button{width:auto;margin:0;min-width:92px}
-.btns{display:flex;gap:10px;flex-wrap:wrap}.btns button{flex:1;min-width:40%}
-.buzz{display:block;width:min(260px,70vw);aspect-ratio:1;margin:16px auto;border-radius:50%;font:900 40px system-ui,sans-serif;letter-spacing:.06em;background:radial-gradient(circle at 40% 35%,#ff8a8a,#e01b2f 60%,#9c0f1e);color:#fff;box-shadow:0 10px 0 #6d0914,0 18px 40px rgba(224,27,47,.45)}
-.buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #6d0914}
-.grid{display:grid;gap:6px;margin:10px 0}
-.grid .h{font-size:clamp(9px,2.7vw,12px);font-weight:700;text-align:center;color:var(--dim);line-height:1.15;align-self:end;hyphens:auto;padding-bottom:2px;min-width:0}
-.grid button{margin:0;min-height:52px;padding:6px 0;font-size:18px;background:#1226d8;color:#ffcc33;border-radius:8px}
-.grid button:disabled{background:#0b1030;color:transparent;opacity:1}
-.list{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
-.list li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-left:5px solid var(--c,#555);border-radius:8px;padding:7px 10px;font-size:16px}
-.list li i{font-style:normal;color:var(--dim);min-width:1.6em}
-.strikes{text-align:center;margin:8px 0;font-size:24px;letter-spacing:.2em;color:#4a527f}
-.strikes .on{color:var(--bad)}
-.score{display:flex;gap:8px;margin:14px 0 4px}
-.score div{flex:1;background:var(--card);border-radius:12px;padding:8px 10px;border-top:4px solid var(--c);text-align:center}
-.score div.me{outline:2px solid var(--c)}
-.score span{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.score b{font-size:22px}
-.foot{display:flex;gap:8px;margin-top:22px}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
-.rgrid button{margin:0;min-height:50px;font-size:16px;font-weight:600;background:#151c4d;color:var(--ink);border:1.5px solid var(--line);padding:8px 10px;line-height:1.2}
-.rgrid button.main{background:var(--tc);color:#0b1030;border-color:transparent}
-.rgrid button.on{border-color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
-.btns button.off{opacity:.35}
-#pRemote{margin-top:16px}
-#mir{position:fixed;left:0;right:0;top:0;bottom:calc(var(--bar,56px) + var(--sheet,0px));z-index:2;background:#000}
-#mir[hidden]{display:none}
-#mirF{width:100%;height:100%;border:0;display:block;background:#000}
-#mirWait{position:absolute;left:0;right:0;top:40%;text-align:center}
-body.playing .top,body.playing #gH,body.playing #gSub{display:none}
-body.playing .foot{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;align-items:center;padding:6px 10px max(6px,env(safe-area-inset-bottom));background:#070a24;border-top:1px solid var(--line)}
-body.playing .foot button{flex:0 0 auto;min-height:36px;font-size:13px;padding:4px 12px}
-.foot .who{display:none}
-body.playing .foot .who{display:block;flex:1;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.playing #blocks{position:fixed;left:0;right:0;bottom:var(--bar,56px);z-index:4;max-height:55vh;overflow:auto;background:#0d1238;border-top:2px solid var(--tc);border-radius:16px 16px 0 0;padding:4px 16px 10px;box-shadow:0 -8px 24px #0008}
-body.playing #blocks.empty{display:none}
-body.playing #blocks .big{margin:8px 0;font-size:18px}
-.mnote{position:fixed;left:50%;bottom:calc(var(--bar,0px) + var(--sheet,0px) + 16px);transform:translateX(-50%);background:#2a1030;color:#fff;border:1.5px solid var(--bad);border-radius:14px;padding:12px 18px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 .rh{margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.foot button{font-size:14px;min-height:44px;flex:1;width:auto;padding:6px 8px;margin:0}
 .note{color:var(--dim);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><img class="moon" src="icons/sahra-mark.svg" alt="" aria-hidden="true"><span>Sahra party <b id="tCode"></b></span><span class="me" id="tMe" hidden><i class="dot" id="tDot"></i><span id="tName"></span></span></div>
+  <div class="top"><img class="moon" src="icons/sahra-mark.svg" alt="" aria-hidden="true"><span>Sahra party <b id="tCode"></b></span></div>
 
   <section id="vJoin">
     <h1>Join party</h1>
-    <p class="sub">One phone per team. You pick the clues and send your team's answers.</p>
+    <p class="sub">The game opens on your phone and stays in step with the TV. Pick your team once you're in.</p>
     <label for="code">Code on the TV</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="CODE">
     <label for="name">Your name</label><input id="name" maxlength="20" autocomplete="nickname" placeholder="Your name">
     <button id="go">Join</button>
@@ -104,150 +56,47 @@ body.playing #blocks .big{margin:8px 0;font-size:18px}
   </section>
 
   <section id="vWait" hidden><p class="big" id="wTxt">Joining...</p><p class="note" id="wHint"></p><button class="ghost" id="wBack">Back</button></section>
-
-  <section id="vGame" hidden>
-    <h1 id="gH"></h1><p class="sub" id="gSub"></p>
-    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div><button class="ghost" id="pRemote">Join without a team</button></div>
-    <div id="blocks"></div>
-    <div id="mir" hidden><iframe id="mirF" title="The game" sandbox="allow-same-origin"></iframe><p class="note" id="mirWait">Loading the game...</p></div>
-    <p class="mnote" id="mirNote" hidden></p>
-    <div class="foot"><span class="who" id="fWho"></span><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
-  </section>
 </main>
 <script src="party/relay.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const qs = new URLSearchParams(location.search);
 const ls = {get:(k, d) => { try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }, set:(k, v) => { try{ localStorage.setItem(k, v); }catch(e){} }};
 const ME = ls.get("sh_ptId", null) || (() => { const id = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set("sh_ptId", id); return id; })();
-const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8), name:ls.get("sh_ptName", ""), rl:null, st:null, found:false, want:false, picking:false, blocks:[], hi:null, miss:null};
-function show(v){ ["#vJoin", "#vWait", "#vGame"].forEach(s => $(s).hidden = s !== v); }
+const P = {code:(qs.get("r") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8), name:ls.get("sh_ptName", ""), rl:null, found:false, ask:null, miss:null};
+function show(v){ ["#vJoin", "#vWait"].forEach(s => $(s).hidden = s !== v); }
 function wait(t, hint){ show("#vWait"); $("#wTxt").textContent = t; $("#wHint").textContent = hint || ""; }
-
-/* ---------- joining ---------- */
 $("#code").value = P.code; $("#name").value = P.name;
-if(P.code && P.name){ join(); } else { show("#vJoin"); (P.code ? $("#name") : $("#code")).focus(); }
+if(qs.get("ended")){ wait("The party is over. Thanks for playing!"); $("#wBack").textContent = "Join another party"; }
+else if(P.code && P.name) join(); else { show("#vJoin"); (P.code ? $("#name") : $("#code")).focus(); }
 $("#go").onclick = () => { const c = $("#code").value.toUpperCase().replace(/[^A-Z]/g, ""), n = $("#name").value.trim();
   if(c.length < 3){ $("#jErr").textContent = "Type the code on the TV."; return; }
   if(!n){ $("#jErr").textContent = "Type your name."; $("#name").focus(); return; }
-  P.code = c; P.name = n; ls.set("sh_ptName", n); const u = new URL(location.href); u.searchParams.set("r", c); history.replaceState(null, "", u); join(); };
+  P.code = c; P.name = n; ls.set("sh_ptName", n); const u = new URL(location.href); u.searchParams.delete("ended"); u.searchParams.set("r", c); history.replaceState(null, "", u); join(); };
 ["#code", "#name"].forEach(s => $(s).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $("#go").click(); } }));
 $("#wBack").onclick = () => { stop(); show("#vJoin"); };
-$("#fLeave").onclick = () => { send({t:"leave"}); setTimeout(stop, 300); P.st = null; show("#vJoin"); };
-$("#fTeam").onclick = () => { P.picking = true; paint(); };
 
-/* the party relay (party/relay.js): the TV's presence on sahra/v1/<code>/tv, this phone's screen on /to/<id>, taps and answers up on /up */
 function topic(s){ return `sahra/v1/${P.code}/${s}`; }
-function join(){ stop(); P.want = true; P.found = false; P.st = null; $("#tCode").textContent = P.code; wait("Joining party " + P.code + "...");
-  P.rl = Relay.open({subs:[topic("tv"), topic("to/" + ME)], will:{topic:topic("up"), msg:{t:"bye", id:ME}},
-    onUp(){ hello(); clearInterval(P.hi); P.hi = setInterval(hello, 8000);
-      clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("No party with code " + P.code + ".", "Check the code on the TV. This page keeps looking."); }, 4000); },
-    onDown(){ $("#tDot").classList.remove("on"); },
-    onMsg(t, m){ if(t === topic("tv")){ if(m && m.on){ P.found = true; hello(); } else if(P.found && !P.st) wait("Waiting for the TV..."); return; }
+function join(){ stop(); P.found = false; $("#tCode").textContent = P.code; wait("Joining party " + P.code + "...");
+  P.rl = Relay.open({subs:[topic("tv"), topic("to/" + ME)],
+    onUp(){ clearTimeout(P.miss); P.miss = setTimeout(() => { if(!P.found) wait("No party with code " + P.code + ".", "Check the code on the TV. This page keeps looking."); }, 4000); },
+    onMsg(t, m){ if(t === topic("tv")){ if(m && m.on){ P.found = true; wait("Joining party " + P.code + "...", "Getting the game from the TV..."); askBoot(); } return; }
       if(!m) return;
-      if(m.t === "moved" && /^[A-Z]{3,8}$/.test(m.code || "")){ P.code = m.code; const u = new URL(location.href); u.searchParams.set("r", P.code); history.replaceState(null, "", u); join(); return; }   // the host changed the code
-      if(m.t === "end"){ stop(); P.st = null; wait("The party is over. Thanks for playing!"); return; }
-      if(m.t === "mirror"){ mirror(m); return; }
-      if(m.t === "note"){ note(m.msg); return; }
-      if(m.t === "state"){ P.found = true; P.st = m; $("#tDot").classList.add("on"); paint(); } } }); }
-function hello(){ send({t:"hello", name:P.name}); }
-function stop(){ P.want = false; clearInterval(P.hi); clearTimeout(P.miss); if(P.rl) P.rl.close(); P.rl = null; }
-function send(m){ return !!(P.rl && P.rl.pub(topic("up"), Object.assign({id:ME}, m))); }
-function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
-  send({t:"act", a, v}); }
-function remote(on){ send({t:"remote", on}); P.picking = false; }
-$("#pRemote").onclick = () => remote(true);
-
-/* ---------- drawing what the TV sends ---------- */
-function paint(){ const s = P.st; if(!s) return; show("#vGame");
-  const me = s.k != null ? s.teams[s.k] : null; document.documentElement.style.setProperty("--tc", me ? me.c : "#ffd84d");
-  $("#tMe").hidden = false; $("#tName").textContent = P.name + (me ? " · " + me.n : "");
-  const pick = (s.k == null && !s.remote) || P.picking, mir = !!s.mirror && !pick;
-  $("#pick").hidden = !pick; $("#fTeam").hidden = pick; $("#fTeam").textContent = mir ? "Team" : "Change team";
-  $("#fWho").textContent = mir ? `Party ${s.code} · ${me ? me.n : P.name}` : "";
-  $("#mir").hidden = !mir; document.body.classList.toggle("playing", mir);
-  if(pick){ $("#teams").innerHTML = s.teams.map((t, i) => `<button data-k="${i}" style="--c:${esc(t.c)}" aria-pressed="${t.me}" ${t.by && !t.me ? "disabled" : ""}>${esc(t.n)}<small>${t.me ? "You" : t.by ? esc(t.by) + " has it" : "Free"}</small></button>`).join(""); }
-  const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "You're in!") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
-  /* 10.16: while playing, the game itself fills the phone; the team's own moves (Lock in, Buzz, Send) sit in a panel at the bottom, only when there are any */
-  let bl = pick ? [] : (v.blocks || []);
-  if(mir){ bl = bl.some(b => /^(in|buzz|btns|msg)$/.test(b.b)) ? bl.filter(b => !/^(grid|score|q|strikes|list)$/.test(b.b)) : []; }
-  blocks(bl); $("#blocks").classList.toggle("empty", !bl.length); sheet(); }
-function sheet(){ document.documentElement.style.setProperty("--sheet", ($("#blocks").classList.contains("empty") || !document.body.classList.contains("playing") ? 0 : $("#blocks").offsetHeight) + "px");
-  document.documentElement.style.setProperty("--bar", $(".foot").offsetHeight + "px"); }
-addEventListener("resize", sheet);
-$("#teams").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(!b || b.disabled) return; send({t:"team", k:+b.dataset.k}); P.picking = false; });
-/* each block is redrawn only when it changes, so a half-typed answer and the keyboard stay put while the TV updates the rest */
-function blocks(list){ const box = $("#blocks"), old = P.blocks, out = [];
-  list.forEach((b, i) => { const key = JSON.stringify(b), o = old[i];
-    if(o && o.key === key && o.el.parentNode === box){ out.push(o); return; }
-    const el = document.createElement("div"); el.innerHTML = draw(b); el.dataset.i = i;
-    if(o && o.el.parentNode === box){ const inp = o.el.querySelector("input"), keep = inp && b.b === "in" && JSON.parse(o.key).a === b.a ? inp.value : null;
-      box.replaceChild(el, o.el); if(keep){ const ni = el.querySelector("input"); if(ni) ni.value = keep; } }
-    else box.appendChild(el);
-    out.push({key, el}); });
-  old.slice(list.length).forEach(o => o.el.remove()); P.blocks = out; }
-function draw(b){ switch(b.b){
-  case "big": return `<p class="big${b.hot ? " hot" : ""}">${esc(b.t)}</p>`;
-  case "q": return `<p class="q">${esc(b.t)}</p>`;
-  case "msg": return `<p class="msg ${esc(b.k || "")}">${esc(b.t)}</p>`;
-  case "in": return `<form class="in" data-a="${esc(b.a)}"><input ${b.num ? 'inputmode="decimal"' : ""} autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="${esc(b.ph || "")}" ${b.off ? "disabled" : ""}><button class="go" ${b.off ? "disabled" : ""}>${esc(b.go || "Send")}</button></form>`;
-  case "btns": return `<div class="btns">${b.items.map(([a, t, k]) => `<button class="${esc(k || "")}" data-a="${esc(a)}">${esc(t)}</button>`).join("")}</div>`;
-  case "buzz": return `<button class="buzz" data-a="${esc(b.a)}" ${b.off ? "disabled" : ""}>${esc(b.t)}</button>`;
-  case "grid": { const n = b.heads.length; return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${b.heads.map(h => `<div class="h">${esc(h)}</div>`).join("")}${b.items.map(it => `<button data-a="${esc(it.a)}" data-v="${esc(it.v)}" ${it.off ? "disabled" : ""}>${esc(it.t)}</button>`).join("")}</div>`; }
-  case "list": return b.items.length ? `<ul class="list">${b.items.map(([n, t, c]) => `<li style="--c:${esc(c || "#555")}"><i>${esc(n)}</i>${esc(t)}</li>`).join("")}</ul>` : "";
-  case "strikes": return `<p class="strikes">${Array.from({length:b.of}, (_, i) => `<span class="${i < b.n ? "on" : ""}">✕</span>`).join("")}</p>`;
-  case "score": return `<div class="score">${b.items.map(([n, v, me, c]) => `<div class="${me ? "me" : ""}" style="--c:${esc(c)}"><span>${esc(n)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
-  default: return ""; } }
-$("#blocks").addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if(!b || b.disabled || b.closest("form")) return; act(b.dataset.a, b.dataset.v); });
-$("#blocks").addEventListener("submit", e => { e.preventDefault(); const f = e.target, i = f.querySelector("input"), v = i.value.trim(); if(!v) return; act(f.dataset.a, v); i.value = ""; });
-/* ---------- the TV mirror (10.15): the TV's screen, drawn with the TV's own styles at the TV's size and scaled down; a tap presses the same thing on the TV ---------- */
-const MR = {ready:false, pend:null, seq:0, w:1280, h:800, user:0, tq:null, sq:null};
-(function(){ const f = $("#mirF"), base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
-  f.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><base href="${base}"><link rel="stylesheet" href="tv-styles.css"></head><body></body></html>`;
-  f.addEventListener("load", () => { MR.ready = true; wire(f.contentDocument); if(MR.pend){ const m = MR.pend; MR.pend = null; draw2(m); } }); })();
-async function unzip(m){ if(m.raw != null) return m.raw; const b = Uint8Array.from(atob(m.gz), c => c.charCodeAt(0));
-  return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); }
-function mirror(m){ if(!m || m.seq < MR.seq) return; unzip(m).then(html => { m.html = html; if(MR.ready) draw2(m); else MR.pend = m; }).catch(() => {}); }
-function draw2(m){ if(m.seq < MR.seq) return; MR.seq = m.seq; const d = $("#mirF").contentDocument; if(!d || !d.body) return;
-  $("#mirWait").hidden = true;
-  const t = d.createElement("template"); t.innerHTML = m.html; morph(d, d.body, t.content);
-  /* a new screen (another game, setup to play, a card opening) starts at its top, like it would on a phone of its own */
-  const sig = [...d.body.children].filter(e => e.getClientRects().length).map(e => e.id || e.tagName).join() + "|" + (m.body || []).map(x => x.join("=")).join();
-  if(sig !== MR.sig){ MR.sig = sig; d.scrollingElement.scrollTop = 0; d.querySelectorAll("*").forEach(e => { if(e.scrollTop) e.scrollTop = 0; }); }
-  attrsFrom(d.documentElement, m.hattr || []); attrsFrom(d.body, m.body || []);
-  }
-function attrsFrom(el, list){ const want = new Map(list); [...el.attributes].forEach(a => { if(!want.has(a.name)) el.removeAttribute(a.name); });
-  want.forEach((v, k) => { if(el.getAttribute(k) !== v) try{ el.setAttribute(k, v); }catch(e){} }); }
-/* patch the live copy to match the new one, node by node, so nothing that didn't change is redrawn (no flicker, no restarted animations) */
-function morph(d, a, b){ const ac = [...a.childNodes], bc = [...b.childNodes];
-  bc.forEach((y, i) => { const x = ac[i];
-    if(!x){ a.appendChild(y); return; }
-    if(x.nodeType !== y.nodeType || x.nodeName !== y.nodeName){ a.replaceChild(y, x); return; }
-    if(x.nodeType !== 1){ if(x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
-    const typing = x === d.activeElement && /^(INPUT|TEXTAREA)$/.test(x.tagName);
-    [...x.attributes].forEach(at => { if(!y.hasAttribute(at.name)) x.removeAttribute(at.name); });
-    [...y.attributes].forEach(at => { if(x.getAttribute(at.name) !== at.value && !(typing && at.name === "value")) x.setAttribute(at.name, at.value); });
-    if(x.tagName === "INPUT" && !typing){ if(x.type === "checkbox" || x.type === "radio") x.checked = y.hasAttribute("checked"); else if(x.value !== (y.getAttribute("value") || "")) x.value = y.getAttribute("value") || ""; }
-    if(x.tagName === "TEXTAREA"){ if(!typing && x.value !== y.textContent) x.value = y.textContent; return; }
-    morph(d, x, y);
-    if(x.tagName === "SELECT" && x.dataset.v != null && x !== d.activeElement) x.value = x.dataset.v; });
-  for(let i = ac.length - 1; i >= bc.length; i--) if(ac[i].parentNode === a) a.removeChild(ac[i]); }
-const nodeNo = (d, el) => el === d.body || el === d.documentElement || el === d ? -1 : Array.prototype.indexOf.call(d.body.getElementsByTagName("*"), el);
-function wire(d){ const typed = el => /^(INPUT|TEXTAREA)$/.test(el.tagName) && !/^(checkbox|radio|button|submit|range)$/i.test(el.type || "");
-  d.addEventListener("click", e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el) return;
-    if(typed(el) || el.tagName === "SELECT") return; e.preventDefault(); const n = nodeNo(d, el); if(n < 0) return;
-    if(navigator.vibrate) try{ navigator.vibrate(20); }catch(_){}
-    el.classList.add("pt-tap"); setTimeout(() => el.classList.remove("pt-tap"), 250); send({t:"rclick", s:MR.seq, n}); }, true);
-  d.addEventListener("submit", e => e.preventDefault(), true);
-  const put = (el, enter) => { const n = nodeNo(d, el); if(n >= 0) send({t:"rset", s:MR.seq, n, v:el.value, enter:enter ? 1 : 0}); };
-  d.addEventListener("input", e => { if(!typed(e.target)) return; clearTimeout(MR.tq); MR.tq = setTimeout(() => put(e.target), 350); }, true);
-  d.addEventListener("change", e => { if(e.target.tagName === "SELECT") put(e.target); }, true);
-  d.addEventListener("keydown", e => { if(e.key === "Enter" && typed(e.target)){ e.preventDefault(); clearTimeout(MR.tq); put(e.target, true); } }, true);
-  const st = d.createElement("style"); st.textContent = ".pt-tap{outline:3px solid #ffd84d!important;outline-offset:2px} #ptChip,#partyBtn,#ptJoinBtn,#ptLobby,#tip,#tour,#tourHelp{display:none!important}"; d.head.appendChild(st); }
-function note(t){ const n = $("#mirNote"); n.textContent = t || ""; n.hidden = !t; clearTimeout(note.t); note.t = setTimeout(() => n.hidden = true, 3500); if(navigator.vibrate) try{ navigator.vibrate([30, 60, 30]); }catch(e){} }
-document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want) hello(); });
+      if(m.t === "moved" && /^[A-Z]{3,8}$/.test(m.code || "")){ P.code = m.code; const u = new URL(location.href); u.searchParams.set("r", P.code); history.replaceState(null, "", u); join(); return; }
+      if(m.t === "end"){ stop(); wait("The party is over. Thanks for playing!"); return; }
+      if(m.t === "boot") got(m); } }); }
+function askBoot(){ clearTimeout(P.ask); if(!P.rl) return; P.rl.pub(topic("up"), {t:"hello", id:ME, name:P.name, seq:1e9}); P.rl.pub(topic("up"), {t:"boot", id:ME}); P.ask = setTimeout(askBoot, 5000); }
+function stop(){ clearTimeout(P.miss); clearTimeout(P.ask); if(P.rl) P.rl.close(); P.rl = null; }
+async function got(m){ clearTimeout(P.ask); let d;
+  try{ if(m.gz){ const bin = atob(m.gz), u = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      d = JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text()); }
+    else d = JSON.parse(m.raw); }catch(e){ wait("Couldn't read the game from the TV.", "Trying again..."); P.ask = setTimeout(askBoot, 1500); return; }
+  const recvAt = Date.now();
+  try{ sessionStorage.setItem("sh_ptBoot", JSON.stringify({code:m.code || P.code, host:false, ls:d.ls, seed:d.seed, t0:d.t0, init:d.init, log:d.log, tnow:d.tnow, recvAt, me:{id:ME, name:P.name}})); sessionStorage.removeItem("sh_ptUsed"); }
+  catch(e){ wait("This phone's browser can't hold the game.", "Try another browser, or close some tabs."); return; }
+  stop(); const u = new URL("index.html", location.href); u.search = ""; u.searchParams.set("pt", m.code || P.code); u.searchParams.set("nosplash", "1");
+  const r = qs.get("relay"); if(r) u.searchParams.set("relay", r); location.replace(u.href); }
 </script>
 </body>
 </html>
