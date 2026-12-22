@@ -393,3 +393,6 @@ body:has(#ptLobby:not([hidden])) #confirmBox{z-index:95}
 .ptcodebox small{font-size:13px;color:#8d97c9;margin-top:2px}
 .ptlobby .ptbad{color:#ff9aa5;margin:-6px 0 12px}
 .ptlobby .btn.small.sure{background:#c8283c;border-color:#c8283c;color:#fff}
+/* 10.14: the phone's answer on a revealed Trivia Night clue is big enough to read from the sofa */
+.ptans span{font-size:20px;padding:8px 18px}
+.ptans span.ok{background:rgba(46,204,113,.18)}.ptans span.no{background:rgba(255,90,106,.16)}
