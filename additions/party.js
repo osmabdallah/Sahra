@@ -75,7 +75,7 @@ function ptSync(){ if(!PT.on) return; const g = ptGame(), now = Date.now();
     let view; try{ c.mwait = g === PT_GAMES.wait && k != null; view = c.remote || c.mwait ? {h:"", blocks:[]} : !g ? {h:k == null ? "You're in!" : "You're in, " + PT.teams[k] + "!", blocks:[{b:"big", t:k == null ? "Pick your team below." : "Waiting for a game. Anyone can pick one on the TV, or tap Control the TV below."}]}
       : k == null ? {h:g.name, blocks:[{b:"big", t:"Pick your team below."}]} : k >= teams.length ? {h:g.name, blocks:[{b:"big", t:`This game has ${teams.length} teams. Watch the TV.`}]} : g.view(k); }
     catch(e){ view = {h:g ? g.name : "", blocks:[{b:"big", t:"Look at the TV."}]}; }
-    const msg = {t:"state", code:PT.code, name:c.name, k, remote:!!c.remote, mirror:!!(c.remote || c.mwait), game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
+    const msg = {t:"state", code:PT.code, name:c.name, k, remote:!!c.remote, mirror:!!(c.remote || k != null), game:g ? g.name : null, teams:teams.map((n, i) => ({n, c:PT_COLORS[i % 6], by:ptCapOf(i) ? ptCapOf(i).name : null, me:PT.cap[i] === c.id})), view};
     const j = JSON.stringify(msg); if(j === c.last) return; c.last = j; ptSend(c.id, msg); });
   if(g && g.paint) try{ g.paint(); }catch(e){}
   if(now - PT.ms.at > 330){ PT.ms.at = now; ptMirror(); }
@@ -191,7 +191,11 @@ function ptJnOk(c, p, v){ if(p.num != null){ const g = parseFloat(String(v).repl
   try{ return ansMatch(v, p.a); }catch(e){ return false; } }
 
 
-/* ---------- TV mirror (10.15) ----------
+/* ---------- the game on the phones (10.16) ----------
+   10.16 (Osman: "I don't want it to be an actual window ... if you join a party ... operate it the same way as if you were using it normally
+   from that device"): every phone with a team (or that joined without one) now gets this copy of the game, drawn full screen at the phone's own
+   width, so the game's own phone layout applies (the ☰ Menu, stacked buttons). The phone scrolls on its own. The notes below are from 10.15.
+   ---------- TV mirror (10.15) ----------
    Osman, after trying 10.14's button list: "we want it to be in the exact same format as on the TV ... a mirror of the TV on your phone, but
    clickable". So a phone that taps Control the TV gets the TV screen itself: every ~0.35 s, when the screen changed, the TV copies what is
    showing (hidden screens, scripts and canvases left out), gzips it and sends it to those phones only. The phone draws it with the TV's own
@@ -204,8 +208,12 @@ PT.ms = {seq:0, html:"", nodes:[], keep:[], busy:false, at:0, sent:""};
 function ptSnap(){ const nodes = [], scr = [];
   const walk = (src, out) => { for(const ch of src.childNodes){
       if(ch.nodeType === 3){ out.appendChild(document.createTextNode(ch.nodeValue)); continue; }
-      if(ch.nodeType !== 1 || PT_SKIP.has(ch.tagName) || ch.hidden) continue;
-      const svg = ch instanceof SVGElement; if(!svg && ch.offsetParent === null && getComputedStyle(ch).display === "none") continue;
+      if(ch.nodeType !== 1 || PT_SKIP.has(ch.tagName) || ch.hidden || (ch.style && ch.style.display === "none")) continue;
+      if(ch.tagName === "STYLE" && ch.textContent.length > 4000) continue;   // the page's own big style blocks are in tv-styles.css already
+      const svg = ch instanceof SVGElement;
+      /* 10.16: small things the TV's stylesheet hides stay in, because the phone's own layout (its media queries) may show them (the Menu
+         button); big hidden blocks (other games' screens) are left out to keep the copy small */
+      if(!svg && ch.offsetParent === null && ch.getElementsByTagName("*").length > 25 && getComputedStyle(ch).display === "none" && getComputedStyle(ch).position !== "fixed") continue;
       const c = ch.cloneNode(false); nodes.push(ch); const n = nodes.length - 1;
       for(const a of [...c.attributes]) if(/^on/i.test(a.name)) c.removeAttribute(a.name);
       if(ch.tagName === "INPUT"){ if(ch.type === "checkbox" || ch.type === "radio"){ if(ch.checked) c.setAttribute("checked", ""); else c.removeAttribute("checked"); } else c.setAttribute("value", ch.value); }
@@ -221,7 +229,7 @@ function ptSnap(){ const nodes = [], scr = [];
 async function ptZip(s){ if(typeof CompressionStream === "undefined") return {raw:s};
   const b = await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer(); const u = new Uint8Array(b); let t = "";
   for(let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return {gz:btoa(t)}; }
-function ptMirror(){ const M = PT.ms; if(M.busy || !PT.up) return; const who = ptLive().filter(c => c.remote || c.mwait); if(!who.length) return;
+function ptMirror(){ const M = PT.ms; if(M.busy || !PT.up) return; const who = ptLive().filter(c => c.remote || ptMine(c.id) != null); if(!who.length) return;
   let s; try{ s = ptSnap(); }catch(e){ console.warn("party mirror", e); return; }
   const key = s.html + JSON.stringify(s.meta), fresh = key !== M.sent; if(fresh){ M.seq++; M.sent = key; M.keep.push({seq:M.seq, nodes:s.nodes}); if(M.keep.length > 6) M.keep.shift(); M.last = s; }
   const need = who.filter(c => fresh || c.mseq !== M.seq); if(!need.length) return;
@@ -239,6 +247,7 @@ function ptRemoteDo(c, m){ try{ const k = ptMine(c.id);
   if(m.t === "rscroll"){ const el = +m.n < 0 ? document.scrollingElement : ptNodeAt(m.s, m.n); if(el){ el.scrollTop = +m.top || 0; el.scrollLeft = +m.left || 0; } return; }
   const el = ptNodeAt(m.s, m.n); if(!el) return; const ctl = el.closest("button,input,select,textarea");
   if(ctl && ctl.disabled) return;
+  if(PT.lobby && !el.closest("#ptLobby")) ptCloseLobby();   // the phones don't show the party screen: playing from one closes it on the TV
   if(m.t === "rclick"){ const turn = ptTurn();
     if(k != null && turn != null && turn !== k && ptIsReveal(el)){ ptSend(c.id, {t:"note", msg:`Only ${ptTeams()[turn] || "the team on turn"} can reveal the answer.`}); return; }
     const r = el.getBoundingClientRect(), o = {bubbles:true, cancelable:true, view:window, clientX:r.left + r.width / 2, clientY:r.top + r.height / 2};

@@ -72,14 +72,19 @@ button.go{background:var(--tc);color:#0b1030}
 .rgrid button.on{border-color:var(--tc);box-shadow:inset 0 0 0 2px var(--tc)}
 .btns button.off{opacity:.35}
 #pRemote{margin-top:16px}
-#mir{width:100vw;margin-left:calc(50% - 50vw);display:flex;flex-direction:column;align-items:center}
+#mir{position:fixed;left:0;right:0;top:0;bottom:calc(var(--bar,56px) + var(--sheet,0px));z-index:2;background:#000}
 #mir[hidden]{display:none}
-#mirBox{position:relative;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--line);background:#000;max-width:100%}
-#mirF{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#000}
-#mirHint,#mirWait{text-align:center;padding:0 14px}
-.mnote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1030;color:#fff;border:1.5px solid var(--bad);border-radius:14px;padding:12px 18px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
-body.mirroring main{padding-top:8px}
-@media (orientation:landscape) and (max-height:600px){body.mirroring .top,body.mirroring #mirHint{display:none}body.mirroring main{padding-top:6px}}
+#mirF{width:100%;height:100%;border:0;display:block;background:#000}
+#mirWait{position:absolute;left:0;right:0;top:40%;text-align:center}
+body.playing .top,body.playing #gH,body.playing #gSub{display:none}
+body.playing .foot{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;align-items:center;padding:6px 10px max(6px,env(safe-area-inset-bottom));background:#070a24;border-top:1px solid var(--line)}
+body.playing .foot button{flex:0 0 auto;min-height:36px;font-size:13px;padding:4px 12px}
+.foot .who{display:none}
+body.playing .foot .who{display:block;flex:1;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.playing #blocks{position:fixed;left:0;right:0;bottom:var(--bar,56px);z-index:4;max-height:55vh;overflow:auto;background:#0d1238;border-top:2px solid var(--tc);border-radius:16px 16px 0 0;padding:4px 16px 10px;box-shadow:0 -8px 24px #0008}
+body.playing #blocks.empty{display:none}
+body.playing #blocks .big{margin:8px 0;font-size:18px}
+.mnote{position:fixed;left:50%;bottom:calc(var(--bar,0px) + var(--sheet,0px) + 16px);transform:translateX(-50%);background:#2a1030;color:#fff;border:1.5px solid var(--bad);border-radius:14px;padding:12px 18px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
 .rh{margin:16px 0 0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .foot button{font-size:14px;min-height:44px;flex:1;width:auto;padding:6px 8px;margin:0}
 .note{color:var(--dim);font-size:14px;text-align:center}
@@ -102,10 +107,11 @@ body.mirroring main{padding-top:8px}
 
   <section id="vGame" hidden>
     <h1 id="gH"></h1><p class="sub" id="gSub"></p>
-    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div><button class="ghost" id="pRemote">No team, just control the TV</button></div>
+    <div id="pick" hidden><p class="big">Which team are you?</p><div class="teams" id="teams"></div><button class="ghost" id="pRemote">Join without a team</button></div>
     <div id="blocks"></div>
-    <div id="mir" hidden><div id="mirBox"><iframe id="mirF" title="The TV" sandbox="allow-same-origin" tabindex="-1"></iframe></div><p class="note" id="mirWait">Connecting to the TV screen...</p><p class="note" id="mirHint">Tap anything to press it on the TV. Turn your phone sideways for a bigger picture.</p><p class="mnote" id="mirNote" hidden></p></div>
-    <div class="foot"><button class="ghost" id="fRemote">📺 Control the TV</button><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
+    <div id="mir" hidden><iframe id="mirF" title="The game" sandbox="allow-same-origin"></iframe><p class="note" id="mirWait">Loading the game...</p></div>
+    <p class="mnote" id="mirNote" hidden></p>
+    <div class="foot"><span class="who" id="fWho"></span><button class="ghost" id="fTeam">Change team</button><button class="ghost" id="fLeave">Leave</button></div>
   </section>
 </main>
 <script src="party/relay.js"></script>
@@ -152,7 +158,6 @@ function send(m){ return !!(P.rl && P.rl.pub(topic("up"), Object.assign({id:ME},
 function act(a, v){ if(navigator.vibrate) try{ navigator.vibrate(25); }catch(e){}
   send({t:"act", a, v}); }
 function remote(on){ send({t:"remote", on}); P.picking = false; }
-$("#fRemote").onclick = () => remote(!(P.st && P.st.remote));
 $("#pRemote").onclick = () => remote(true);
 
 /* ---------- drawing what the TV sends ---------- */
@@ -160,12 +165,18 @@ function paint(){ const s = P.st; if(!s) return; show("#vGame");
   const me = s.k != null ? s.teams[s.k] : null; document.documentElement.style.setProperty("--tc", me ? me.c : "#ffd84d");
   $("#tMe").hidden = false; $("#tName").textContent = P.name + (me ? " · " + me.n : "");
   const pick = (s.k == null && !s.remote) || P.picking, mir = !!s.mirror && !pick;
-  $("#pick").hidden = !pick; $("#fTeam").hidden = pick || s.remote;
-  $("#fRemote").textContent = s.remote ? (s.k != null ? "Back to my team" : "Pick a team") : "📺 Control the TV"; $("#fRemote").hidden = pick || (s.mirror && !s.remote);
-  $("#mir").hidden = !mir; $("#gH").hidden = $("#gSub").hidden = mir; document.body.classList.toggle("mirroring", mir); if(mir) fit();
+  $("#pick").hidden = !pick; $("#fTeam").hidden = pick; $("#fTeam").textContent = mir ? "Team" : "Change team";
+  $("#fWho").textContent = mir ? `Party ${s.code} · ${me ? me.n : P.name}` : "";
+  $("#mir").hidden = !mir; document.body.classList.toggle("playing", mir);
   if(pick){ $("#teams").innerHTML = s.teams.map((t, i) => `<button data-k="${i}" style="--c:${esc(t.c)}" aria-pressed="${t.me}" ${t.by && !t.me ? "disabled" : ""}>${esc(t.n)}<small>${t.me ? "You" : t.by ? esc(t.by) + " has it" : "Free"}</small></button>`).join(""); }
   const v = s.view || {}; $("#gH").textContent = pick ? (s.game || "You're in!") : (v.h || ""); $("#gSub").textContent = pick ? "Pick your team" : (v.sub || "");
-  blocks(pick ? [] : (v.blocks || [])); }
+  /* 10.16: while playing, the game itself fills the phone; the team's own moves (Lock in, Buzz, Send) sit in a panel at the bottom, only when there are any */
+  let bl = pick ? [] : (v.blocks || []);
+  if(mir){ bl = bl.some(b => /^(in|buzz|btns|msg)$/.test(b.b)) ? bl.filter(b => !/^(grid|score|q|strikes|list)$/.test(b.b)) : []; }
+  blocks(bl); $("#blocks").classList.toggle("empty", !bl.length); sheet(); }
+function sheet(){ document.documentElement.style.setProperty("--sheet", ($("#blocks").classList.contains("empty") || !document.body.classList.contains("playing") ? 0 : $("#blocks").offsetHeight) + "px");
+  document.documentElement.style.setProperty("--bar", $(".foot").offsetHeight + "px"); }
+addEventListener("resize", sheet);
 $("#teams").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(!b || b.disabled) return; send({t:"team", k:+b.dataset.k}); P.picking = false; });
 /* each block is redrawn only when it changes, so a half-typed answer and the keyboard stay put while the TV updates the rest */
 function blocks(list){ const box = $("#blocks"), old = P.blocks, out = [];
@@ -200,13 +211,13 @@ async function unzip(m){ if(m.raw != null) return m.raw; const b = Uint8Array.fr
   return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); }
 function mirror(m){ if(!m || m.seq < MR.seq) return; unzip(m).then(html => { m.html = html; if(MR.ready) draw2(m); else MR.pend = m; }).catch(() => {}); }
 function draw2(m){ if(m.seq < MR.seq) return; MR.seq = m.seq; const d = $("#mirF").contentDocument; if(!d || !d.body) return;
-  $("#mirWait").hidden = true; MR.w = m.w || 1280; MR.h = m.h || 800;
+  $("#mirWait").hidden = true;
   const t = d.createElement("template"); t.innerHTML = m.html; morph(d, d.body, t.content);
+  /* a new screen (another game, setup to play, a card opening) starts at its top, like it would on a phone of its own */
+  const sig = [...d.body.children].filter(e => e.getClientRects().length).map(e => e.id || e.tagName).join() + "|" + (m.body || []).map(x => x.join("=")).join();
+  if(sig !== MR.sig){ MR.sig = sig; d.scrollingElement.scrollTop = 0; d.querySelectorAll("*").forEach(e => { if(e.scrollTop) e.scrollTop = 0; }); }
   attrsFrom(d.documentElement, m.hattr || []); attrsFrom(d.body, m.body || []);
-  if(Date.now() - MR.user > 1500){ const all = d.body.getElementsByTagName("*");
-    (m.scr || []).forEach(([n, top, left]) => { const el = all[n]; if(el){ el.scrollTop = top; el.scrollLeft = left; } });
-    d.scrollingElement.scrollTop = m.top || 0; d.scrollingElement.scrollLeft = m.left || 0; }
-  fit(); }
+  }
 function attrsFrom(el, list){ const want = new Map(list); [...el.attributes].forEach(a => { if(!want.has(a.name)) el.removeAttribute(a.name); });
   want.forEach((v, k) => { if(el.getAttribute(k) !== v) try{ el.setAttribute(k, v); }catch(e){} }); }
 /* patch the live copy to match the new one, node by node, so nothing that didn't change is redrawn (no flicker, no restarted animations) */
@@ -223,10 +234,6 @@ function morph(d, a, b){ const ac = [...a.childNodes], bc = [...b.childNodes];
     morph(d, x, y);
     if(x.tagName === "SELECT" && x.dataset.v != null && x !== d.activeElement) x.value = x.dataset.v; });
   for(let i = ac.length - 1; i >= bc.length; i--) if(ac[i].parentNode === a) a.removeChild(ac[i]); }
-function fit(){ const f = $("#mirF"), box = $("#mirBox"), W = $("#mir").offsetWidth; if(!W) return; const land = innerWidth > innerHeight;
-  const s = Math.min((W - 12) / MR.w, land ? (innerHeight - 16) / MR.h : 9);
-  f.style.width = MR.w + "px"; f.style.height = MR.h + "px"; f.style.transform = `scale(${s})`; box.style.height = MR.h * s + "px"; box.style.width = MR.w * s + "px"; }
-addEventListener("resize", fit);
 const nodeNo = (d, el) => el === d.body || el === d.documentElement || el === d ? -1 : Array.prototype.indexOf.call(d.body.getElementsByTagName("*"), el);
 function wire(d){ const typed = el => /^(INPUT|TEXTAREA)$/.test(el.tagName) && !/^(checkbox|radio|button|submit|range)$/i.test(el.type || "");
   d.addEventListener("click", e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if(!el) return;
@@ -238,9 +245,7 @@ function wire(d){ const typed = el => /^(INPUT|TEXTAREA)$/.test(el.tagName) && !
   d.addEventListener("input", e => { if(!typed(e.target)) return; clearTimeout(MR.tq); MR.tq = setTimeout(() => put(e.target), 350); }, true);
   d.addEventListener("change", e => { if(e.target.tagName === "SELECT") put(e.target); }, true);
   d.addEventListener("keydown", e => { if(e.key === "Enter" && typed(e.target)){ e.preventDefault(); clearTimeout(MR.tq); put(e.target, true); } }, true);
-  d.addEventListener("scroll", e => { MR.user = Date.now(); const el = e.target === d ? d.scrollingElement : e.target; clearTimeout(MR.sq);
-    MR.sq = setTimeout(() => send({t:"rscroll", s:MR.seq, n:el === d.scrollingElement ? -1 : nodeNo(d, el), top:el.scrollTop, left:el.scrollLeft}), 120); }, true);
-  const st = d.createElement("style"); st.textContent = ".pt-tap{outline:3px solid #ffd84d!important;outline-offset:2px}"; d.head.appendChild(st); }
+  const st = d.createElement("style"); st.textContent = ".pt-tap{outline:3px solid #ffd84d!important;outline-offset:2px} #ptChip,#partyBtn,#ptJoinBtn,#ptLobby,#tip,#tour,#tourHelp{display:none!important}"; d.head.appendChild(st); }
 function note(t){ const n = $("#mirNote"); n.textContent = t || ""; n.hidden = !t; clearTimeout(note.t); note.t = setTimeout(() => n.hidden = true, 3500); if(navigator.vibrate) try{ navigator.vibrate([30, 60, 30]); }catch(e){} }
 document.addEventListener("visibilitychange", () => { if(!document.hidden && P.want) hello(); });
 </script>
