@@ -17,6 +17,8 @@ const SG = [
    news:[["10.18", "In a party, teams buzz in and answer on their phones."], ["10.1", "The host talks, every round opens with a 3, 2, 1 countdown, and Survey says... gets a drumroll."], ["10.0", "New game: guess what the crowd said, face-offs, steals and all."]]},
   {id:"modeWc", key:"wc", tour:"wc", cat:"Trivia", isNew:1, ic:{bg:"linear-gradient(180deg,#0b2a30 0 24%,#ffc928 24% 76%,#0b2a30 76%)", ink:"#0b2a30", t:"1.2×", font:'"Big Shoulders Display",Impact,sans-serif', sz:.4},
    news:[["10.17", "New game: guess the number in secret, and score how many times off you were."]]},
+  {id:"modeQz", key:"qz", tour:"qz", cat:"Trivia", isNew:1, ic:{bg:"repeating-linear-gradient(0deg,transparent 0 22%,rgba(255,255,255,.4) 22% 25%),#b23a22", ink:"#fff", t:"1st", font:'"Barlow Condensed",Impact,sans-serif', sz:.5, sh:"0 0 .15em #6b1d0e"},
+   news:[["10.23", "New game: everyone answers on their own phone, and the fastest right answers score most."]]},
   {id:"modeBid", key:"bid", tour:"bid", cat:"Strategy", ic:{bg:"radial-gradient(circle at 50% 40%,#1a1d24,#07090c 70%)", ink:"#ffd21a", t:"$", font:'"Share Tech Mono",monospace', sz:.6, sh:"0 0 .12em #ffb300"},
    news:[["10.21", "Fixed on phones: the clue opens after SOLD! again."], ["10.18", "Play it in a party: bid from any phone."], ["10.3", "A first-time guide explains tiers, bids and the rules."]]},
 ];

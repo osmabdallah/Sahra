@@ -132,6 +132,14 @@ Built by `additions/apply.py` from `../archive/index-v9.47-original.html`. Edit 
 - Optional twice over: any clue can go straight to Reveal answer, and "Lock in answers" in Trivia Night setup (on by default) turns the box off.
 - In a party the box is on every device's card and on the team's phone panel; what's typed stays on that device until Lock in. This replaces 10.14, where Lock in on the phone revealed the answer at once.
 
+## v10.23 (2026-12-26): Quickfire
+- Osman: "a kahoot style game where you can choose the category and then you have a bunch of people and whoever chooses the right one first gets more points and if you choose wrong you get no points". Its own name and look, because Sahra is shared widely.
+- additions/quick.js (QZ) and quick-data.js (QZQ: 256 questions in 10 categories, four choices each; the rules for a good one are at the top). Flags is an 11th category made from the game's flag list. Everything mixes them all.
+- Every phone in the party is a player, team or not, with no limit. The question shows alone for 3 to 5 s, then four answers. Right: 1000 points falling to 500 over the time limit. Wrong or no answer: 0. One tap, no changes. Change QZ_MAX, QZ_MIN and qzPts() to score differently.
+- The time that counts is measured on the player's phone, so a slow connection doesn't cost points. The round ends when every connected phone has answered, or at time up plus 0.9 s.
+- Party: answers go only to the TV until the round ends (ops "qz": who, in, all). PT_GAMES.qz has each:true, so the party screen lists players instead of teams. Create party on Quickfire's setup opens the party straight on it. "The screen that started the party plays too" is for groups with no TV. Without a party it's a solo game.
+- A TV reloaded right after a tap keeps that tap (same line as in the 10.22 pull request), and phones greet a TV that comes back at once.
+
 ## v10.21 (2026-12-22): a full run of every game
 Osman: "Go through all the games and do trial runs on them. Ensure that everything looks good, is working well and is up to date."
 - Hot Seat: a comment had swallowed the end of `hsLeave`, so its colours and mode stayed on after going back to the main menu.

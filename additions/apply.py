@@ -10,7 +10,7 @@ import json, pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent / "base" / "index-v9.47.html"   # the untouched v9.47 page
 OUT = HERE.parent / "index.html"
-VERSION = "v10.21"
+VERSION = "v10.23"
 # 10.2 (Osman: "rename jeopardy"): the board game's on-screen name. NAME_A/NAME_B are the two title lines; FINAL is the last-clue round.
 NAME_A, NAME_B, FINAL = "Trivia", "Night", "Final Question"
 KEEP = ["modeJn", "modeBid", "modeHot"]
@@ -41,10 +41,12 @@ new_btns = (
     'data-tip="Two teams take turns naming answers on a top-ten list. A right one scores, a miss is a strike.">Top Ten Clash</button>'
     '<button class="btn modebtn wcbtn" id="modeWc" data-phones="Phones optional: each team can guess on its own phone" data-who="Teams or solo · 2 to 6 teams · best with 2 to 12 players" '
     'data-tip="Guess a number nobody knows. Guesses stay hidden until every team locks in, and you score how many times off you were.">Who Is Closest?</button>'
+    '<button class="btn modebtn qzbtn" id="modeQz" data-phones="Phones optional: solo here, or a party where everyone answers on their own phone" data-who="Solo or everyone for themselves · best with 3 to 20 players" '
+    'data-tip="Pick a category. Four answers, one tap on your own phone. The faster you\'re right, the more you score. Wrong scores nothing.">Quickfire</button>'
 )
 # 10.4 (Osman): home order is Trivia Night, Hot Seat, Top Ten Clash, The Crowd Says, Bidding Wars
-ORDER = ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]   # 10.17: Who Is Closest? joins at the end
-html.update({i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, new_btns).group(0) for i in ("modeCr", "modeTc", "modeWc")})
+ORDER = ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc", "modeQz"]   # 10.17: Who Is Closest? joins at the end; 10.23: Quickfire after it
+html.update({i: re.search(r'<button class="btn modebtn[^"]*" id="%s"[^>]*>.*?</button>' % i, new_btns).group(0) for i in ("modeCr", "modeTc", "modeWc", "modeQz")})
 row = "".join(html[i] for i in ORDER)
 old = "".join(html[i] for i in btns if i not in KEEP)
 h = h[:m.start()] + m.group(1) + row + m.group(3) + "\n" + \
@@ -68,13 +70,20 @@ once("  <!-- 7.82: Tenable (src/tenable.js).",
      '    <div class="mtools wctools"><button class="wcb ghost small sndbtn" aria-pressed="true">Sound on</button><button class="wcb ghost small" id="wcHome">Main menu</button></div>\n'
      '    <div id="wcBody"></div>\n'
      '  </section>\n'
+     '  <!-- 10.23: Quickfire (additions/quick.js) -->\n'
+     '  <section id="qzo" hidden>\n'
+     '    <div class="mtools qztools"><button class="qzb small sndbtn" aria-pressed="true">Sound on</button><button class="qzb small" id="qzHome">Main menu</button></div>\n'
+     '    <div id="qzBody"></div>\n'
+     '    <div class="qzfoot" id="qzBar"><button class="qzb go" id="qzParty">Create party</button><button class="qzb" id="qzStart">Start</button><button class="qzb go" id="qzNext" hidden>Next question</button>'
+     '<button class="qzb go" id="qzAgain" hidden>Play again</button><button class="qzb" id="qzNew" hidden>New category</button></div>\n'
+     '  </section>\n'
      "  <!-- 7.82: Tenable (src/tenable.js).", "sections")
 
 # 4. The game code, after Riddle Me This and before the title backgrounds
 once("/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.",
-     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n" + read("lockin.js") + "\n"
+     read("photofix.js") + "\n" + read("crowd-data.js") + "\n" + read("crowd.js") + "\n" + read("clash-lists.js") + "\n" + read("clash-any.js") + "\n" + read("clash.js") + "\n" + (HERE.parent / "party" / "num.js").read_text(encoding="utf-8") + "\n" + read("closest-data.js") + "\n" + read("closest.js") + "\n" + read("quick-data.js") + "\n" + read("quick.js") + "\n" + read("tour.js") + "\n" + read("store.js") + "\n" + (HERE.parent / "party" / "relay.js").read_text(encoding="utf-8") + "\n" + read("party.js") + "\n" + read("lockin.js") + "\n"
      "/* 7.10 (Omar): a drawn background for every mode but Jeopardy Night.", "code")
-once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave(); wcLeave();", "showHome")
+once("teLeave(); rdLeave();", "teLeave(); rdLeave(); crLeave(); tcLeave(); wcLeave(); qzLeave();", "showHome")
 
 # 4b. 10.6: logo and food clues ("pack:" refs) showed a blank picture when photos/<key>.jpg and photos/<pack>.js were both missing.
 #     Now they fall back through pfResolve() in additions/photofix.js, like every other photo clue.
@@ -98,12 +107,17 @@ once("  /* 8.53 (Omar): Riddle Me This. Purple and acid green",
     sh:"0 .04em 0 #061a1e", tag:"Guess the number. Lock it in. See who's fewest times off.", s:["#ffc928","#0b2a30","#ffc928"],
     bg:"radial-gradient(ellipse at 50% 0%,#17525c,transparent 65%),#0b2a30", base:"#0b2a30",
     g:{c:6,r:4,t:["2×","1.1×","5×","1×","1.45×","10×","3×"],bg:"#11444c",ink:"#ffc928",bd:"#1f5f68",font:'"Big Shoulders Display",sans-serif',rad:"6px"}},
+  /* 10.23: Quickfire */
+  modeQz:{t:["Quickfire"], ff:'"Barlow Condensed",Impact,sans-serif', fw:800, c1:"#ffffff", c2:"#ffd23f", k:1.1, ink:"#ffffff",
+    sh:"0 .04em 0 #6b1d0e", x:"text-transform:uppercase;", tag:"Four answers, one tap. Be right, and be first.", s:["#ffffff","#b23a22","#ffffff"],
+    bg:"repeating-linear-gradient(0deg,transparent 0 78px,rgba(255,255,255,.22) 78px 82px),#a93620", base:"#a93620",
+    g:{c:6,r:4,t:["A","B","C","D","1000","A","860","C","B","720"],bg:"#7c2413",ink:"#fff",bd:"#d98b78",font:'"Barlow Condensed",sans-serif',rad:"8px"}},
   /* 8.53 (Omar): Riddle Me This. Purple and acid green""", "TT")
-h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
+h, n = re.subn(r'const TT_GROUPS = \[.*?\]\]\];', 'const TT_GROUPS = [["Games", ["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc", "modeQz"]]];   /* 10.0: was Trivia, Party, Cards & tables with 21 games */', h, count=1)
 assert n == 1, "TT_GROUPS"
-h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc"]];', h, count=1)
+h, n = re.subn(r'const TT_PAGES = \[.*?\]\];', 'const TT_PAGES = [["modeJn", "modeHot", "modeTc", "modeCr", "modeBid", "modeWc", "modeQz"]];', h, count=1)
 assert n == 1, "TT_PAGES"
-once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [3, 3];   /* 10.17: six games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
+once("const TT_PHROWS = [2, 2, 3, 3, 3, 3, 3, 2];", "const TT_PHROWS = [4, 3];   /* 10.23: seven games. Was [2, 2, 3, 3, 3, 3, 3, 2] */", "PHROWS")
 once('<button class="btn small" id="grpBtn" aria-pressed="false"', '<button class="btn small" id="grpBtn" hidden aria-pressed="false"', "grpBtn")
 # 10.5 (Osman: "an additional App Store interface"): Game Store button on the home screen, next to Sound (additions/store.js)
 # 10.7 (Osman: "an option to join party"): party buttons before it (additions/party.js). 10.9: Create party and Join party
@@ -130,7 +144,8 @@ once("  modeRd: () => `${RID.length} riddles`,",
      "  modeRd: () => `${RID.length} riddles`,\n"
      "  modeCr: () => `${CRQ.length} survey questions`,\n"
      "  modeTc: () => `${TEN.n.length + TEN.f.length + TC_ANY.length} lists in ${TC_TOPICS.length} topics`,\n"
-     "  modeWc: () => `${WCQ.length} questions in ${WC_TOPICS.length} topics`,", "MODE_STATS")
+     "  modeWc: () => `${WCQ.length} questions in ${WC_TOPICS.length} topics`,\n"
+     "  modeQz: () => `${QZQ.length + QZ_FLAGS().flat().length} questions in ${QZ_CATS.length} categories`,", "MODE_STATS")
 
 # 6c. 10.20: "Lock in answers" switch in Trivia Night setup, after Free-for-all (additions/lockin.js)
 once("        <!-- 6.45 (Omar): Wager mode, right after Free-for-all.",
