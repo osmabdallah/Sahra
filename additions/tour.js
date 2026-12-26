@@ -58,7 +58,13 @@ const TOURS = {
     {el:"#wco .wchead", t:"The question", d:"Talk it over and work out a rough number. Being in the right area is what counts."},
     {el:"#wco .wcrows", t:"Guess in secret", d:"Type a guess here (it stays hidden) or on your team's phone. Nobody sees a number until every team has locked in. You can still change yours until then."},
     {el:"#wco .wctape", t:"The tape", d:"The answer lands in the middle. Every guess is measured by how many times too low or too high it was."},
-    {el:"#wco .wcscores", t:"Scores", d:"Your average so far, with the rounds you've won taken off. Lowest wins."}]
+    {el:"#wco .wcscores", t:"Scores", d:"Your average so far, with the rounds you've won taken off. Lowest wins."}],
+  /* 10.23: no guide on the play screen, because the clock is running */
+  "qz-setup": [
+    {t:"Quickfire", d:"Everyone plays for themselves on their own phone. A question shows, then four answers open. Tap the right one before the others do."},
+    {el:"#qzo .qzcats", t:"Choose a category", d:"Every question comes from the one you pick. Everything mixes them all."},
+    {el:"#qzo .qzpanel", t:"Length and time", d:"A right answer is worth 1000 points on the spot and drops to 500 as time runs out. A wrong answer, or none, scores nothing."},
+    {el:"#qzo .qzwho", t:"Players", d:"Every phone in the party is a player, whatever team it's in. People can join late."}]
 };
 const TR = {key:null, steps:[], i:0, seen:store.get("sh_tours", {})};
 const trVis = s => { const e = typeof s === "string" ? $(s) : s; if(!e || e.hidden || !e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
@@ -71,6 +77,7 @@ function trContext(){
   if(trVis("#cro")){ if($("#cro .crsetup")) return "cr-setup"; if($("#cro .crhead") && !CR.cd && CR.phase === "play") return "cr-play"; return null; }
   if(trVis("#tco")){ if($("#tco .tcsetup")) return "tc-setup"; if($("#tco .tchead") && TC.phase === "play") return "tc-play"; return null; }
   if(trVis("#wco")){ if($("#wco .wcsetup")) return "wc-setup"; if(WC.phase === "play" && WC.st.stage === "ask") return "wc-play"; return null; }
+  if(trVis("#qzo")) return $("#qzo .qzsetup") ? "qz-setup" : null;
   return null; }
 function trEl(st){ if(!st.el) return null; try{ const e = typeof st.el === "function" ? st.el() : $(st.el); return e && trVis(e) ? e : null; }catch(e){ return null; } }
 function trStart(key){ const steps = (TOURS[key] || []).filter(st => !st.el || trEl(st)); if(!steps.length) return;
